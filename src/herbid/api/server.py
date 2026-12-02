@@ -64,8 +64,9 @@ class HerbIDService:
             for p in sorted(DEFAULT_BUNDLE_DIR.glob("*_dinov2_single_image.pkl")):
                 ds = p.name.replace("_dinov2_single_image.pkl", "")
                 items.append({"dataset": ds, "filename": p.name, "size_mb": round(p.stat().st_size / 1048576, 2)})
-        # 优先把 unified_all 排在第一位
-        items.sort(key=lambda x: (0 if x["dataset"] == "unified_all" else 1, x["dataset"]))
+        # 优先把最强的 unified_all_base 和 unified_all 排在最前面
+        priority = {"unified_all_base": 0, "unified_all": 1}
+        items.sort(key=lambda x: (priority.get(x["dataset"], 2), x["dataset"]))
         return items
 
     def _get_ident(self, dataset: str) -> SingleImageHerbIdentifier:
@@ -222,6 +223,7 @@ class HerbIDService:
                     vision_prob=float(c["classifier_prob"]),
                     retrieval_sim=float(c["retrieval_prob"]),
                     min_cosine_dist=float(vpred.min_cosine_dist),
+                    fused_vision_prob=float(c["fused_prob"]),
                 ))
 
             use_vlm = bool(body.get("use_vlm", True))
@@ -321,6 +323,7 @@ class HerbIDService:
                     vision_prob=float(c["classifier_prob"]),
                     retrieval_sim=float(c["retrieval_prob"]),
                     min_cosine_dist=float(vpred.min_cosine_dist),
+                    fused_vision_prob=float(c["fused_prob"]),
                 ))
 
             refs = []

@@ -551,29 +551,55 @@ class PharmacopoeiaKB:
         conflicts: List[str] = []
         fatal_conflicts: List[str] = []
 
-        def _matches(observed: Any, expected: List[str]) -> Optional[bool]:
+        near_groups = [
+            {"灰黄色", "黄白色", "浅黄色", "乳白色"},
+            {"灰棕色", "暗褐色", "红棕色", "棕黄色"},
+            {"灰绿色", "黄绿色"},
+            {"暗褐色", "紫黑色"},
+            {"圆形切片", "斜切片", "直片", "厚片", "薄片"},
+            {"细长条状", "段状", "丝状"},
+            {"不规则块状", "碎块/颗粒", "块"},
+            {"纵向细纹", "粗糙裂纹", "网状皱纹"},
+        ]
+
+        def _is_near(obs_val: str, exp_vals: List[str]) -> bool:
+            for grp in near_groups:
+                if obs_val in grp and any(e in grp for e in exp_vals):
+                    return True
+            return False
+
+        def _match_score(observed: Any, expected: List[str], is_fatal: bool) -> Optional[float]:
             if observed is None or observed == "unknown" or observed == []:
                 return None
             if isinstance(observed, list):
                 cleaned = [x for x in observed if x and x != "unknown"]
                 if not cleaned:
                     return None
-                return any(x in expected for x in cleaned)
-            return observed in expected
+                if any(x in expected for x in cleaned):
+                    return 1.0
+                if not is_fatal and any(_is_near(str(x), expected) for x in cleaned):
+                    return 0.65
+                return 0.0
+            if observed in expected:
+                return 1.0
+            if not is_fatal and _is_near(str(observed), expected):
+                return 0.65
+            return 0.0
 
         for rule in rules:
-            m = _matches(obs_vis.get(rule.trait_key), rule.expected_values)
-            if m is None:
+            ms = _match_score(obs_vis.get(rule.trait_key), rule.expected_values, rule.conflict_is_fatal)
+            if ms is None:
                 continue
             vis_den += rule.discriminative_weight
             is_high_disc = rule.discriminative_weight > 1.0 or rule.conflict_is_fatal
             if is_high_disc:
                 disc_den += rule.discriminative_weight
-            if m:
-                vis_num += rule.discriminative_weight
+            if ms > 0.0:
+                vis_num += rule.discriminative_weight * ms
                 if is_high_disc:
-                    disc_num += rule.discriminative_weight
-                supporting.append(f"{rule.trait_key}={obs_vis.get(rule.trait_key)}")
+                    disc_num += rule.discriminative_weight * ms
+                if ms >= 1.0:
+                    supporting.append(f"{rule.trait_key}={obs_vis.get(rule.trait_key)}")
             else:
                 msg = f"{rule.trait_key}观测值({obs_vis.get(rule.trait_key)})与标准({rule.expected_values})冲突"
                 conflicts.append(msg)
@@ -585,7 +611,7 @@ class PharmacopoeiaKB:
         # K_i: decoupled pharmacopoeia consistency emphasizing high-discriminative traits & conflict severity
         soft_conflict_count = max(0, len(conflicts) - len(fatal_conflicts))
         base_k = (disc_num / disc_den) if disc_den > 0 else f_score
-        k_score = max(0.0, base_k - 0.12 * soft_conflict_count - 0.45 * len(fatal_conflicts))
+        k_score = max(0.0, base_k - 0.06 * soft_conflict_count - 0.45 * len(fatal_conflicts))
 
         return TraitEvidenceScore(
             visual_match_score=round(f_score, 4),

@@ -24,9 +24,10 @@ from herbid.vlm.client import BaseVLMClient
 class VisionCandidate:
     herb_id: str
     name_zh: str
-    vision_prob: float          # Calibrated classifier probability
-    retrieval_sim: float = 0.0  # Retrieval probability or cosine similarity from train-only index
+    vision_prob: float                    # Calibrated classifier probability
+    retrieval_sim: float = 0.0            # Retrieval probability or cosine similarity from train-only index
     min_cosine_dist: float = 0.0
+    fused_vision_prob: Optional[float] = None  # Pre-calibrated model fused_prob (respects model alpha_retrieval)
 
 
 @dataclass
@@ -82,6 +83,8 @@ class R0FusionEngine:
         }
 
     def _blend_vision(self, vc: VisionCandidate) -> float:
+        if vc.fused_vision_prob is not None:
+            return float(vc.fused_vision_prob)
         if vc.retrieval_sim > 0:
             return 0.45 * vc.vision_prob + 0.55 * vc.retrieval_sim
         return vc.vision_prob
@@ -194,8 +197,7 @@ class R0FusionEngine:
                 vlm_fallback_reason = vlm_res.fallback_reason
 
         # 5. Fuse multi-source evidence: Uncertainty-Adaptive Vision + VLM Traits (F_i) + KB Consistency (K_i)
-        # When vision Top-1 vs Top-2 margin is small (high uncertainty), smoothly shift more weight
-        # to VLM pure visual traits and Pharmacopoeia KB consistency so slow-path can rescue Top-5.
+        # Protects confident vision Top-1 from noisy VLM soft-trait flips while allowing trait rescue on ties.
         ranked: List[RankedCandidate] = []
         ev_map: Dict[str, Any] = {}
 
@@ -206,8 +208,8 @@ class R0FusionEngine:
         uncertainty = max(0.0, min(1.0, 1.0 - margin / 0.35))
         has_vlm_traits = bool(visual_traits or conditional_traits)
         if has_vlm_traits:
-            shift = 0.24 * uncertainty
-            w_vis = max(0.45, base_w_vis - shift)
+            shift = 0.18 * uncertainty
+            w_vis = max(0.55, base_w_vis - shift)
             w_f = base_w_f + 0.65 * shift
             w_k = base_w_k + 0.35 * shift
         else:
@@ -226,7 +228,8 @@ class R0FusionEngine:
 
             fused = (w_vis * v_score + w_f * ev.visual_match_score + w_k * ev.knowledge_match_score) / w_sum
             soft_cnt = max(0, len(ev.conflicts) - len(ev.fatal_conflicts))
-            fused = max(0.0, fused - 0.15 * soft_cnt - 0.35 * len(ev.fatal_conflicts))
+            soft_penalty = min(0.08, 0.03 * soft_cnt * (0.25 + 0.75 * uncertainty))
+            fused = max(0.0, fused - soft_penalty - 0.35 * len(ev.fatal_conflicts))
 
             ranked.append(
                 RankedCandidate(
