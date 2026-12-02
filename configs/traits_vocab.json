@@ -1,0 +1,182 @@
+{
+  "schema_version": "2.0",
+  "standard_ref": "HerbID-STD-04 (纯视觉单图受控词表，参照《中国药典》一部十大药用部位)",
+  "unknown_token": "unknown",
+  "forbidden_non_visual_fields": [
+    "odor",
+    "taste",
+    "texture_feel"
+  ],
+  "visual_traits": {
+    "part_category": {
+      "vlm_allowed": true,
+      "multi_select": false,
+      "closed_enum": true,
+      "values": [
+        "根及根茎类",
+        "果实种子类",
+        "全草类",
+        "花类",
+        "叶类",
+        "皮类",
+        "茎木类",
+        "菌藻树脂及其他",
+        "动物类",
+        "矿物类",
+        "unknown"
+      ]
+    },
+    "shape": {
+      "vlm_allowed": true,
+      "multi_select": false,
+      "closed_enum": true,
+      "values": [
+        "圆形切片",
+        "斜切片",
+        "细长条状",
+        "不规则块状",
+        "颗粒/籽粒状",
+        "丝状",
+        "片叶状",
+        "花蕾/花朵状",
+        "段状",
+        "卷筒状",
+        "unknown"
+      ]
+    },
+    "cut_type": {
+      "vlm_allowed": true,
+      "multi_select": false,
+      "closed_enum": true,
+      "values": [
+        "薄片",
+        "厚片",
+        "斜片",
+        "直片",
+        "段",
+        "块",
+        "丝",
+        "碎块/颗粒",
+        "原药材/整品",
+        "unknown"
+      ]
+    },
+    "surface_color": {
+      "vlm_allowed": true,
+      "multi_select": true,
+      "max_items": 2,
+      "closed_enum": true,
+      "values": [
+        "灰黄色",
+        "灰棕色",
+        "黄白色",
+        "红棕色",
+        "暗褐色",
+        "灰绿色",
+        "紫黑色",
+        "金黄色",
+        "乳白色",
+        "黄绿色",
+        "unknown"
+      ]
+    },
+    "surface_texture": {
+      "vlm_allowed": true,
+      "multi_select": true,
+      "max_items": 3,
+      "closed_enum": true,
+      "values": [
+        "纵向细纹",
+        "横向皮孔",
+        "网状皱纹",
+        "光滑",
+        "绒毛/毛茸",
+        "鳞片/节环",
+        "疣状突起",
+        "粗糙裂纹",
+        "unknown"
+      ]
+    },
+    "special_structures": {
+      "vlm_allowed": true,
+      "multi_select": true,
+      "max_items": 4,
+      "closed_enum": true,
+      "allow_extra_tags": true,
+      "max_extra_tags": 3,
+      "values": [
+        "大量细长根须",
+        "芦头",
+        "油点/油室",
+        "绒毛/毛茸",
+        "节环",
+        "纵沟/棱线",
+        "硬刺",
+        "粉霜",
+        "花萼/花托",
+        "果柄",
+        "种脐",
+        "unknown"
+      ]
+    },
+    "rhizome_structure": {
+      "vlm_allowed": true,
+      "multi_select": false,
+      "closed_enum": true,
+      "values": [
+        "明显节间根茎",
+        "短粗根茎",
+        "结节状根茎",
+        "无明显根茎",
+        "unknown"
+      ]
+    }
+  },
+  "conditional_traits": {
+    "cross_section_color": {
+      "vlm_allowed": true,
+      "requires_flag": "cross_section_visible",
+      "closed_enum": true,
+      "values": [
+        "黄白色",
+        "白色",
+        "浅黄色",
+        "棕黄色",
+        "红棕色",
+        "暗褐色",
+        "灰白色",
+        "金黄色",
+        "unknown"
+      ]
+    },
+    "cross_section_pattern": {
+      "vlm_allowed": true,
+      "requires_flag": "cross_section_visible",
+      "closed_enum": true,
+      "values": [
+        "菊花心",
+        "车轮纹",
+        "云锦纹",
+        "朱砂点",
+        "星点",
+        "金井玉栏",
+        "油室/油点",
+        "粉性均质",
+        "角质半透明",
+        "木质放射纹",
+        "中空/髓部疏松",
+        "unknown"
+      ]
+    },
+    "diameter_mm": {
+      "vlm_allowed": true,
+      "requires_flag": "scale_calibrated",
+      "type": "float_nullable"
+    },
+    "length_mm": {
+      "vlm_allowed": true,
+      "requires_flag": "scale_calibrated",
+      "type": "float_nullable"
+    }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "A3_pure_vision": {
+    "top1_acc": 0.8528,
+    "top5_acc": 0.9816,
+    "macro_f1": 0.837,
+    "aurc": 0.0165,
+    "auto_coverage": 0.6196,
+    "n_auto": 101,
+    "errors": 0,
+    "far": 0.0,
+    "far_upper_95ci": 0.0366
+  },
+  "A4_r0_vlm_traits_fusion": {
+    "top1_acc": 0.8773,
+    "top5_acc": 0.9816,
+    "macro_f1": 0.8585,
+    "aurc": 0.0148,
+    "vlm_trigger_rate": 0.3804,
+    "fast_path_coverage": 0.6196,
+    "slow_path_auto_coverage": 0.1227,
+    "auto_coverage": 0.7423,
+    "n_auto": 121,
+    "errors": 1,
+    "far": 0.0083,
+    "far_upper_95ci": 0.0453,
+    "mcnemar_vs_A3": {
+      "b_fixed": 5,
+      "c_broken": 1,
+      "net_gain": 4,
+      "p_value": 0.21875,
+      "gate_passed": false
+    }
+  },
+  "A5_r1_residual_rank_decision_model": {
+    "top1_acc": 0.8773,
+    "top5_acc": 0.9816,
+    "macro_f1": 0.8585,
+    "ece": 0.0777,
+    "brier": 0.0871,
+    "aurc": 0.0257,
+    "vlm_trigger_rate": 0.3804,
+    "fast_path_coverage": 0.6196,
+    "slow_path_auto_coverage": 0.2515,
+    "auto_coverage": 0.8712,
+    "n_auto": 142,
+    "errors": 9,
+    "far": 0.0634,
+    "far_upper_95ci": 0.1161,
+    "mcnemar_vs_A3": {
+      "b_fixed": 5,
+      "c_broken": 1,
+      "net_gain": 4,
+      "p_value": 0.21875,
+      "gate_passed": false
+    },
+    "learned_model": {
+      "model_type": "residual_rank",
+      "domain_shift_aug": true,
+      "train_groups": 302,
+      "oof_calibrated": true,
+      "temperature": 0.7317,
+      "thresholds": {
+        "l4_high_conf_min": 0.9,
+        "l4_mid_conf_min": 0.54,
+        "l4_margin_min": 0.6,
+        "l4_ood_distance_max": 0.4629
+      },
+      "prior_alpha": 6.2358,
+      "residual_weights": {
+        "vision_prob": 0.0852,
+        "retrieval_prob": 0.0668,
+        "vision_gap_to_best": -0.0678,
+        "min_cosine_dist": 0.0,
+        "vlm_trait_match": 0.0065,
+        "kb_consistency": 0.0008,
+        "soft_conflict_count": -0.0092,
+        "fatal_conflict_count": 0.0,
+        "is_confusable_pair": -0.0,
+        "group_vision_margin": 0.0,
+        "relative_trait_advantage": 0.0064,
+        "relative_kb_advantage": 0.0007,
+        "r0_prior_score": 0.0344
+      }
+    }
+  },
+  "A5_r1_gbdt_decision_model": {
+    "top1_acc": 0.8773,
+    "top5_acc": 0.9816,
+    "macro_f1": 0.8583,
+    "ece": 0.1025,
+    "brier": 0.1037,
+    "aurc": 0.0403,
+    "vlm_trigger_rate": 0.3804,
+    "fast_path_coverage": 0.6196,
+    "slow_path_auto_coverage": 0.2699,
+    "auto_coverage": 0.8896,
+    "n_auto": 145,
+    "errors": 13,
+    "far": 0.0897,
+    "far_upper_95ci": 0.1473,
+    "mcnemar_vs_A3": {
+      "b_fixed": 4,
+      "c_broken": 0,
+      "net_gain": 4,
+      "p_value": 0.125,
+      "gate_passed": false
+    },
+    "learned_model": {
+      "model_type": "gbdt",
+      "domain_shift_aug": true,
+      "train_groups": 302,
+      "oof_calibrated": true,
+      "temperature": 1.1911,
+      "thresholds": {
+        "l4_high_conf_min": 0.83,
+        "l4_mid_conf_min": 0.498,
+        "l4_margin_min": 0.6,
+        "l4_ood_distance_max": 0.4629
+      }
+    }
+  },
+  "A5_r1_mlp_decision_model": {
+    "top1_acc": 0.8773,
+    "top5_acc": 0.9816,
+    "macro_f1": 0.8583,
+    "ece": 0.0861,
+    "brier": 0.0874,
+    "aurc": 0.0331,
+    "vlm_trigger_rate": 0.3804,
+    "fast_path_coverage": 0.6196,
+    "slow_path_auto_coverage": 0.2699,
+    "auto_coverage": 0.8896,
+    "n_auto": 145,
+    "errors": 10,
+    "far": 0.069,
+    "far_upper_95ci": 0.1223,
+    "mcnemar_vs_A3": {
+      "b_fixed": 4,
+      "c_broken": 0,
+      "net_gain": 4,
+      "p_value": 0.125,
+      "gate_passed": false
+    },
+    "learned_model": {
+      "model_type": "mlp",
+      "domain_shift_aug": true,
+      "train_groups": 302,
+      "oof_calibrated": true,
+      "temperature": 1.6192,
+      "thresholds": {
+        "l4_high_conf_min": 0.86,
+        "l4_mid_conf_min": 0.516,
+        "l4_margin_min": 0.6,
+        "l4_ood_distance_max": 0.4629
+      }
+    }
+  }
+}

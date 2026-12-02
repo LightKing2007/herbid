@@ -1,0 +1,22 @@
+{
+  "dataset": "nbtcm",
+  "vlm_model": "qwen3.8:27b",
+  "total_evaluated": 241,
+  "auto_accepted": 221,
+  "auto_correct": 221,
+  "overall_top1_before_vlm": 0.9917,
+  "overall_top1_after_vlm": 0.971,
+  "n_escalated": 20,
+  "escalated_acc_before": 0.9,
+  "escalated_acc_after": 0.65,
+  "mcnemar_gate": {
+    "b_fixed": 1,
+    "c_broken": 6,
+    "net_gain": -5,
+    "p_value": 0.125,
+    "gate_passed": false
+  },
+  "schema_pass_rate": 1.0,
+  "non_visual_guess_rate": 0.0,
+  "avg_vlm_latency_ms": 11726.7
+}

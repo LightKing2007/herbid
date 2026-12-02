@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "latency_budget_ms": {
+    "end_to_end_max": 5000,
+    "l0_preprocess_max": 250,
+    "l1_edge_max": 50,
+    "l2_vision_faiss_max": 300,
+    "l2_vlm_max": 1700,
+    "l3_l4_fusion_max": 200,
+    "network_buffer_max": 2500
+  },
+  "safety_and_eval_gates": {
+    "far_upper_bound_95ci_max": 0.005,
+    "far_min_challenge_events": 600,
+    "ood_holdout_ratio": 0.20,
+    "ece_num_bins": 15,
+    "track_b_min_batches_per_sku": 5,
+    "track_b_scale_ref_min_ratio": 0.20
+  },
+  "vlm_gates": {
+    "require_net_correction_positive": true,
+    "mcnemar_alpha": 0.05,
+    "schema_pass_rate_min": 0.98,
+    "non_visual_guess_rate_max": 0.0,
+    "fallback_trigger_rate_cap": 0.15
+  },
+  "active_identification": {
+    "top_k_candidates": 5,
+    "max_supplement_turns": 2,
+    "target_avg_turns_max": 2.0
+  },
+  "runtime_calibrated_thresholds": {
+    "_note": "以下运行时阈值基于 NB-TCM val 折标定结果写入（CHM-100 等其余数据集独立保存于各自模型包）",
+    "l0_blur_laplacian_min": 35.0,
+    "l1_fast_accept_prob_min": 0.72,
+    "l1_fast_accept_margin_min": 0.7618,
+    "l4_high_conf_min": 0.80,
+    "l4_mid_conf_min": 0.45,
+    "l4_ood_distance_max": 0.1996,
+    "r0_weights": {
+      "w_vision": 0.35,
+      "w_retrieval": 0.45,
+      "w_traits": 0.12,
+      "w_knowledge": 0.08,
+      "w_user": 0.18
+    }
+  }
+}

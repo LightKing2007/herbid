@@ -1,0 +1,19 @@
+{
+  "total_images": 181182,
+  "total_classes": 379,
+  "by_split": {
+    "train": 144466,
+    "val": 18160,
+    "test": 18556
+  },
+  "by_source": {
+    "chm315": 126000,
+    "zenodo56": 43923,
+    "chm100": 6556,
+    "nbtcm": 3783,
+    "custom10": 920
+  },
+  "dropped_missing": [
+    "data/nbtcm/dataset/Ningbo Traditional Chinese Medicine Chinese Herb Medicine (NB - TCM - CHM) Dataset/NB-TCM-CHM/Dataset 1/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen2.jpg"
+  ]
+}

@@ -1,0 +1,31 @@
+﻿id,名称,对象,图像数,类别数,标注,采集条件,许可,能否商用,获取方式,链接,体量,核验,相关度,备注
+zenodo-55,TCM decoction pieces dataset（Zhipeng）,饮片,43923,56,分类（按类目录）,网络/电商商品图，299×299，部分带店铺水印,CC BY 4.0（上传者声明）,名义可，版权存疑,直接下载,https://zenodo.org/records/23587575,888 MB（已下载）,实测,5,"已完整下载并审计：56类/43,923张/0损坏；近重复连通分量仅28,843（65.7%）；白芍↔赤芍、罗汉果↔野菊花跨类同图；随机划分泄漏42-50%"
+chm-315,CHM-315,药材/饮片,126000,315,分类（含 AUG 增强副本）,标准台面、背景替换、640×640、每类 400 张,CC BY 4.0 + 仅限学术、禁商用、禁二次分发,否,直接下载,https://figshare.com/articles/dataset/CHM-315_A_large-scale_and_Class-Blanced_Chinese_Herbal_Medicine_Image_Dataset_for_Deep_Learing-Based_Recognition/32745123,12.66 GB（已下载）,实测,5,"已下+审计：126,000张中仅48,398张唯一原图；官方val 83.2%基准照片在train出现；已生成无泄漏splits.csv"
+cm163,Chinese-Medicine-163（智慧岐黄）,药材/饮片,266767,163,分类,百度图片爬取 + 人工复检，炮制后药材，含增强,页面标 GPL-2.0（待确认）,待确认,注册后下载,https://aistudio.baidu.com/datasetdetail/246739,约 ?,页面,5,原始约 3.4 万张，26.6 万含增强；需百度账号，页面 JS 渲染
+chm-100,CHM-100,药材,6556,100,分类 + 7 类药用部位,真实场景，8:1:1 划分,仅声明学术用途,需授权,直接下载（网盘/GDrive）,https://github.com/KevinYang95/MPM-Net,1.5 GB（已下载）,实测,4,"已下：100类/6,556张（train5207/val649/test700）；跨split近重复仅11对；class_map与splits已生成"
+nb-tcm,NB-TCM-CHM,果实类饮片,3784,20,分类,"3,384 张网络图 + 400 张药房手机实拍",CC BY 4.0,可,直接下载,https://data.mendeley.com/datasets/2kjmzjyrmd/3,1.2 GB（已下载）,实测,4,"已下：20类/3,784张，Dataset2为400张药房手机实拍，可做域适应测试；24张完全重复"
+herb45,Herb45-Diversity,药材,10000,45,分类（页面未说明）,未标注,CC BY-NC-SA 4.0,否,注册后下载,https://www.kaggle.com/datasets/kuimeng/herb45-diversity1212,480 MB,实测,3,Kaggle API 核实数字与许可；个人新上传，无文档，需抽样确认是否饮片
+roboflow-99,Roboflow TCM（99 类饮片检测）,饮片,9995,99,检测框（YOLO/COCO）,桌面俯拍，单/多味摊放,CC BY 4.0,可（署名）,注册后下载,https://universe.roboflow.com/image-recognition-tcm-bnnhv/tcm-3yfbh,285 MB（第三方镜像口径）,待确认,5,页面被 Cloudflare 403，规模未核实；类名拉丁/拼音混写
+smart-161,chinese-medicine-smart（161 类含规格）,饮片,31660,161,分类,未标注；类名区分片/条/块/炒制,MIT,可,注册后下载,https://universe.roboflow.com/cls-dgkfr/chinese-medicine-smart,?,待确认,5,证据最弱：403 且无第三方引用，务必人工打开确认是否 404
+chsd1,CHSD1,饮片,8886,100,分类,数码相机、自然光、多角度、单粒切片,论文 CC BY；数据未公开,需作者许可,联系作者,https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2022.920820/full,-,论文,5,浙江中医药大学；需邮件索取
+chsd2,CHSD2,饮片,14196,182,分类,文档高拍仪、分格托盘、648×648、每类 78 张,论文 CC BY；数据未公开,需作者许可,联系作者,https://pmc.ncbi.nlm.nih.gov/articles/PMC9234258/,-,论文,5,CCSM-Net 99.27%；场景最接近分格复核
+yolo201,201 类饮片（YOLOv8 改进）,饮片,3879,201,检测框，7:2:1,中国中医科学院门诊药房、EOS 80D、白底,未公开,需作者许可,联系作者,https://www.tiprpress.com/zcy/article/pdf/20250121,-,实测,5,已下 PDF 核对；6 大类：切段45/切片56/果实36/皮17/叶9/其他38
+rtdetr201,201 类饮片（RT-DETR-FDN）,饮片,3909,201,检测,同上团队，另有动物类/矿物类,论文开放获取；数据需申请,需作者许可,联系作者,https://doi.org/10.1097/st9.0000000000000096,-,页面,5,与 yolo201 疑同源，统计时去重
+yolo108,108 类饮片（YOLOv4）,饮片,14058,108,检测框,市售中药饮片,未公开,需作者许可,联系作者,https://www.syfjxzz.com/cn/article/doi/10.13422/j.cnki.syfjx.20230614,-,页面,5,中国中医科学院；cguo@icmm.ac.cn / aliu@icmm.ac.cn
+yolo152,152 类饮片（YOLOv3）,饮片,19692,152,检测框,不同实际场景,未公开,需作者许可,联系作者,https://www.cnki.com.cn/Article/CJFDTOTAL-ZYCA202301010.htm,-,论文,4,南阳理工学院；公开文献中规模最大的药房饮片检测集
+chdp4k,CHDP4K / CHDP5H,饮片,4004,38,检测框（LabelImg）,手机、桌面/木纹、多光照、双分辨率,未公开,需作者许可,联系作者,https://link.springer.com/article/10.1007/s44443-025-00111-5,-,论文,5,最像药房台面抓拍的公开研究协议，可复刻采集条件
+sdutcm,山东中医药大学饮片识别赛题,饮片,未知,未知,未知,未知,未标注,未知,百度网盘,https://medai.sdutcm.edu.cn/info/1041/1949.htm,?,页面,4,仅两行网盘链接；类增量包已失效，单任务包可下
+ali-100,100 类 9200 张 YOLO 集,药材,9200,100,称 YOLO，实为 train/val 分类目录,自称真实场景,无,未知,百度网盘,https://developer.aliyun.com/article/1711999,?,页面,3,无许可、无出处；类目表可用，但宣称的检测标注与结构不符
+chineseMed,ChineseMed-dataset（TCM-YOLOv11）,药材,18000,100+,COCO,640×640、多角度/光照/遮挡,自称 CC BY 4.0,待确认,百度网盘,https://github.com/shaojiwan/ChineseMed-dataset,?,实测,3,已查仓库树：仅 README/DATA.md/teaser 三文件，无数据、无 LICENSE
+chm-morph,CHM-Morph-50,药用植物,26510,50,分类 + 背景复杂度,根/茎/叶/花/果多器官、复杂背景,未标注,需确认,Google Drive,https://www.sciencedirect.com/science/article/pii/S1574954125004583,-,论文,2,原植物多器官，不能当饮片训练，可做骨干预训练
+tcmp-300,TCMP-300,药用植物,52089,300,分类,野外/植物,CC BY-NC-SA 4.0,否,直接下载,https://huggingface.co/datasets/anzhulin/tcmp-300,-,页面,2,Sci Data 公开集；类别数/张数沿用论文口径，HF 卡片为空
+toxic39,毒性中药图像集,药材,?,39,分类,公开网络图,CC BY 4.0,可,直接下载,https://figshare.com/articles/dataset/Image_dataset_of_toxic_Chinese_herbal_medicines/31136233,496 MB,实测,3,Figshare API 核实 496MB；毒性品种专项，可做高风险子集
+cmro-19,香港皮类饮片性状与显微鉴定,饮片,少量,19,无标注（鉴定专论 PDF）,官方留样、白底标尺、显微双图,非商业可复制，需署名,需书面授权,直接下载,https://www.cmro.gov.hk/html/gb/useful_information/pgcmti/innovation_and_standards_setting/research/mmi/Cortex-type-of-Decoction-Pieces-Commonly-Found-in-HK.html,每册 <1 MB,页面,4,唯一官方免费的真饮片图源；19 种全为皮类，可 pdfimages 抽图做评测
+cmherbarium,数码中药标本馆,药材,220 种,220,无标注（在线标本馆）,官方标本 2D + 27 种 3D,未声明开放许可,需授权,仅在线浏览,https://www.cmherbarium.gov.hk/,-,页面,3,药材原品为主，非饮片；401 反爬，无 API
+hkbu-cmmid,HKBU 中药材图像数据库,药材,?,420+,无标注,教学标本、影棚布光,版权归 HKBU,需授权,仅在线浏览,https://library.hkbu.edu.hk/electronic/libdbs/mmd/index.html,-,页面,3,人机验证拦截，无批量下载
+nifdc,中检院中药民族药数字标本平台,药材,?,约 200,无标注,药检留样标本,未声明,未知,不可达,http://223.71.250.73/zhybiaoben/index.do,-,待确认,3,裸 IP 连接超时；有「AI 识药」专题，值得走科研合作
+digital-standard,《数字化中药材标准》,药材+饮片,?,药典全量,图集/标准,药典图鉴级、标比例尺,商业授权,需购买,付费,https://www.app17.com/c149262/products/d9214873.html,-,页面,3,唯一覆盖药材+饮片双形态的权威图集；DRM，难批量导出
+tcm-ladder,TCM-Ladder,多模态问答,?,"52,000+ 题",VQA,教材/图谱,CC BY 4.0,可,直接下载,https://huggingface.co/datasets/timzzyus/TCM-Ladder,-,页面,2,评测 VLM 领域知识，不能训练识别
+tcm-vision,TCM-Vision-Benchmark,多模态问答,7204,8 板块,四选一 VQA,权威图谱/教材,Apache-2.0,可,直接下载,https://huggingface.co/datasets/FreedomIntelligence/TCM-Vision-Benchmark,739 MB,实测,3,"TCM Herb 1,100 题，选项含生/制炮制规格，可改造为品规判别评测"
+kaggle-chm,Chinese Herbal Medicine（Kaggle）,饮片,?,?,分类（含 train/test）,文件路径含「三七」，疑与 Zenodo 同源,Apache 2.0,待确认,注册后下载,https://www.kaggle.com/datasets/yihengyan111/chinese-herbal-medicine,5.3 GB,实测,3,Kaggle API 核实体量与许可；可能是 56 类饮片集的高分辨率版本，值得对比
+yaodian-2020,中国药典 2020 年版一部,标准/类别体系,-,616,-,-,官方标准,-,购买/在线阅读,https://www.chp.org.cn/,-,页面,5,616 种药材与饮片；医保目录另列 892 种饮片，是类别体系上限依据

@@ -1,0 +1,39 @@
+﻿path,y_true,y_pred,top1_prob,decision_state
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 0.jpg,Armeniacae Semen Amarum,Persicae Semen,0.8777,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 1.jpg,Armeniacae Semen Amarum,Persicae Semen,0.8886,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 10.jpg,Armeniacae Semen Amarum,Persicae Semen,0.9631,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 12.jpg,Armeniacae Semen Amarum,Persicae Semen,0.5398,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 13.jpg,Armeniacae Semen Amarum,Persicae Semen,0.945,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 14.jpg,Armeniacae Semen Amarum,Persicae Semen,0.7136,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 15.jpg,Armeniacae Semen Amarum,Persicae Semen,0.8558,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 16.jpg,Armeniacae Semen Amarum,Persicae Semen,0.7612,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 17.jpg,Armeniacae Semen Amarum,Persicae Semen,0.7599,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 18.jpg,Armeniacae Semen Amarum,Persicae Semen,0.9486,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 19.jpg,Armeniacae Semen Amarum,Persicae Semen,0.8912,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 2.jpg,Armeniacae Semen Amarum,Persicae Semen,0.9812,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 3.jpg,Armeniacae Semen Amarum,Persicae Semen,0.7133,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 4.jpg,Armeniacae Semen Amarum,Persicae Semen,0.9346,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 5.jpg,Armeniacae Semen Amarum,Persicae Semen,0.9555,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 6.jpg,Armeniacae Semen Amarum,Persicae Semen,0.8459,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 7.jpg,Armeniacae Semen Amarum,Persicae Semen,0.8954,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 8.jpg,Armeniacae Semen Amarum,Persicae Semen,0.9108,NEED_SUPPLEMENT
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 9.jpg,Armeniacae Semen Amarum,Persicae Semen,0.9311,NEED_SUPPLEMENT
+Dataset 2/Corni Fructus/Corni Fructus18.jpg,Corni Fructus,Kochiae Fructus,0.2773,REJECT_TO_PHARMACIST
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus0.jpg,Forsythiae Fructus,Gardeniae Fructus,0.6696,NEED_SUPPLEMENT
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus1.jpg,Forsythiae Fructus,Gardeniae Fructus,0.799,NEED_SUPPLEMENT
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus10.jpg,Forsythiae Fructus,Gardeniae Fructus,0.49,NEED_SUPPLEMENT
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus14.jpg,Forsythiae Fructus,Gardeniae Fructus,0.6856,NEED_SUPPLEMENT
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus15.jpg,Forsythiae Fructus,Gardeniae Fructus,0.716,NEED_SUPPLEMENT
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus2.jpg,Forsythiae Fructus,Gardeniae Fructus,0.7266,NEED_SUPPLEMENT
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus3.jpg,Forsythiae Fructus,Gardeniae Fructus,0.8431,NEED_SUPPLEMENT
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus4.jpg,Forsythiae Fructus,Gardeniae Fructus,0.686,NEED_SUPPLEMENT
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus5.jpg,Forsythiae Fructus,Gardeniae Fructus,0.8205,NEED_SUPPLEMENT
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus6.jpg,Forsythiae Fructus,Gardeniae Fructus,0.8652,NEED_SUPPLEMENT
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus8.jpg,Forsythiae Fructus,Gardeniae Fructus,0.5115,NEED_SUPPLEMENT
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus9.jpg,Forsythiae Fructus,Gardeniae Fructus,0.6371,NEED_SUPPLEMENT
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus14.jpg,Gardeniae Fructus,Corni Fructus,0.2838,REJECT_TO_PHARMACIST
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus16.jpg,Gardeniae Fructus,Corni Fructus,0.4973,NEED_SUPPLEMENT
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus17.jpg,Gardeniae Fructus,Chaenomelis Fructus,0.4798,NEED_SUPPLEMENT
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus18.jpg,Gardeniae Fructus,Corni Fructus,0.3741,REJECT_TO_PHARMACIST
+Dataset 2/Toosendan Fructus/Toosendan Fructus10.jpg,Toosendan Fructus,Chaenomelis Fructus,0.4972,NEED_SUPPLEMENT
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium17.jpg,Trichosanthis Pericarpoium,Chaenomelis Fructus,0.6001,NEED_SUPPLEMENT

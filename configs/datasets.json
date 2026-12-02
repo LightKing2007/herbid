@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "datasets": {
+    "chm100": {
+      "root_dir": "data/chm100/dataset/dataset_split_train_test-100",
+      "splits_csv": "data/chm100/splits.csv",
+      "path_col": "path",
+      "label_col": "name_zh",
+      "group_col": null,
+      "part_col": "part",
+      "split_col": "split",
+      "commercial_allowed": false,
+      "license_note": "学术用途声明，无正式 LICENSE，轨道 B 严禁使用"
+    },
+    "zenodo56": {
+      "root_dir": "data/zenodo_decoction/数据集",
+      "splits_csv": "data/zenodo_decoction/splits.csv",
+      "path_col": "path",
+      "label_col": "class",
+      "group_col": "group",
+      "part_col": null,
+      "split_col": "split",
+      "commercial_allowed": false,
+      "license_note": "上传者声明 CC BY 4.0，但电商原图版权存疑，轨道 B 慎用/默认禁用"
+    },
+    "chm315": {
+      "root_dir": "data/chm315/dataset",
+      "splits_csv": "data/chm315/splits.csv",
+      "path_col": "path",
+      "label_col": "class",
+      "group_col": "group",
+      "part_col": null,
+      "split_col": "split",
+      "commercial_allowed": false,
+      "license_note": "CC BY 4.0 + 明确仅限学术、严禁商用（商用需联系 fjtcmzfx@163.com）"
+    },
+    "nbtcm": {
+      "root_dir": "data/nbtcm/dataset/Ningbo Traditional Chinese Medicine Chinese Herb Medicine (NB - TCM - CHM) Dataset/NB-TCM-CHM",
+      "splits_csv": "data/nbtcm/splits.csv",
+      "path_col": "path",
+      "label_col": "class",
+      "group_col": "group",
+      "part_col": null,
+      "split_col": "split",
+      "domain_col": "domain",
+      "commercial_allowed": true,
+      "license_note": "CC BY 4.0 干净许可；Dataset 1 为网络图(train/val)，Dataset 2 为 400 张药房手机实拍(test)"
+    },
+    "custom10": {
+      "root_dir": "data/图片",
+      "splits_csv": "data/图片/splits.csv",
+      "path_col": "path",
+      "label_col": "class",
+      "group_col": null,
+      "part_col": null,
+      "split_col": "split",
+      "commercial_allowed": true,
+      "license_note": "用户本地 10 类中药饮片数据集（训练/拆分为train+val，验证/作封存test，另有160张公开测试盲测集）"
+    },
+    "unified_all": {
+      "root_dir": ".",
+      "splits_csv": "data/unified_all/splits.csv",
+      "path_col": "path",
+      "label_col": "class",
+      "group_col": null,
+      "part_col": null,
+      "split_col": "split",
+      "domain_col": "source_dataset",
+      "commercial_allowed": false,
+      "license_note": "五套本地数据集全量无泄漏融合（chm315+zenodo56+chm100+nbtcm+custom10），仅限轨道A学术科研全量训练"
+    }
+  }
+}

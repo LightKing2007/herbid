@@ -1,0 +1,21 @@
+{
+  "bundle_path": "/Users/lightking/Development/中药饮片/models/custom10_dinov2_single_image.pkl",
+  "top1_acc": 0.8528,
+  "top5_acc": 0.9816,
+  "macro_f1": 0.837,
+  "ece": 0.0788,
+  "brier": 0.0651,
+  "aurc": 0.0165,
+  "auto_coverage": 0.7362,
+  "n_auto": 120,
+  "errors": 0,
+  "far": 0.0,
+  "far_upper_95ci": 0.031,
+  "thresholds": {
+    "l4_high_conf_min": 0.9,
+    "l4_mid_conf_min": 0.54,
+    "l4_margin_min": 0.5039,
+    "l4_ood_distance_max": 0.4688
+  },
+  "avg_latency_ms": 15.76
+}

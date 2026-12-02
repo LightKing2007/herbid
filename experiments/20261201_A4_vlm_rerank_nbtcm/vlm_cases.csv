@@ -1,0 +1,21 @@
+﻿path,y_true,vision_top1,vlm_pred,outcome,status,latency_ms
+Dataset 2/Toosendan Fructus/Toosendan Fructus1.jpg,Toosendan Fructus,Toosendan Fructus,Chaenomelis Fructus,BROKEN_C,OK,15551.52
+Dataset 2/Corni Fructus/Corni Fructus10.jpg,Corni Fructus,Corni Fructus,Corni Fructus,SAME,OK,15646.61
+Dataset 2/Amomi Fructus/Amomi Fructus4.jpg,Amomi Fructus,Amomi Fructus,Amomi Fructus,SAME,OK,11335.59
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus0.jpg,Chaenomelis Fructus,Chaenomelis Fructus,Chaenomelis Fructus,SAME,OK,11996.19
+Dataset 2/Amomi Fructus/Amomi Fructus2.jpg,Amomi Fructus,Amomi Fructus,Alpiniae Katsumadai Semen,BROKEN_C,OK,11745.4
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 4.jpg,Armeniacae Semen Amarum,Persicae Semen,Amomi Fructus Rotundus,SAME,OK,11254.92
+Dataset 2/Corni Fructus/Corni Fructus7.jpg,Corni Fructus,Corni Fructus,Corni Fructus,SAME,OK,11341.8
+Dataset 2/Persicae Semen/Persicae Semen12.jpg,Persicae Semen,Persicae Semen,Armeniacae Semen Amarum,BROKEN_C,OK,11137.31
+Dataset 2/Crataegi Fructus/Crataegi Fructus0.jpg,Crataegi Fructus,Crataegi Fructus,Crataegi Fructus,SAME,OK,11241.28
+Dataset 2/Amomi Fructus/Amomi Fructus8.jpg,Amomi Fructus,Amomi Fructus,Amomi Fructus,SAME,OK,11187.27
+Dataset 2/Crataegi Fructus/Crataegi Fructus14.jpg,Crataegi Fructus,Crataegi Fructus,Crataegi Fructus,SAME,OK,11466.2
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 16.jpg,Armeniacae Semen Amarum,Persicae Semen,Armeniacae Semen Amarum,FIXED_B,OK,10902.91
+Dataset 2/Toosendan Fructus/Toosendan Fructus12.jpg,Toosendan Fructus,Toosendan Fructus,Toosendan Fructus,SAME,OK,11290.19
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen2.jpg,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,SAME,OK,11650.99
+Dataset 2/Persicae Semen/Persicae Semen6.jpg,Persicae Semen,Persicae Semen,Armeniacae Semen Amarum,BROKEN_C,OK,11170.74
+Dataset 2/Persicae Semen/Persicae Semen7.jpg,Persicae Semen,Persicae Semen,Armeniacae Semen Amarum,BROKEN_C,OK,11255.27
+Dataset 2/Persicae Semen/Persicae Semen10.jpg,Persicae Semen,Persicae Semen,Armeniacae Semen Amarum,BROKEN_C,OK,11349.76
+Dataset 2/Toosendan Fructus/Toosendan Fructus16.jpg,Toosendan Fructus,Toosendan Fructus,Toosendan Fructus,SAME,OK,11061.6
+Dataset 2/Toosendan Fructus/Toosendan Fructus8.jpg,Toosendan Fructus,Toosendan Fructus,Toosendan Fructus,SAME,OK,11237.26
+Dataset 2/Crataegi Fructus/Crataegi Fructus15.jpg,Crataegi Fructus,Crataegi Fructus,Crataegi Fructus,SAME,OK,10710.71

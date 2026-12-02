@@ -1,0 +1,9 @@
+{
+  "exp_id": "A3_dinov2_retrieval_nbtcm",
+  "dataset": "nbtcm",
+  "track": "B",
+  "model": "vit_small_patch14_dinov2.lvd142m",
+  "img_size": 224,
+  "seed": 42,
+  "device": "mps"
+}

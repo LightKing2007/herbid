@@ -1,0 +1,83 @@
+# macOS 与编辑器本地文件
+.DS_Store
+._*
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Python 环境、依赖、构建产物与测试缓存
+.venv/
+venv/
+env/
+.pylibs/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.ipynb_checkpoints/
+
+# 本地密钥与环境配置；允许提交不含凭据的示例
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+
+# 模型权重、检索索引与数组缓存
+*.pkl
+*.pickle
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.faiss
+*.npy
+*.npz
+
+# 下载数据、图片与数据库留在本地。
+# 只跟踪数据根目录和各数据集一级目录中的说明、许可、划分及统计。
+/data/*
+!/data/*.md
+!/data/*_export.csv
+!/data/chm100/
+!/data/chm315/
+!/data/nbtcm/
+!/data/zenodo_decoction/
+!/data/unified_all/
+!/data/图片/
+/data/*/*
+!/data/*/*.md
+!/data/*/README*.txt
+!/data/*/SHA256SUMS
+!/data/*/*.csv
+!/data/*/*.json
+!/data/chm100/CHM-100_Data_Description.xlsx
+
+# 运行日志、人工反馈和 VLM 缓存；保留实验指标及报告
+*.log
+/experiments/feedback_log.jsonl
+/experiments/vlm_traits_cache_*.json
+
+# 通用本地缓存与临时输出
+.cache/
+tmp/
+temp/
+*.tmp
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal

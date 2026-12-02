@@ -1,0 +1,158 @@
+{
+  "A3_pure_vision": {
+    "top1_acc": 0.8671,
+    "top5_acc": 0.9814,
+    "macro_f1": 0.8459,
+    "aurc": 0.0206,
+    "auto_coverage": 0.5386,
+    "n_auto": 377,
+    "errors": 2,
+    "far": 0.0053,
+    "far_upper_95ci": 0.0191
+  },
+  "A4_r0_vlm_traits_fusion": {
+    "top1_acc": 0.8743,
+    "top5_acc": 0.9814,
+    "macro_f1": 0.8505,
+    "aurc": 0.0246,
+    "vlm_trigger_rate": 0.4614,
+    "fast_path_coverage": 0.5386,
+    "slow_path_auto_coverage": 0.0486,
+    "auto_coverage": 0.5871,
+    "n_auto": 411,
+    "errors": 4,
+    "far": 0.0097,
+    "far_upper_95ci": 0.0248,
+    "mcnemar_vs_A3": {
+      "b_fixed": 12,
+      "c_broken": 7,
+      "net_gain": 5,
+      "p_value": 0.359283447265625,
+      "gate_passed": false
+    }
+  },
+  "A5_r1_residual_rank_decision_model": {
+    "top1_acc": 0.8743,
+    "top5_acc": 0.9814,
+    "macro_f1": 0.8514,
+    "ece": 0.0319,
+    "brier": 0.0807,
+    "aurc": 0.0295,
+    "vlm_trigger_rate": 0.4614,
+    "fast_path_coverage": 0.5386,
+    "slow_path_auto_coverage": 0.1986,
+    "auto_coverage": 0.7371,
+    "n_auto": 516,
+    "errors": 14,
+    "far": 0.0271,
+    "far_upper_95ci": 0.045,
+    "mcnemar_vs_A3": {
+      "b_fixed": 12,
+      "c_broken": 7,
+      "net_gain": 5,
+      "p_value": 0.359283447265625,
+      "gate_passed": false
+    },
+    "learned_model": {
+      "model_type": "residual_rank",
+      "domain_shift_aug": true,
+      "train_groups": 200,
+      "oof_calibrated": true,
+      "temperature": 0.8238,
+      "thresholds": {
+        "l4_high_conf_min": 0.88,
+        "l4_mid_conf_min": 0.528,
+        "l4_margin_min": 0.6,
+        "l4_ood_distance_max": 0.2387
+      },
+      "prior_alpha": 6.1974,
+      "residual_weights": {
+        "vision_prob": 0.0749,
+        "retrieval_prob": 0.0576,
+        "vision_gap_to_best": -0.0572,
+        "min_cosine_dist": 0.0,
+        "vlm_trait_match": 0.0,
+        "kb_consistency": 0.0,
+        "soft_conflict_count": 0.0,
+        "fatal_conflict_count": -0.0018,
+        "is_confusable_pair": -0.0,
+        "group_vision_margin": 0.0,
+        "relative_trait_advantage": 0.0,
+        "relative_kb_advantage": 0.0,
+        "r0_prior_score": 0.0297
+      }
+    }
+  },
+  "A5_r1_gbdt_decision_model": {
+    "top1_acc": 0.8743,
+    "top5_acc": 0.9814,
+    "macro_f1": 0.8556,
+    "ece": 0.0301,
+    "brier": 0.0739,
+    "aurc": 0.0249,
+    "vlm_trigger_rate": 0.4614,
+    "fast_path_coverage": 0.5386,
+    "slow_path_auto_coverage": 0.1186,
+    "auto_coverage": 0.6571,
+    "n_auto": 460,
+    "errors": 8,
+    "far": 0.0174,
+    "far_upper_95ci": 0.0339,
+    "mcnemar_vs_A3": {
+      "b_fixed": 12,
+      "c_broken": 7,
+      "net_gain": 5,
+      "p_value": 0.359283447265625,
+      "gate_passed": false
+    },
+    "learned_model": {
+      "model_type": "gbdt",
+      "domain_shift_aug": true,
+      "train_groups": 200,
+      "oof_calibrated": true,
+      "temperature": 1.4462,
+      "thresholds": {
+        "l4_high_conf_min": 0.95,
+        "l4_mid_conf_min": 0.57,
+        "l4_margin_min": 0.6,
+        "l4_ood_distance_max": 0.2387
+      }
+    }
+  },
+  "A5_r1_mlp_decision_model": {
+    "top1_acc": 0.8686,
+    "top5_acc": 0.9814,
+    "macro_f1": 0.8483,
+    "ece": 0.0326,
+    "brier": 0.0699,
+    "aurc": 0.0234,
+    "vlm_trigger_rate": 0.4614,
+    "fast_path_coverage": 0.5386,
+    "slow_path_auto_coverage": 0.1443,
+    "auto_coverage": 0.6829,
+    "n_auto": 478,
+    "errors": 6,
+    "far": 0.0126,
+    "far_upper_95ci": 0.0271,
+    "mcnemar_vs_A3": {
+      "b_fixed": 7,
+      "c_broken": 6,
+      "net_gain": 1,
+      "p_value": 1.0,
+      "gate_passed": false
+    },
+    "learned_model": {
+      "model_type": "mlp",
+      "domain_shift_aug": true,
+      "train_groups": 200,
+      "oof_calibrated": true,
+      "temperature": 2.7024,
+      "thresholds": {
+        "l4_high_conf_min": 0.91,
+        "l4_mid_conf_min": 0.546,
+        "l4_margin_min": 0.6,
+        "l4_ood_distance_max": 0.2387
+      }
+    }
+  }
+}

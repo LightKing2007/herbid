@@ -1,0 +1,11 @@
+{
+  "exp_id": "A1_edge_mobilenetv3_probe_nbtcm",
+  "dataset": "nbtcm",
+  "track": "B",
+  "model": "mobilenetv3_large_100_frozen_probe",
+  "freeze_backbone": true,
+  "batch_size": 64,
+  "img_size": 224,
+  "seed": 42,
+  "device": "cpu"
+}

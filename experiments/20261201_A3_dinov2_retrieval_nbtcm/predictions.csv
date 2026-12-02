@@ -1,0 +1,401 @@
+﻿path,group,y_true,y_pred,top1_prob,min_cosine_dist,decision_state,correct
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen0.jpg,d2_p0,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9944,0.1412,AUTO_SUGGEST,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen1.jpg,d2_p1,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9573,0.1513,AUTO_SUGGEST,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen10.jpg,d2_p2,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.8778,0.1637,NEED_SUPPLEMENT,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen11.jpg,d2_p3,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9623,0.1474,AUTO_SUGGEST,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen12.jpg,d2_p4,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9602,0.2,NEED_SUPPLEMENT,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen13.jpg,d2_p5,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9906,0.1682,AUTO_SUGGEST,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen14.jpg,d2_p6,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9959,0.1236,AUTO_SUGGEST,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen15.jpg,d2_p7,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9832,0.1807,AUTO_SUGGEST,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen16.jpg,d2_p8,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.7796,0.1603,NEED_SUPPLEMENT,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen17.jpg,d2_p9,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9779,0.1685,AUTO_SUGGEST,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen18.jpg,d2_p10,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.5406,0.3171,NEED_SUPPLEMENT,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen19.jpg,d2_p11,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9808,0.1373,AUTO_SUGGEST,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen2.jpg,d2_p12,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9009,0.2208,NEED_SUPPLEMENT,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen3.jpg,d2_p13,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9964,0.1431,AUTO_SUGGEST,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen4.jpg,d2_p14,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9925,0.1365,AUTO_SUGGEST,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen5.jpg,d2_p15,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9666,0.1421,AUTO_SUGGEST,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen6.jpg,d2_p16,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9836,0.1812,AUTO_SUGGEST,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen7.jpg,d2_p17,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.987,0.1255,AUTO_SUGGEST,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen8.jpg,d2_p18,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9871,0.1379,AUTO_SUGGEST,1
+Dataset 2/Alpiniae Katsumadai Semen/Alpiniae Katsumadai Semen9.jpg,d2_p19,Alpiniae Katsumadai Semen,Alpiniae Katsumadai Semen,0.9934,0.1217,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus/Amomi Fructus0.jpg,d2_p20,Amomi Fructus,Amomi Fructus,0.9974,0.3189,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus1.jpg,d2_p21,Amomi Fructus,Amomi Fructus,0.9969,0.2548,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus10.jpg,d2_p22,Amomi Fructus,Amomi Fructus,0.9976,0.229,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus11.jpg,d2_p23,Amomi Fructus,Amomi Fructus,0.9994,0.2254,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus12.jpg,d2_p24,Amomi Fructus,Amomi Fructus,0.9998,0.2309,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus13.jpg,d2_p25,Amomi Fructus,Amomi Fructus,0.9973,0.2626,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus14.jpg,d2_p26,Amomi Fructus,Amomi Fructus,0.9894,0.2925,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus15.jpg,d2_p27,Amomi Fructus,Amomi Fructus,0.9723,0.2342,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus16.jpg,d2_p28,Amomi Fructus,Amomi Fructus,0.9996,0.2393,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus17.jpg,d2_p29,Amomi Fructus,Amomi Fructus,0.9975,0.2447,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus18.jpg,d2_p30,Amomi Fructus,Amomi Fructus,0.9965,0.2646,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus19.jpg,d2_p31,Amomi Fructus,Amomi Fructus,0.971,0.2897,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus2.jpg,d2_p32,Amomi Fructus,Amomi Fructus,0.9854,0.2532,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus3.jpg,d2_p33,Amomi Fructus,Amomi Fructus,0.9991,0.2468,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus4.jpg,d2_p34,Amomi Fructus,Amomi Fructus,0.9999,0.2696,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus5.jpg,d2_p35,Amomi Fructus,Amomi Fructus,0.9998,0.2366,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus6.jpg,d2_p36,Amomi Fructus,Amomi Fructus,0.9993,0.2447,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus7.jpg,d2_p37,Amomi Fructus,Amomi Fructus,0.9964,0.2817,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus8.jpg,d2_p38,Amomi Fructus,Amomi Fructus,0.9796,0.3146,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus/Amomi Fructus9.jpg,d2_p39,Amomi Fructus,Amomi Fructus,0.9904,0.2732,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus0.jpg,d2_p40,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9774,0.2662,NEED_SUPPLEMENT,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus1.jpg,d2_p41,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.991,0.1714,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus10.jpg,d2_p42,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9981,0.1284,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus11.jpg,d2_p43,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9978,0.1865,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus12.jpg,d2_p44,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.999,0.149,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus13.jpg,d2_p45,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9991,0.0868,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus14.jpg,d2_p46,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9991,0.125,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus15.jpg,d2_p47,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9991,0.1115,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus16.jpg,d2_p48,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9975,0.0997,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus17.jpg,d2_p49,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9983,0.0953,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus18.jpg,d2_p50,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9994,0.1,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus19.jpg,d2_p51,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9983,0.1134,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus2.jpg,d2_p52,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9956,0.1454,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus3.jpg,d2_p53,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9977,0.1552,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus4.jpg,d2_p54,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9974,0.1499,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus5.jpg,d2_p55,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9986,0.1419,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus6.jpg,d2_p56,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9989,0.1224,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus7.jpg,d2_p57,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.999,0.1513,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus8.jpg,d2_p58,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.9993,0.1269,AUTO_SUGGEST,1
+Dataset 2/Amomi Fructus Rotundus/Amomi Fructus Rotundus9.jpg,d2_p59,Amomi Fructus Rotundus,Amomi Fructus Rotundus,0.999,0.1473,AUTO_SUGGEST,1
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 0.jpg,d2_p60,Armeniacae Semen Amarum,Persicae Semen,0.8777,0.4358,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 1.jpg,d2_p61,Armeniacae Semen Amarum,Persicae Semen,0.8886,0.4064,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 10.jpg,d2_p62,Armeniacae Semen Amarum,Persicae Semen,0.9631,0.2016,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 11.jpg,d2_p63,Armeniacae Semen Amarum,Armeniacae Semen Amarum,0.6112,0.1902,NEED_SUPPLEMENT,1
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 12.jpg,d2_p64,Armeniacae Semen Amarum,Persicae Semen,0.5398,0.1794,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 13.jpg,d2_p65,Armeniacae Semen Amarum,Persicae Semen,0.945,0.1586,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 14.jpg,d2_p66,Armeniacae Semen Amarum,Persicae Semen,0.7136,0.1538,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 15.jpg,d2_p67,Armeniacae Semen Amarum,Persicae Semen,0.8558,0.1843,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 16.jpg,d2_p68,Armeniacae Semen Amarum,Persicae Semen,0.7612,0.501,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 17.jpg,d2_p69,Armeniacae Semen Amarum,Persicae Semen,0.7599,0.3818,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 18.jpg,d2_p70,Armeniacae Semen Amarum,Persicae Semen,0.9486,0.4596,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 19.jpg,d2_p71,Armeniacae Semen Amarum,Persicae Semen,0.8912,0.3933,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 2.jpg,d2_p72,Armeniacae Semen Amarum,Persicae Semen,0.9812,0.3738,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 3.jpg,d2_p73,Armeniacae Semen Amarum,Persicae Semen,0.7133,0.3257,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 4.jpg,d2_p74,Armeniacae Semen Amarum,Persicae Semen,0.9346,0.3229,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 5.jpg,d2_p75,Armeniacae Semen Amarum,Persicae Semen,0.9555,0.2573,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 6.jpg,d2_p76,Armeniacae Semen Amarum,Persicae Semen,0.8459,0.281,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 7.jpg,d2_p77,Armeniacae Semen Amarum,Persicae Semen,0.8954,0.2196,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 8.jpg,d2_p78,Armeniacae Semen Amarum,Persicae Semen,0.9108,0.2549,NEED_SUPPLEMENT,0
+Dataset 2/Armeniacae Semen Amarum/ Armeniacae Semen Amarum 9.jpg,d2_p79,Armeniacae Semen Amarum,Persicae Semen,0.9311,0.244,NEED_SUPPLEMENT,0
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus0.jpg,d2_p80,Chaenomelis Fructus,Chaenomelis Fructus,0.9998,0.3657,NEED_SUPPLEMENT,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus1.jpg,d2_p81,Chaenomelis Fructus,Chaenomelis Fructus,0.9999,0.277,NEED_SUPPLEMENT,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus10.jpg,d2_p82,Chaenomelis Fructus,Chaenomelis Fructus,1.0,0.2905,NEED_SUPPLEMENT,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus11.jpg,d2_p83,Chaenomelis Fructus,Chaenomelis Fructus,0.9999,0.1936,AUTO_SUGGEST,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus12.jpg,d2_p84,Chaenomelis Fructus,Chaenomelis Fructus,0.9999,0.1511,AUTO_SUGGEST,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus13.jpg,d2_p85,Chaenomelis Fructus,Chaenomelis Fructus,0.9991,0.1989,NEED_SUPPLEMENT,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus14.jpg,d2_p86,Chaenomelis Fructus,Chaenomelis Fructus,0.9999,0.162,AUTO_SUGGEST,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus15.jpg,d2_p87,Chaenomelis Fructus,Chaenomelis Fructus,0.9999,0.1798,AUTO_SUGGEST,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus16.jpg,d2_p88,Chaenomelis Fructus,Chaenomelis Fructus,0.9996,0.1892,AUTO_SUGGEST,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus17.jpg,d2_p89,Chaenomelis Fructus,Chaenomelis Fructus,0.9996,0.1854,AUTO_SUGGEST,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus18.jpg,d2_p90,Chaenomelis Fructus,Chaenomelis Fructus,0.9995,0.1791,AUTO_SUGGEST,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus19.jpg,d2_p91,Chaenomelis Fructus,Chaenomelis Fructus,1.0,0.2007,NEED_SUPPLEMENT,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus2.jpg,d2_p92,Chaenomelis Fructus,Chaenomelis Fructus,0.9998,0.3405,NEED_SUPPLEMENT,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus3.jpg,d2_p93,Chaenomelis Fructus,Chaenomelis Fructus,0.9999,0.3176,NEED_SUPPLEMENT,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus4.jpg,d2_p94,Chaenomelis Fructus,Chaenomelis Fructus,0.9998,0.2392,NEED_SUPPLEMENT,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus5.jpg,d2_p95,Chaenomelis Fructus,Chaenomelis Fructus,0.9999,0.3138,NEED_SUPPLEMENT,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus6.jpg,d2_p96,Chaenomelis Fructus,Chaenomelis Fructus,0.9999,0.3024,NEED_SUPPLEMENT,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus7.jpg,d2_p97,Chaenomelis Fructus,Chaenomelis Fructus,0.9999,0.2222,NEED_SUPPLEMENT,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus8.jpg,d2_p98,Chaenomelis Fructus,Chaenomelis Fructus,1.0,0.2299,NEED_SUPPLEMENT,1
+Dataset 2/Chaenomelis Fructus/Chaenomelis Fructus9.jpg,d2_p99,Chaenomelis Fructus,Chaenomelis Fructus,0.9996,0.2134,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus0.jpg,d2_p100,Corni Fructus,Corni Fructus,0.8091,0.1549,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus1.jpg,d2_p101,Corni Fructus,Corni Fructus,0.5353,0.1608,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus10.jpg,d2_p102,Corni Fructus,Corni Fructus,0.8018,0.1657,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus11.jpg,d2_p103,Corni Fructus,Corni Fructus,0.8651,0.1907,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus12.jpg,d2_p104,Corni Fructus,Corni Fructus,0.5917,0.2768,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus13.jpg,d2_p105,Corni Fructus,Corni Fructus,0.9885,0.1318,AUTO_SUGGEST,1
+Dataset 2/Corni Fructus/Corni Fructus14.jpg,d2_p106,Corni Fructus,Corni Fructus,0.6073,0.221,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus15.jpg,d2_p107,Corni Fructus,Corni Fructus,0.8011,0.181,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus16.jpg,d2_p108,Corni Fructus,Corni Fructus,0.6182,0.1684,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus17.jpg,d2_p109,Corni Fructus,Corni Fructus,0.9135,0.1507,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus18.jpg,d2_p110,Corni Fructus,Kochiae Fructus,0.2773,0.2174,REJECT_TO_PHARMACIST,0
+Dataset 2/Corni Fructus/Corni Fructus19.jpg,d2_p111,Corni Fructus,Corni Fructus,0.8055,0.1901,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus2.jpg,d2_p112,Corni Fructus,Corni Fructus,0.9721,0.1489,AUTO_SUGGEST,1
+Dataset 2/Corni Fructus/Corni Fructus3.jpg,d2_p113,Corni Fructus,Corni Fructus,0.4703,0.1639,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus4.jpg,d2_p114,Corni Fructus,Corni Fructus,0.9415,0.1431,AUTO_SUGGEST,1
+Dataset 2/Corni Fructus/Corni Fructus5.jpg,d2_p115,Corni Fructus,Corni Fructus,0.92,0.177,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus6.jpg,d2_p116,Corni Fructus,Corni Fructus,0.6152,0.2029,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus7.jpg,d2_p117,Corni Fructus,Corni Fructus,0.3769,0.1986,REJECT_TO_PHARMACIST,1
+Dataset 2/Corni Fructus/Corni Fructus8.jpg,d2_p118,Corni Fructus,Corni Fructus,0.9309,0.2314,NEED_SUPPLEMENT,1
+Dataset 2/Corni Fructus/Corni Fructus9.jpg,d2_p119,Corni Fructus,Corni Fructus,0.7602,0.1935,NEED_SUPPLEMENT,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus0.jpg,d2_p120,Crataegi Fructus,Crataegi Fructus,0.9927,0.2777,NEED_SUPPLEMENT,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus1.jpg,d2_p121,Crataegi Fructus,Crataegi Fructus,0.9976,0.1708,AUTO_SUGGEST,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus10.jpg,d2_p122,Crataegi Fructus,Crataegi Fructus,0.9982,0.2542,NEED_SUPPLEMENT,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus11.jpg,d2_p123,Crataegi Fructus,Crataegi Fructus,0.9936,0.2323,NEED_SUPPLEMENT,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus12.jpg,d2_p124,Crataegi Fructus,Crataegi Fructus,0.998,0.2325,NEED_SUPPLEMENT,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus13.jpg,d2_p125,Crataegi Fructus,Crataegi Fructus,0.9849,0.289,NEED_SUPPLEMENT,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus14.jpg,d2_p126,Crataegi Fructus,Crataegi Fructus,0.9852,0.3295,NEED_SUPPLEMENT,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus15.jpg,d2_p127,Crataegi Fructus,Crataegi Fructus,0.9735,0.3293,NEED_SUPPLEMENT,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus16.jpg,d2_p128,Crataegi Fructus,Crataegi Fructus,0.9547,0.2782,NEED_SUPPLEMENT,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus17.jpg,d2_p129,Crataegi Fructus,Crataegi Fructus,0.9608,0.2186,NEED_SUPPLEMENT,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus18.jpg,d2_p130,Crataegi Fructus,Crataegi Fructus,0.9949,0.2681,NEED_SUPPLEMENT,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus19.jpg,d2_p131,Crataegi Fructus,Crataegi Fructus,0.9693,0.2153,NEED_SUPPLEMENT,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus2.jpg,d2_p132,Crataegi Fructus,Crataegi Fructus,0.9997,0.134,AUTO_SUGGEST,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus3.jpg,d2_p133,Crataegi Fructus,Crataegi Fructus,0.9992,0.181,AUTO_SUGGEST,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus4.jpg,d2_p134,Crataegi Fructus,Crataegi Fructus,0.9953,0.2084,NEED_SUPPLEMENT,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus5.jpg,d2_p135,Crataegi Fructus,Crataegi Fructus,0.999,0.165,AUTO_SUGGEST,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus6.jpg,d2_p136,Crataegi Fructus,Crataegi Fructus,0.9979,0.1657,AUTO_SUGGEST,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus7.jpg,d2_p137,Crataegi Fructus,Crataegi Fructus,0.9952,0.2206,NEED_SUPPLEMENT,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus8.jpg,d2_p138,Crataegi Fructus,Crataegi Fructus,0.9991,0.1687,AUTO_SUGGEST,1
+Dataset 2/Crataegi Fructus/Crataegi Fructus9.jpg,d2_p139,Crataegi Fructus,Crataegi Fructus,0.9994,0.1864,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus0.jpg,d2_p140,Foeniculi Fructus,Foeniculi Fructus,0.9974,0.1161,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus1.jpg,d2_p141,Foeniculi Fructus,Foeniculi Fructus,0.9997,0.0778,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus10.jpg,d2_p142,Foeniculi Fructus,Foeniculi Fructus,0.9996,0.0668,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus11.jpg,d2_p143,Foeniculi Fructus,Foeniculi Fructus,0.9997,0.0643,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus12.jpg,d2_p144,Foeniculi Fructus,Foeniculi Fructus,0.9998,0.0573,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus13.jpg,d2_p145,Foeniculi Fructus,Foeniculi Fructus,0.9997,0.0843,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus14.jpg,d2_p146,Foeniculi Fructus,Foeniculi Fructus,0.9992,0.0782,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus15.jpg,d2_p147,Foeniculi Fructus,Foeniculi Fructus,0.9988,0.0887,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus16.jpg,d2_p148,Foeniculi Fructus,Foeniculi Fructus,0.9988,0.0938,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus17.jpg,d2_p149,Foeniculi Fructus,Foeniculi Fructus,0.9993,0.0824,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus18.jpg,d2_p150,Foeniculi Fructus,Foeniculi Fructus,0.9988,0.0793,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus19.jpg,d2_p151,Foeniculi Fructus,Foeniculi Fructus,0.9932,0.0712,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus2.jpg,d2_p152,Foeniculi Fructus,Foeniculi Fructus,0.9996,0.0987,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus3.jpg,d2_p153,Foeniculi Fructus,Foeniculi Fructus,0.9997,0.0784,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus4.jpg,d2_p154,Foeniculi Fructus,Foeniculi Fructus,0.9997,0.0763,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus5.jpg,d2_p155,Foeniculi Fructus,Foeniculi Fructus,0.9999,0.0813,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus6.jpg,d2_p156,Foeniculi Fructus,Foeniculi Fructus,0.9997,0.0799,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus7.jpg,d2_p157,Foeniculi Fructus,Foeniculi Fructus,0.9997,0.0788,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus8.jpg,d2_p158,Foeniculi Fructus,Foeniculi Fructus,0.9997,0.0777,AUTO_SUGGEST,1
+Dataset 2/Foeniculi Fructus/Foeniculi Fructus9.jpg,d2_p159,Foeniculi Fructus,Foeniculi Fructus,0.9983,0.0854,AUTO_SUGGEST,1
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus0.jpg,d2_p160,Forsythiae Fructus,Gardeniae Fructus,0.6696,0.2992,NEED_SUPPLEMENT,0
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus1.jpg,d2_p161,Forsythiae Fructus,Gardeniae Fructus,0.799,0.18,NEED_SUPPLEMENT,0
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus10.jpg,d2_p162,Forsythiae Fructus,Gardeniae Fructus,0.49,0.1252,NEED_SUPPLEMENT,0
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus11.jpg,d2_p163,Forsythiae Fructus,Forsythiae Fructus,0.67,0.1362,NEED_SUPPLEMENT,1
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus12.jpg,d2_p164,Forsythiae Fructus,Forsythiae Fructus,0.7319,0.1203,NEED_SUPPLEMENT,1
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus13.jpg,d2_p165,Forsythiae Fructus,Forsythiae Fructus,0.7021,0.1536,NEED_SUPPLEMENT,1
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus14.jpg,d2_p166,Forsythiae Fructus,Gardeniae Fructus,0.6856,0.1289,NEED_SUPPLEMENT,0
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus15.jpg,d2_p167,Forsythiae Fructus,Gardeniae Fructus,0.716,0.1164,NEED_SUPPLEMENT,0
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus16.jpg,d2_p168,Forsythiae Fructus,Forsythiae Fructus,0.8564,0.1385,NEED_SUPPLEMENT,1
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus17.jpg,d2_p169,Forsythiae Fructus,Forsythiae Fructus,0.962,0.1469,AUTO_SUGGEST,1
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus18.jpg,d2_p170,Forsythiae Fructus,Forsythiae Fructus,0.9949,0.1328,AUTO_SUGGEST,1
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus19.jpg,d2_p171,Forsythiae Fructus,Forsythiae Fructus,0.9954,0.1599,AUTO_SUGGEST,1
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus2.jpg,d2_p172,Forsythiae Fructus,Gardeniae Fructus,0.7266,0.1736,NEED_SUPPLEMENT,0
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus3.jpg,d2_p173,Forsythiae Fructus,Gardeniae Fructus,0.8431,0.1644,NEED_SUPPLEMENT,0
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus4.jpg,d2_p174,Forsythiae Fructus,Gardeniae Fructus,0.686,0.1692,NEED_SUPPLEMENT,0
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus5.jpg,d2_p175,Forsythiae Fructus,Gardeniae Fructus,0.8205,0.1708,NEED_SUPPLEMENT,0
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus6.jpg,d2_p176,Forsythiae Fructus,Gardeniae Fructus,0.8652,0.1353,NEED_SUPPLEMENT,0
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus7.jpg,d2_p177,Forsythiae Fructus,Forsythiae Fructus,0.6567,0.1252,NEED_SUPPLEMENT,1
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus8.jpg,d2_p178,Forsythiae Fructus,Gardeniae Fructus,0.5115,0.1285,NEED_SUPPLEMENT,0
+Dataset 2/Forsythiae Fructus/Forsythiae Fructus9.jpg,d2_p179,Forsythiae Fructus,Gardeniae Fructus,0.6371,0.1071,NEED_SUPPLEMENT,0
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus0.jpg,d2_p180,Gardeniae Fructus,Gardeniae Fructus,0.7537,0.3572,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus1.jpg,d2_p181,Gardeniae Fructus,Gardeniae Fructus,0.9838,0.2887,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus10.jpg,d2_p182,Gardeniae Fructus,Gardeniae Fructus,0.481,0.3626,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus11.jpg,d2_p183,Gardeniae Fructus,Gardeniae Fructus,0.9886,0.2853,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus12.jpg,d2_p184,Gardeniae Fructus,Gardeniae Fructus,0.7247,0.4067,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus13.jpg,d2_p185,Gardeniae Fructus,Gardeniae Fructus,0.85,0.3292,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus14.jpg,d2_p186,Gardeniae Fructus,Corni Fructus,0.2838,0.4455,REJECT_TO_PHARMACIST,0
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus15.jpg,d2_p187,Gardeniae Fructus,Gardeniae Fructus,0.4968,0.4932,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus16.jpg,d2_p188,Gardeniae Fructus,Corni Fructus,0.4973,0.3878,NEED_SUPPLEMENT,0
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus17.jpg,d2_p189,Gardeniae Fructus,Chaenomelis Fructus,0.4798,0.3739,NEED_SUPPLEMENT,0
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus18.jpg,d2_p190,Gardeniae Fructus,Corni Fructus,0.3741,0.4621,REJECT_TO_PHARMACIST,0
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus19.jpg,d2_p191,Gardeniae Fructus,Gardeniae Fructus,0.7073,0.3995,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus2.jpg,d2_p192,Gardeniae Fructus,Gardeniae Fructus,0.5955,0.3313,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus3.jpg,d2_p193,Gardeniae Fructus,Gardeniae Fructus,0.9894,0.2589,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus4.jpg,d2_p194,Gardeniae Fructus,Gardeniae Fructus,0.99,0.2318,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus5.jpg,d2_p195,Gardeniae Fructus,Gardeniae Fructus,0.9761,0.342,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus6.jpg,d2_p196,Gardeniae Fructus,Gardeniae Fructus,0.991,0.2405,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus7.jpg,d2_p197,Gardeniae Fructus,Gardeniae Fructus,0.9449,0.3359,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus8.jpg,d2_p198,Gardeniae Fructus,Gardeniae Fructus,0.9721,0.3305,NEED_SUPPLEMENT,1
+Dataset 2/Gardeniae Fructus/Gardeniae Fructus9.jpg,d2_p199,Gardeniae Fructus,Gardeniae Fructus,0.3835,0.4608,REJECT_TO_PHARMACIST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus0.jpg,d2_p200,Kochiae Fructus,Kochiae Fructus,0.9019,0.2036,NEED_SUPPLEMENT,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus1.jpg,d2_p201,Kochiae Fructus,Kochiae Fructus,0.9751,0.162,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus10.jpg,d2_p202,Kochiae Fructus,Kochiae Fructus,0.9995,0.1061,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus11.jpg,d2_p203,Kochiae Fructus,Kochiae Fructus,0.9996,0.1137,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus12.jpg,d2_p204,Kochiae Fructus,Kochiae Fructus,0.9908,0.1327,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus13.jpg,d2_p205,Kochiae Fructus,Kochiae Fructus,0.9905,0.1732,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus14.jpg,d2_p206,Kochiae Fructus,Kochiae Fructus,0.9941,0.1507,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus15.jpg,d2_p207,Kochiae Fructus,Kochiae Fructus,0.9979,0.1243,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus16.jpg,d2_p208,Kochiae Fructus,Kochiae Fructus,0.995,0.1341,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus17.jpg,d2_p209,Kochiae Fructus,Kochiae Fructus,0.9987,0.1286,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus18.jpg,d2_p210,Kochiae Fructus,Kochiae Fructus,0.9992,0.1409,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus19.jpg,d2_p211,Kochiae Fructus,Kochiae Fructus,0.9991,0.1337,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus2.jpg,d2_p212,Kochiae Fructus,Kochiae Fructus,0.9989,0.1254,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus3.jpg,d2_p213,Kochiae Fructus,Kochiae Fructus,0.999,0.1406,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus4.jpg,d2_p214,Kochiae Fructus,Kochiae Fructus,0.9985,0.1252,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus5.jpg,d2_p215,Kochiae Fructus,Kochiae Fructus,0.9999,0.1119,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus6.jpg,d2_p216,Kochiae Fructus,Kochiae Fructus,0.9988,0.1252,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus7.jpg,d2_p217,Kochiae Fructus,Kochiae Fructus,0.9999,0.1172,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus8.jpg,d2_p218,Kochiae Fructus,Kochiae Fructus,0.9997,0.1068,AUTO_SUGGEST,1
+Dataset 2/Kochiae Fructus/Kochiae Fructus9.jpg,d2_p219,Kochiae Fructus,Kochiae Fructus,0.9996,0.1166,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus0.jpg,d2_p220,Lycii Fructus,Lycii Fructus,0.9992,0.1256,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus1.jpg,d2_p221,Lycii Fructus,Lycii Fructus,0.9937,0.1845,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus10.jpg,d2_p222,Lycii Fructus,Lycii Fructus,0.9985,0.1172,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus11.jpg,d2_p223,Lycii Fructus,Lycii Fructus,0.981,0.1326,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus12.jpg,d2_p224,Lycii Fructus,Lycii Fructus,0.9989,0.1409,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus13.jpg,d2_p225,Lycii Fructus,Lycii Fructus,0.9997,0.1163,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus14.jpg,d2_p226,Lycii Fructus,Lycii Fructus,0.9936,0.1184,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus15.jpg,d2_p227,Lycii Fructus,Lycii Fructus,0.9985,0.1011,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus16.jpg,d2_p228,Lycii Fructus,Lycii Fructus,0.9982,0.1467,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus17.jpg,d2_p229,Lycii Fructus,Lycii Fructus,0.9992,0.1197,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus18.jpg,d2_p230,Lycii Fructus,Lycii Fructus,0.9989,0.1194,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus19.jpg,d2_p231,Lycii Fructus,Lycii Fructus,0.9982,0.1353,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus2.jpg,d2_p232,Lycii Fructus,Lycii Fructus,0.9995,0.1158,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus3.jpg,d2_p233,Lycii Fructus,Lycii Fructus,0.9924,0.1345,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus4.jpg,d2_p234,Lycii Fructus,Lycii Fructus,0.9959,0.1367,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus5.jpg,d2_p235,Lycii Fructus,Lycii Fructus,0.9951,0.1434,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus6.jpg,d2_p236,Lycii Fructus,Lycii Fructus,0.9954,0.1339,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus7.jpg,d2_p237,Lycii Fructus,Lycii Fructus,0.9947,0.1226,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus8.jpg,d2_p238,Lycii Fructus,Lycii Fructus,0.986,0.1171,AUTO_SUGGEST,1
+Dataset 2/Lycii Fructus/Lycii Fructus9.jpg,d2_p239,Lycii Fructus,Lycii Fructus,0.9944,0.1024,AUTO_SUGGEST,1
+Dataset 2/Mume Fructus/Mume Fructus0.jpg,d2_p240,Mume Fructus,Mume Fructus,0.9686,0.4309,NEED_SUPPLEMENT,1
+Dataset 2/Mume Fructus/Mume Fructus1.jpg,d2_p241,Mume Fructus,Mume Fructus,0.992,0.2821,NEED_SUPPLEMENT,1
+Dataset 2/Mume Fructus/Mume Fructus10.jpg,d2_p242,Mume Fructus,Mume Fructus,0.9143,0.2,NEED_SUPPLEMENT,1
+Dataset 2/Mume Fructus/Mume Fructus11.jpg,d2_p243,Mume Fructus,Mume Fructus,0.9888,0.1947,AUTO_SUGGEST,1
+Dataset 2/Mume Fructus/Mume Fructus12.jpg,d2_p244,Mume Fructus,Mume Fructus,0.9767,0.1701,AUTO_SUGGEST,1
+Dataset 2/Mume Fructus/Mume Fructus13.jpg,d2_p245,Mume Fructus,Mume Fructus,0.9887,0.1969,NEED_SUPPLEMENT,1
+Dataset 2/Mume Fructus/Mume Fructus14.jpg,d2_p246,Mume Fructus,Mume Fructus,0.992,0.2077,NEED_SUPPLEMENT,1
+Dataset 2/Mume Fructus/Mume Fructus15.jpg,d2_p247,Mume Fructus,Mume Fructus,0.9946,0.1357,AUTO_SUGGEST,1
+Dataset 2/Mume Fructus/Mume Fructus16.jpg,d2_p248,Mume Fructus,Mume Fructus,0.9964,0.1504,AUTO_SUGGEST,1
+Dataset 2/Mume Fructus/Mume Fructus17.jpg,d2_p249,Mume Fructus,Mume Fructus,0.9953,0.1504,AUTO_SUGGEST,1
+Dataset 2/Mume Fructus/Mume Fructus18.jpg,d2_p250,Mume Fructus,Mume Fructus,0.9982,0.1438,AUTO_SUGGEST,1
+Dataset 2/Mume Fructus/Mume Fructus19.jpg,d2_p251,Mume Fructus,Mume Fructus,0.9481,0.1782,AUTO_SUGGEST,1
+Dataset 2/Mume Fructus/Mume Fructus2.jpg,d2_p252,Mume Fructus,Mume Fructus,0.995,0.259,NEED_SUPPLEMENT,1
+Dataset 2/Mume Fructus/Mume Fructus3.jpg,d2_p253,Mume Fructus,Mume Fructus,0.9942,0.242,NEED_SUPPLEMENT,1
+Dataset 2/Mume Fructus/Mume Fructus4.jpg,d2_p254,Mume Fructus,Mume Fructus,0.557,0.3249,NEED_SUPPLEMENT,1
+Dataset 2/Mume Fructus/Mume Fructus5.jpg,d2_p255,Mume Fructus,Mume Fructus,0.8957,0.2822,NEED_SUPPLEMENT,1
+Dataset 2/Mume Fructus/Mume Fructus6.jpg,d2_p256,Mume Fructus,Mume Fructus,0.9967,0.1954,AUTO_SUGGEST,1
+Dataset 2/Mume Fructus/Mume Fructus7.jpg,d2_p257,Mume Fructus,Mume Fructus,0.9676,0.1946,AUTO_SUGGEST,1
+Dataset 2/Mume Fructus/Mume Fructus8.jpg,d2_p258,Mume Fructus,Mume Fructus,0.9898,0.2181,NEED_SUPPLEMENT,1
+Dataset 2/Mume Fructus/Mume Fructus9.jpg,d2_p259,Mume Fructus,Mume Fructus,0.9775,0.2605,NEED_SUPPLEMENT,1
+Dataset 2/Persicae Semen/Persicae Semen0.jpg,d2_p260,Persicae Semen,Persicae Semen,0.3517,0.5379,REJECT_TO_PHARMACIST,1
+Dataset 2/Persicae Semen/Persicae Semen1.jpg,d2_p261,Persicae Semen,Persicae Semen,0.9148,0.3544,NEED_SUPPLEMENT,1
+Dataset 2/Persicae Semen/Persicae Semen10.jpg,d2_p262,Persicae Semen,Persicae Semen,0.9959,0.2159,NEED_SUPPLEMENT,1
+Dataset 2/Persicae Semen/Persicae Semen11.jpg,d2_p263,Persicae Semen,Persicae Semen,0.9975,0.2034,NEED_SUPPLEMENT,1
+Dataset 2/Persicae Semen/Persicae Semen12.jpg,d2_p264,Persicae Semen,Persicae Semen,0.9941,0.1947,AUTO_SUGGEST,1
+Dataset 2/Persicae Semen/Persicae Semen13.jpg,d2_p265,Persicae Semen,Persicae Semen,0.9965,0.1871,AUTO_SUGGEST,1
+Dataset 2/Persicae Semen/Persicae Semen14.jpg,d2_p266,Persicae Semen,Persicae Semen,0.9979,0.152,AUTO_SUGGEST,1
+Dataset 2/Persicae Semen/Persicae Semen15.jpg,d2_p267,Persicae Semen,Persicae Semen,0.9899,0.1708,AUTO_SUGGEST,1
+Dataset 2/Persicae Semen/Persicae Semen16.jpg,d2_p268,Persicae Semen,Persicae Semen,0.9934,0.1405,AUTO_SUGGEST,1
+Dataset 2/Persicae Semen/Persicae Semen17.jpg,d2_p269,Persicae Semen,Persicae Semen,0.995,0.1414,AUTO_SUGGEST,1
+Dataset 2/Persicae Semen/Persicae Semen18.jpg,d2_p270,Persicae Semen,Persicae Semen,0.9942,0.1435,AUTO_SUGGEST,1
+Dataset 2/Persicae Semen/Persicae Semen19.jpg,d2_p271,Persicae Semen,Persicae Semen,0.9817,0.1401,AUTO_SUGGEST,1
+Dataset 2/Persicae Semen/Persicae Semen2.jpg,d2_p272,Persicae Semen,Persicae Semen,0.9533,0.3318,NEED_SUPPLEMENT,1
+Dataset 2/Persicae Semen/Persicae Semen3.jpg,d2_p273,Persicae Semen,Persicae Semen,0.9746,0.3458,NEED_SUPPLEMENT,1
+Dataset 2/Persicae Semen/Persicae Semen4.jpg,d2_p274,Persicae Semen,Persicae Semen,0.9657,0.2937,NEED_SUPPLEMENT,1
+Dataset 2/Persicae Semen/Persicae Semen5.jpg,d2_p275,Persicae Semen,Persicae Semen,0.9657,0.3192,NEED_SUPPLEMENT,1
+Dataset 2/Persicae Semen/Persicae Semen6.jpg,d2_p276,Persicae Semen,Persicae Semen,0.9836,0.312,NEED_SUPPLEMENT,1
+Dataset 2/Persicae Semen/Persicae Semen7.jpg,d2_p277,Persicae Semen,Persicae Semen,0.9981,0.2574,NEED_SUPPLEMENT,1
+Dataset 2/Persicae Semen/Persicae Semen8.jpg,d2_p278,Persicae Semen,Persicae Semen,0.997,0.2924,NEED_SUPPLEMENT,1
+Dataset 2/Persicae Semen/Persicae Semen9.jpg,d2_p279,Persicae Semen,Persicae Semen,0.9991,0.1983,NEED_SUPPLEMENT,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus0.jpg,d2_p280,Psoraleae Fructus,Psoraleae Fructus,0.9832,0.1639,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus1.jpg,d2_p281,Psoraleae Fructus,Psoraleae Fructus,0.9837,0.1261,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus10.jpg,d2_p282,Psoraleae Fructus,Psoraleae Fructus,0.995,0.1352,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus11.jpg,d2_p283,Psoraleae Fructus,Psoraleae Fructus,0.9913,0.1693,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus12.jpg,d2_p284,Psoraleae Fructus,Psoraleae Fructus,0.9902,0.1689,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus13.jpg,d2_p285,Psoraleae Fructus,Psoraleae Fructus,0.9946,0.1937,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus14.jpg,d2_p286,Psoraleae Fructus,Psoraleae Fructus,0.9976,0.1053,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus15.jpg,d2_p287,Psoraleae Fructus,Psoraleae Fructus,0.9898,0.1421,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus16.jpg,d2_p288,Psoraleae Fructus,Psoraleae Fructus,0.9992,0.1023,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus17.jpg,d2_p289,Psoraleae Fructus,Psoraleae Fructus,0.9957,0.1275,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus18.jpg,d2_p290,Psoraleae Fructus,Psoraleae Fructus,0.9987,0.1044,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus19.jpg,d2_p291,Psoraleae Fructus,Psoraleae Fructus,0.9991,0.1202,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus2.jpg,d2_p292,Psoraleae Fructus,Psoraleae Fructus,0.9711,0.1998,NEED_SUPPLEMENT,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus3.jpg,d2_p293,Psoraleae Fructus,Psoraleae Fructus,0.9956,0.1484,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus4.jpg,d2_p294,Psoraleae Fructus,Psoraleae Fructus,0.9938,0.1368,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus5.jpg,d2_p295,Psoraleae Fructus,Psoraleae Fructus,0.9981,0.1091,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus6.jpg,d2_p296,Psoraleae Fructus,Psoraleae Fructus,0.9889,0.1033,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus7.jpg,d2_p297,Psoraleae Fructus,Psoraleae Fructus,0.9993,0.1179,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus8.jpg,d2_p298,Psoraleae Fructus,Psoraleae Fructus,0.9814,0.1682,AUTO_SUGGEST,1
+Dataset 2/Psoraleae Fructus/Psoraleae Fructus9.jpg,d2_p299,Psoraleae Fructus,Psoraleae Fructus,0.9891,0.159,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus0.jpg,d2_p300,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9979,0.282,NEED_SUPPLEMENT,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus1.jpg,d2_p301,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9991,0.2055,NEED_SUPPLEMENT,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus10.jpg,d2_p302,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9983,0.1536,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus11.jpg,d2_p303,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9962,0.1498,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus12.jpg,d2_p304,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9985,0.1179,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus13.jpg,d2_p305,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9982,0.145,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus14.jpg,d2_p306,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9985,0.0974,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus15.jpg,d2_p307,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9969,0.1378,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus16.jpg,d2_p308,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9997,0.0969,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus17.jpg,d2_p309,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9968,0.0884,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus18.jpg,d2_p310,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.992,0.108,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus19.jpg,d2_p311,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9937,0.1334,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus2.jpg,d2_p312,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9998,0.1829,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus3.jpg,d2_p313,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9997,0.1923,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus4.jpg,d2_p314,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.999,0.1741,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus5.jpg,d2_p315,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9994,0.1363,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus6.jpg,d2_p316,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9968,0.1859,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus7.jpg,d2_p317,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9988,0.1402,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus8.jpg,d2_p318,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9993,0.1518,AUTO_SUGGEST,1
+Dataset 2/Rosae Laevigatae Frucyus/Rosae Laevigatae Frucyus9.jpg,d2_p319,Rosae Laevigatae Frucyus,Rosae Laevigatae Frucyus,0.9993,0.1429,AUTO_SUGGEST,1
+Dataset 2/Rubi Fructus/Rubi Fructus0.jpg,d2_p320,Rubi Fructus,Rubi Fructus,0.8637,0.297,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus1.jpg,d2_p321,Rubi Fructus,Rubi Fructus,0.9729,0.2681,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus10.jpg,d2_p322,Rubi Fructus,Rubi Fructus,0.9417,0.2099,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus11.jpg,d2_p323,Rubi Fructus,Rubi Fructus,0.982,0.1927,AUTO_SUGGEST,1
+Dataset 2/Rubi Fructus/Rubi Fructus12.jpg,d2_p324,Rubi Fructus,Rubi Fructus,0.9976,0.2058,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus13.jpg,d2_p325,Rubi Fructus,Rubi Fructus,0.9825,0.3071,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus14.jpg,d2_p326,Rubi Fructus,Rubi Fructus,0.9962,0.2069,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus15.jpg,d2_p327,Rubi Fructus,Rubi Fructus,0.9873,0.2478,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus16.jpg,d2_p328,Rubi Fructus,Rubi Fructus,0.9985,0.2111,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus17.jpg,d2_p329,Rubi Fructus,Rubi Fructus,0.9802,0.278,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus18.jpg,d2_p330,Rubi Fructus,Rubi Fructus,0.9328,0.2639,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus19.jpg,d2_p331,Rubi Fructus,Rubi Fructus,0.9897,0.203,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus2.jpg,d2_p332,Rubi Fructus,Rubi Fructus,0.6947,0.2429,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus3.jpg,d2_p333,Rubi Fructus,Rubi Fructus,0.8136,0.241,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus4.jpg,d2_p334,Rubi Fructus,Rubi Fructus,0.8171,0.2439,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus5.jpg,d2_p335,Rubi Fructus,Rubi Fructus,0.9185,0.1785,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus6.jpg,d2_p336,Rubi Fructus,Rubi Fructus,0.9338,0.2391,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus7.jpg,d2_p337,Rubi Fructus,Rubi Fructus,0.9693,0.2061,NEED_SUPPLEMENT,1
+Dataset 2/Rubi Fructus/Rubi Fructus8.jpg,d2_p338,Rubi Fructus,Rubi Fructus,0.9703,0.1848,AUTO_SUGGEST,1
+Dataset 2/Rubi Fructus/Rubi Fructus9.jpg,d2_p339,Rubi Fructus,Rubi Fructus,0.9745,0.2169,NEED_SUPPLEMENT,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus0.jpg,d2_p340,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.8726,0.1138,NEED_SUPPLEMENT,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus1.jpg,d2_p341,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9999,0.1364,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus10.jpg,d2_p342,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9998,0.1891,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus11.jpg,d2_p343,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,1.0,0.1361,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus12.jpg,d2_p344,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9999,0.1338,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus13.jpg,d2_p345,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.98,0.098,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus14.jpg,d2_p346,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9999,0.1143,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus15.jpg,d2_p347,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9997,0.152,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus16.jpg,d2_p348,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9999,0.188,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus17.jpg,d2_p349,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9957,0.2081,NEED_SUPPLEMENT,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus18.jpg,d2_p350,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9979,0.1053,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus19.jpg,d2_p351,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9999,0.1158,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus2.jpg,d2_p352,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9854,0.1072,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus3.jpg,d2_p353,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9909,0.1017,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus4.jpg,d2_p354,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,1.0,0.1662,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus5.jpg,d2_p355,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9988,0.167,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus6.jpg,d2_p356,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,1.0,0.1538,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus7.jpg,d2_p357,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9991,0.1094,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus8.jpg,d2_p358,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9901,0.1194,AUTO_SUGGEST,1
+Dataset 2/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus9.jpg,d2_p359,Schisandrae Chinensis Fructus,Schisandrae Chinensis Fructus,0.9918,0.1297,AUTO_SUGGEST,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus0.jpg,d2_p360,Toosendan Fructus,Toosendan Fructus,0.903,0.32,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus1.jpg,d2_p361,Toosendan Fructus,Toosendan Fructus,0.9949,0.229,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus10.jpg,d2_p362,Toosendan Fructus,Chaenomelis Fructus,0.4972,0.2162,NEED_SUPPLEMENT,0
+Dataset 2/Toosendan Fructus/Toosendan Fructus11.jpg,d2_p363,Toosendan Fructus,Toosendan Fructus,0.9067,0.2366,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus12.jpg,d2_p364,Toosendan Fructus,Toosendan Fructus,0.8267,0.2686,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus13.jpg,d2_p365,Toosendan Fructus,Toosendan Fructus,0.6679,0.2053,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus14.jpg,d2_p366,Toosendan Fructus,Toosendan Fructus,0.9895,0.2101,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus15.jpg,d2_p367,Toosendan Fructus,Toosendan Fructus,0.8504,0.264,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus16.jpg,d2_p368,Toosendan Fructus,Toosendan Fructus,0.5508,0.2343,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus17.jpg,d2_p369,Toosendan Fructus,Toosendan Fructus,0.9443,0.2861,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus18.jpg,d2_p370,Toosendan Fructus,Toosendan Fructus,0.9856,0.265,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus19.jpg,d2_p371,Toosendan Fructus,Toosendan Fructus,0.8976,0.2213,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus2.jpg,d2_p372,Toosendan Fructus,Toosendan Fructus,0.9993,0.2377,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus3.jpg,d2_p373,Toosendan Fructus,Toosendan Fructus,0.9999,0.2797,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus4.jpg,d2_p374,Toosendan Fructus,Toosendan Fructus,0.9998,0.2528,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus5.jpg,d2_p375,Toosendan Fructus,Toosendan Fructus,0.9938,0.2321,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus6.jpg,d2_p376,Toosendan Fructus,Toosendan Fructus,0.9971,0.2691,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus7.jpg,d2_p377,Toosendan Fructus,Toosendan Fructus,0.9897,0.233,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus8.jpg,d2_p378,Toosendan Fructus,Toosendan Fructus,0.9791,0.2959,NEED_SUPPLEMENT,1
+Dataset 2/Toosendan Fructus/Toosendan Fructus9.jpg,d2_p379,Toosendan Fructus,Toosendan Fructus,0.7782,0.2037,NEED_SUPPLEMENT,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium0.jpg,d2_p380,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.982,0.318,NEED_SUPPLEMENT,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium1.jpg,d2_p381,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.9964,0.1872,AUTO_SUGGEST,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium10.jpg,d2_p382,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.9996,0.1689,AUTO_SUGGEST,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium11.jpg,d2_p383,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.9995,0.1962,NEED_SUPPLEMENT,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium12.jpg,d2_p384,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.9984,0.171,AUTO_SUGGEST,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium13.jpg,d2_p385,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.998,0.1375,AUTO_SUGGEST,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium14.jpg,d2_p386,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.999,0.1372,AUTO_SUGGEST,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium15.jpg,d2_p387,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.998,0.1616,AUTO_SUGGEST,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium16.jpg,d2_p388,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.5898,0.3512,NEED_SUPPLEMENT,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium17.jpg,d2_p389,Trichosanthis Pericarpoium,Chaenomelis Fructus,0.6001,0.3723,NEED_SUPPLEMENT,0
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium18.jpg,d2_p390,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.9963,0.3572,NEED_SUPPLEMENT,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium19.jpg,d2_p391,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.9999,0.3146,NEED_SUPPLEMENT,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium2.jpg,d2_p392,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.9989,0.2183,NEED_SUPPLEMENT,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium3.jpg,d2_p393,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.9963,0.2706,NEED_SUPPLEMENT,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium4.jpg,d2_p394,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.9977,0.2019,NEED_SUPPLEMENT,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium5.jpg,d2_p395,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.9977,0.1843,AUTO_SUGGEST,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium6.jpg,d2_p396,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.9996,0.1761,AUTO_SUGGEST,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium7.jpg,d2_p397,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.9916,0.2229,NEED_SUPPLEMENT,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium8.jpg,d2_p398,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.9959,0.1481,AUTO_SUGGEST,1
+Dataset 2/Trichosanthis Pericarpoium/Trichosanthis Pericarpoium9.jpg,d2_p399,Trichosanthis Pericarpoium,Trichosanthis Pericarpoium,0.9989,0.2107,NEED_SUPPLEMENT,1

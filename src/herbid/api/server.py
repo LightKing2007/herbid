@@ -1,0 +1,550 @@
+"""HerbID 本地单图演示服务（单文件零依赖版，对接 src/herbid/api/static/index.html）"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import datetime
+import io
+import json
+import os
+import tempfile
+import time
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+from urllib.parse import parse_qs, urlparse
+
+from PIL import Image
+
+from herbid.config import PROJECT_ROOT
+from herbid.decision.fusion import R0FusionEngine, VisionCandidate
+from herbid.knowledge.kb import PharmacopoeiaKB
+from herbid.vision.single_image import DEFAULT_BUNDLE_DIR, SingleImageHerbIdentifier
+from herbid.vlm.client import OpenAICompatibleVLMClient
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+
+def _thumb_data_url(path: Path, max_side: int = 240) -> Optional[str]:
+    if not path.is_file():
+        return None
+    try:
+        with Image.open(path) as im:
+            rgb = im.convert("RGB")
+            w, h = rgb.size
+            scale = min(1.0, max_side / max(w, h))
+            if scale < 1.0:
+                rgb = rgb.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.BILINEAR)
+            buf = io.BytesIO()
+            rgb.save(buf, format="JPEG", quality=82)
+            return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    except Exception:
+        return None
+
+
+class HerbIDService:
+    def __init__(self, vlm_url: str, vlm_model: str, vlm_key: str = "ollama") -> None:
+        self.vlm_url = vlm_url
+        self.vlm_model = vlm_model
+        self.vlm_key = vlm_key
+        self.kb_path = PROJECT_ROOT / "data" / "herbid_kb.sqlite3"
+        self.feedback_log = PROJECT_ROOT / "experiments" / "feedback_log.jsonl"
+        self._idents: Dict[str, SingleImageHerbIdentifier] = {}
+
+        kb = PharmacopoeiaKB(self.kb_path)
+        if kb.conn.execute("SELECT COUNT(*) FROM herbs").fetchone()[0] == 0:
+            kb.seed_all()
+        kb.close()
+
+    def list_bundles(self) -> List[Dict[str, Any]]:
+        items = []
+        if DEFAULT_BUNDLE_DIR.is_dir():
+            for p in sorted(DEFAULT_BUNDLE_DIR.glob("*_dinov2_single_image.pkl")):
+                ds = p.name.replace("_dinov2_single_image.pkl", "")
+                items.append({"dataset": ds, "filename": p.name, "size_mb": round(p.stat().st_size / 1048576, 2)})
+        # 优先把 unified_all 排在第一位
+        items.sort(key=lambda x: (0 if x["dataset"] == "unified_all" else 1, x["dataset"]))
+        return items
+
+    def _get_ident(self, dataset: str) -> SingleImageHerbIdentifier:
+        if dataset not in self._idents:
+            p = DEFAULT_BUNDLE_DIR / f"{dataset}_dinov2_single_image.pkl"
+            if not p.is_file():
+                raise FileNotFoundError(f"未找到模型包：{p.name}")
+            self._idents[dataset] = SingleImageHerbIdentifier(p)
+        return self._idents[dataset]
+
+    def health(self) -> Dict[str, Any]:
+        kb = PharmacopoeiaKB(self.kb_path)
+        c = kb.conn.cursor()
+        stats = {
+            "total_herbs": c.execute("SELECT COUNT(*) FROM herbs").fetchone()[0],
+            "total_traits": c.execute("SELECT COUNT(*) FROM herb_traits").fetchone()[0],
+            "total_confusable_pairs": c.execute("SELECT COUNT(*) FROM confusable_pairs").fetchone()[0],
+            "toxic_herbs": c.execute("SELECT COUNT(*) FROM herbs WHERE risk_level = 'TOXIC'").fetchone()[0],
+        }
+        kb.close()
+        return {
+            "status": "ok",
+            "schema_standard": "HerbID-STD-00 v1.0",
+            "kb_stats": stats,
+            "available_datasets": self.list_bundles(),
+            "vlm_model": self.vlm_model,
+        }
+
+    def search_kb(
+        self,
+        q: str = "",
+        part_code: str = "",
+        risk_level: str = "",
+        page: int = 1,
+        page_size: int = 60,
+        show_all: bool = False,
+    ) -> Dict[str, Any]:
+        kb = PharmacopoeiaKB(self.kb_path)
+        where = " WHERE 1=1"
+        params: List[Any] = []
+        if q.strip():
+            like = f"%{q.strip()}%"
+            where += (
+                " AND (name_zh LIKE ? OR herb_id LIKE ? OR processing_method LIKE ?"
+                " OR herb_id IN (SELECT herb_id FROM herb_traits WHERE expected_values LIKE ?))"
+            )
+            params.extend([like, like, like, like])
+        if part_code.strip():
+            where += " AND part_code = ?"
+            params.append(part_code.strip())
+        if risk_level.strip():
+            where += " AND risk_level = ?"
+            params.append(risk_level.strip())
+
+        total = kb.conn.execute("SELECT COUNT(*) FROM herbs" + where, params).fetchone()[0]
+        page = max(1, page)
+        page_size = max(1, min(page_size, 1000))
+
+        if show_all:
+            rows = kb.conn.execute("SELECT * FROM herbs" + where + " ORDER BY herb_id", params).fetchall()
+            total_pages = 1
+            page = 1
+        else:
+            total_pages = max(1, (total + page_size - 1) // page_size)
+            page = min(page, total_pages)
+            offset = (page - 1) * page_size
+            rows = kb.conn.execute(
+                "SELECT * FROM herbs" + where + " ORDER BY herb_id LIMIT ? OFFSET ?",
+                params + [page_size, offset],
+            ).fetchall()
+
+        id_set = [r["herb_id"] for r in rows]
+        traits_map: Dict[str, Dict[str, List[str]]] = {hid: {} for hid in id_set}
+        conf_map: Dict[str, List[str]] = {hid: [] for hid in id_set}
+        if id_set:
+            placeholders = ",".join("?" for _ in id_set)
+            for tr in kb.conn.execute(
+                f"SELECT herb_id, trait_key, expected_values FROM herb_traits WHERE herb_id IN ({placeholders})",
+                id_set,
+            ).fetchall():
+                if tr["trait_key"] == "part_category":
+                    continue
+                vals = json.loads(tr["expected_values"]) if tr["expected_values"] else []
+                traits_map[tr["herb_id"]][tr["trait_key"]] = vals
+
+            name_by_id = {
+                r["herb_id"]: r["name_zh"]
+                for r in kb.conn.execute("SELECT herb_id, name_zh FROM herbs").fetchall()
+            }
+            for cp in kb.conn.execute("SELECT herb_a, herb_b FROM confusable_pairs").fetchall():
+                a, b = cp["herb_a"], cp["herb_b"]
+                if a in conf_map:
+                    conf_map[a].append(name_by_id.get(b, b))
+                if b in conf_map:
+                    conf_map[b].append(name_by_id.get(a, a))
+
+        items = []
+        for r in rows:
+            hid = r["herb_id"]
+            items.append({
+                "herb_id": hid,
+                "name_zh": r["name_zh"],
+                "part_code": r["part_code"],
+                "part_category": r["part_category"],
+                "processing_method": r["processing_method"],
+                "risk_level": r["risk_level"],
+                "traits": traits_map.get(hid, {}),
+                "confusable_with": conf_map.get(hid, []),
+            })
+        kb.close()
+        return {
+            "total": total,
+            "page": page,
+            "page_size": len(items) if show_all else page_size,
+            "total_pages": total_pages,
+            "count": len(items),
+            "items": items,
+        }
+
+    def identify(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        b64 = str(body.get("image_b64", ""))
+        if "," in b64 and b64.startswith("data:"):
+            b64 = b64.split(",", 1)[1]
+        raw = base64.b64decode(b64)
+        suffix = Path(str(body.get("filename", "upload.jpg"))).suffix.lower()
+        if suffix not in {".jpg", ".jpeg", ".png", ".webp", ".bmp"}:
+            suffix = ".jpg"
+
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tf:
+            tf.write(raw)
+            tmp = Path(tf.name)
+
+        t0 = time.perf_counter()
+        try:
+            ds = str(body.get("dataset", "unified_all"))
+            ident = self._get_ident(ds)
+            vpred = ident.predict(tmp, run_qc=bool(body.get("run_qc", True)), top_k=5)
+            if vpred.decision_state == "RETAKE_IMAGE":
+                return {
+                    "dataset": ds, "route": "L0_QC_REJECT", "decision_state": "RETAKE_IMAGE",
+                    "reason": vpred.reason, "vlm_called": False, "vlm_fallback_reason": None,
+                    "extracted_traits": None, "candidates": [], "nearest_references": [],
+                    "vision_latency_ms": vpred.latency_ms,
+                    "total_latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                }
+
+            kb = PharmacopoeiaKB(self.kb_path)
+            vcands = []
+            for c in vpred.candidates:
+                h = kb.get_herb_by_latin_or_name(c["name"])
+                vcands.append(VisionCandidate(
+                    herb_id=h.herb_id if h else c["name"],
+                    name_zh=h.name_zh if h else c["name"],
+                    vision_prob=float(c["classifier_prob"]),
+                    retrieval_sim=float(c["retrieval_prob"]),
+                    min_cosine_dist=float(vpred.min_cosine_dist),
+                ))
+
+            use_vlm = bool(body.get("use_vlm", True))
+            vlm = OpenAICompatibleVLMClient(self.vlm_url, self.vlm_key, self.vlm_model) if (use_vlm and self.vlm_url) else None
+            engine = R0FusionEngine(
+                kb=kb, vlm_client=vlm, high_conf_min=0.80, margin_min=0.45,
+                fast_path_conf_min=ident.thresholds["l4_high_conf_min"],
+                fast_path_margin_min=ident.thresholds["l4_margin_min"],
+                ood_dist_max=ident.thresholds["l4_ood_distance_max"],
+            )
+            dec = engine.decide(vcands, image_path=tmp, force_vlm=bool(body.get("force_vlm", False)))
+
+            refs = []
+            for ref in vpred.nearest_references[:3]:
+                h_ref = kb.get_herb_by_latin_or_name(ref["label"])
+                refs.append({
+                    "label": h_ref.name_zh if h_ref else ref["label"],
+                    "similarity": ref["similarity"],
+                    "thumbnail": _thumb_data_url(ident.dataset_root / ref["rel_path"]),
+                })
+            kb.close()
+
+            return {
+                "dataset": ds, "route": dec.route, "decision_state": dec.decision_state.value,
+                "reason": dec.reason, "vlm_called": dec.vlm_called,
+                "vlm_fallback_reason": dec.vlm_fallback_reason,
+                "extracted_traits": dec.extracted_traits,
+                "candidates": [
+                    {
+                        "herb_id": r.herb_id, "name_zh": r.name_zh, "part_category": r.part_category,
+                        "fused_score": r.fused_score, "evidence_breakdown": r.evidence_breakdown,
+                        "conflicts": r.conflicts, "risk_level": r.risk_level,
+                    }
+                    for r in dec.candidates
+                ],
+                "nearest_references": refs,
+                "vision_latency_ms": vpred.latency_ms,
+                "total_latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+            }
+        finally:
+            tmp.unlink(missing_ok=True)
+
+    def identify_stream(self, body: Dict[str, Any], emit) -> None:
+        """Stream step-by-step NDJSON events so the frontend updates live at every layer."""
+        b64 = str(body.get("image_b64", ""))
+        if "," in b64 and b64.startswith("data:"):
+            b64 = b64.split(",", 1)[1]
+        raw = base64.b64decode(b64)
+        suffix = Path(str(body.get("filename", "upload.jpg"))).suffix.lower()
+        if suffix not in {".jpg", ".jpeg", ".png", ".webp", ".bmp"}:
+            suffix = ".jpg"
+
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tf:
+            tf.write(raw)
+            tmp = Path(tf.name)
+
+        t_all = time.perf_counter()
+        try:
+            ds = str(body.get("dataset", "unified_all"))
+            ident = self._get_ident(ds)
+            run_qc = bool(body.get("run_qc", True))
+
+            # Step 1: L0 QC
+            t0 = time.perf_counter()
+            from herbid.preprocess.qc import evaluate_image_qc
+            qc = evaluate_image_qc(tmp) if run_qc else None
+            qc_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+            if qc is not None and not qc.passed:
+                reason = f"图像质控未通过：{', '.join(qc.flags)}"
+                emit({"event": "l0_qc", "passed": False, "blur_score": qc.blur_score, "reason": reason, "ms": qc_ms})
+                emit({
+                    "event": "final", "dataset": ds, "route": "L0_QC_REJECT",
+                    "decision_state": "RETAKE_IMAGE", "reason": reason,
+                    "vlm_called": False, "candidates": [], "nearest_references": [],
+                    "vision_latency_ms": 0.0, "total_latency_ms": round((time.perf_counter() - t_all) * 1000.0, 1),
+                })
+                return
+            emit({"event": "l0_qc", "passed": True, "blur_score": qc.blur_score if qc else 999.0, "ms": qc_ms})
+
+            # Step 2: L1/L2 Vision (DINOv2 dual-view + retrieval) -> emit Top-5 immediately!
+            vpred = ident.predict(tmp, run_qc=False, top_k=5)
+            kb = PharmacopoeiaKB(self.kb_path)
+            vis_cands_ui = []
+            vcands = []
+            for c in vpred.candidates:
+                h = kb.get_herb_by_latin_or_name(c["name"])
+                hid = h.herb_id if h else c["name"]
+                nzh = h.name_zh if h else c["name"]
+                vis_cands_ui.append({
+                    "herb_id": hid, "name_zh": nzh,
+                    "fused_prob": c["fused_prob"],
+                    "classifier_prob": c["classifier_prob"],
+                    "retrieval_prob": c["retrieval_prob"],
+                })
+                vcands.append(VisionCandidate(
+                    herb_id=hid, name_zh=nzh,
+                    vision_prob=float(c["classifier_prob"]),
+                    retrieval_sim=float(c["retrieval_prob"]),
+                    min_cosine_dist=float(vpred.min_cosine_dist),
+                ))
+
+            refs = []
+            for ref in vpred.nearest_references[:3]:
+                h_ref = kb.get_herb_by_latin_or_name(ref["label"])
+                refs.append({
+                    "label": h_ref.name_zh if h_ref else ref["label"],
+                    "similarity": ref["similarity"],
+                    "thumbnail": _thumb_data_url(ident.dataset_root / ref["rel_path"]),
+                })
+            emit({
+                "event": "l2_vision",
+                "candidates": vis_cands_ui,
+                "nearest_references": refs,
+                "min_cosine_dist": vpred.min_cosine_dist,
+                "ms": vpred.latency_ms,
+            })
+
+            # Step 3: Hospital-triage Fast Path vs Slow Path check
+            use_vlm = bool(body.get("use_vlm", True))
+            force_vlm = bool(body.get("force_vlm", False))
+            top1_v = vis_cands_ui[0]["fused_prob"] if vis_cands_ui else 0.0
+            top2_v = vis_cands_ui[1]["fused_prob"] if len(vis_cands_ui) > 1 else 0.0
+            margin = top1_v - top2_v
+            top1_info = kb.get_herb(vcands[0].herb_id) if vcands else None
+            is_conf = kb.has_confusable_pair([c.herb_id for c in vcands[:3]])
+            is_ood = vpred.min_cosine_dist > ident.thresholds["l4_ood_distance_max"]
+            is_toxic = bool(top1_info and top1_info.risk_level == "TOXIC")
+
+            can_fast = (
+                not force_vlm and not is_ood and not is_toxic and not is_conf
+                and top1_v >= ident.thresholds["l4_high_conf_min"]
+                and margin >= ident.thresholds["l4_margin_min"]
+            )
+            need_vlm = (not can_fast) and (not is_ood) and (not is_toxic) and use_vlm and bool(self.vlm_url)
+            triage_reasons = []
+            if force_vlm: triage_reasons.append("已开启强制VLM演示")
+            if is_ood: triage_reasons.append(f"距离偏大({vpred.min_cosine_dist:.2f})触发OOD拒识")
+            if is_toxic: triage_reasons.append("毒性饮片强制拦截")
+            if is_conf: triage_reasons.append("命中药典易混对")
+            if top1_v < ident.thresholds["l4_high_conf_min"]: triage_reasons.append(f"视觉置信度({top1_v:.2f})低于快通道线({ident.thresholds['l4_high_conf_min']:.2f})")
+            if margin < ident.thresholds["l4_margin_min"]: triage_reasons.append(f"前两名分差({margin:.2f})小于快通道线({ident.thresholds['l4_margin_min']:.2f})")
+            emit({
+                "event": "triage",
+                "need_vlm": need_vlm,
+                "reason": "；".join(triage_reasons) if triage_reasons else "高置信且宽分差、非易混、非毒性",
+            })
+
+            # Step 4: On-demand Pure-Trait VLM (only when Slow Path triggers!)
+            pre_traits = None
+            if need_vlm:
+                t_vlm = time.perf_counter()
+                vlm_cli = OpenAICompatibleVLMClient(self.vlm_url, self.vlm_key, self.vlm_model)
+                vres = vlm_cli.extract_traits(tmp, timeout_ms=45000)
+                vlm_ms = round((time.perf_counter() - t_vlm) * 1000.0, 1)
+                if vres.ok and vres.payload is not None:
+                    pre_traits = vres.payload
+                emit({
+                    "event": "vlm_done",
+                    "ok": vres.ok,
+                    "extracted_traits": vres.payload,
+                    "fallback_reason": vres.fallback_reason,
+                    "ms": vlm_ms,
+                })
+
+            # Step 5: L3 641-herb KB + L4 Decision Fusion
+            engine = R0FusionEngine(
+                kb=kb, vlm_client=None, high_conf_min=0.80, margin_min=0.45,
+                fast_path_conf_min=ident.thresholds["l4_high_conf_min"],
+                fast_path_margin_min=ident.thresholds["l4_margin_min"],
+                ood_dist_max=ident.thresholds["l4_ood_distance_max"],
+            )
+            dec = engine.decide(vcands, image_path=tmp, force_vlm=force_vlm, pre_extracted_traits=pre_traits)
+            vc_map = {c.herb_id: c for c in vcands}
+            kb.close()
+
+            emit({
+                "event": "final",
+                "dataset": ds,
+                "route": dec.route,
+                "decision_state": dec.decision_state.value,
+                "reason": dec.reason,
+                "vlm_called": need_vlm,
+                "extracted_traits": pre_traits,
+                "candidates": [
+                    {
+                        "herb_id": r.herb_id, "name_zh": r.name_zh, "part_category": r.part_category,
+                        "fused_score": r.fused_score,
+                        "vision_prob": vc_map[r.herb_id].vision_prob if r.herb_id in vc_map else 0.0,
+                        "retrieval_prob": vc_map[r.herb_id].retrieval_sim if r.herb_id in vc_map else 0.0,
+                        "evidence_breakdown": r.evidence_breakdown,
+                        "conflicts": r.conflicts, "risk_level": r.risk_level,
+                    }
+                    for r in dec.candidates
+                ],
+                "nearest_references": refs,
+                "vision_latency_ms": vpred.latency_ms,
+                "total_latency_ms": round((time.perf_counter() - t_all) * 1000.0, 1),
+            })
+        finally:
+            tmp.unlink(missing_ok=True)
+
+    def feedback(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        entry = {"timestamp": datetime.datetime.now().isoformat(), **body}
+        self.feedback_log.parent.mkdir(parents=True, exist_ok=True)
+        with self.feedback_log.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        return {"status": "saved"}
+
+
+def make_handler(svc: HerbIDService):
+    class Handler(BaseHTTPRequestHandler):
+        def _json(self, code: int, obj: Dict[str, Any]) -> None:
+            raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_GET(self) -> None:
+            p = urlparse(self.path)
+            if p.path in {"/", "/index.html"}:
+                raw = (STATIC_DIR / "index.html").read_bytes()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+            elif p.path.startswith("/assets/"):
+                rel = p.path[len("/assets/"):]
+                assets_dir = (STATIC_DIR / "assets").resolve()
+                target = (assets_dir / rel).resolve()
+                if assets_dir not in target.parents or not target.is_file():
+                    self._json(404, {"error": "Asset not found"})
+                    return
+                ext = target.suffix.lower()
+                ctype = {
+                    ".jpg": "image/jpeg",
+                    ".jpeg": "image/jpeg",
+                    ".png": "image/png",
+                    ".webp": "image/webp",
+                    ".svg": "image/svg+xml",
+                }.get(ext, "application/octet-stream")
+                raw = target.read_bytes()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Cache-Control", "public, max-age=3600")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+            elif p.path == "/v1/health":
+                self._json(200, svc.health())
+            elif p.path == "/v1/kb/search":
+                qs = parse_qs(p.query)
+                show_all = qs.get("all", ["0"])[0] in {"1", "true", "yes"}
+                page = int(qs.get("page", ["1"])[0])
+                page_size = int(qs.get("page_size", qs.get("limit", ["60"]))[0])
+                self._json(
+                    200,
+                    svc.search_kb(
+                        q=qs.get("q", [""])[0],
+                        part_code=qs.get("part_code", [""])[0],
+                        risk_level=qs.get("risk_level", [""])[0],
+                        page=page,
+                        page_size=page_size,
+                        show_all=show_all,
+                    ),
+                )
+            else:
+                self._json(404, {"error": "Not found"})
+
+        def do_POST(self) -> None:
+            p = urlparse(self.path)
+            length = int(self.headers.get("Content-Length", "0"))
+            body = json.loads(self.rfile.read(length).decode("utf-8")) if length > 0 else {}
+            try:
+                if p.path == "/v1/identify_stream":
+                    # 先确认模型包可正常加载，再发送 200 流式响应头
+                    svc._get_ident(str(body.get("dataset", "unified_all")))
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+                    self.send_header("Cache-Control", "no-cache")
+                    self.end_headers()
+
+                    def emit(ev: Dict[str, Any]) -> None:
+                        line = (json.dumps(ev, ensure_ascii=False) + "\n").encode("utf-8")
+                        self.wfile.write(line)
+                        self.wfile.flush()
+
+                    try:
+                        svc.identify_stream(body, emit)
+                    except Exception as stream_exc:
+                        emit({"event": "error", "error": f"{type(stream_exc).__name__}: {stream_exc}"})
+                    return
+                elif p.path == "/v1/identify":
+                    self._json(200, svc.identify(body))
+                elif p.path == "/v1/feedback":
+                    self._json(200, svc.feedback(body))
+                else:
+                    self._json(404, {"error": "Not found"})
+            except Exception as exc:
+                self._json(500, {"error": f"{type(exc).__name__}: {exc}"})
+
+    return Handler
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--vlm-url", default=os.environ.get("HERBID_VLM_BASE_URL", "http://127.0.0.1:11434/v1"))
+    ap.add_argument("--vlm-model", default=os.environ.get("HERBID_VLM_MODEL", "qwen3.8:27b"))
+    args = ap.parse_args()
+    svc = HerbIDService(args.vlm_url, args.vlm_model)
+    srv = ThreadingHTTPServer((args.host, args.port), make_handler(svc))
+    print(f"HerbID 演示系统已启动：http://{args.host}:{args.port}（按 Ctrl+C 正常停止）", flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("\nHerbID 服务已正常停止。", flush=True)
+    finally:
+        srv.server_close()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,82 @@
+{
+  "dataset": "nbtcm",
+  "n_folds": 5,
+  "holdout_ratio": 0.2,
+  "mean_auroc_cosine_dist": 0.899,
+  "mean_fpr95_cosine_dist": 0.3876,
+  "mean_auroc_msp": 0.8624,
+  "mean_auroc_fused": 0.9089,
+  "mean_fpr95_fused": 0.4158,
+  "folds": [
+    {
+      "fold": 1,
+      "unseen_classes": [
+        "Rosae Laevigatae Frucyus",
+        "Gardeniae Fructus",
+        "Psoraleae Fructus",
+        "Foeniculi Fructus"
+      ],
+      "auroc_cosine_dist": 0.9322,
+      "fpr95_cosine_dist": 0.1957,
+      "auroc_msp": 0.948,
+      "auroc_fused": 0.9702,
+      "fpr95_fused": 0.1239
+    },
+    {
+      "fold": 2,
+      "unseen_classes": [
+        "Mume Fructus",
+        "Kochiae Fructus",
+        "Crataegi Fructus",
+        "Trichosanthis Pericarpoium"
+      ],
+      "auroc_cosine_dist": 0.9631,
+      "fpr95_cosine_dist": 0.1502,
+      "auroc_msp": 0.8943,
+      "auroc_fused": 0.9689,
+      "fpr95_fused": 0.148
+    },
+    {
+      "fold": 3,
+      "unseen_classes": [
+        "Armeniacae Semen Amarum",
+        "Alpiniae Katsumadai Semen",
+        "Rubi Fructus",
+        "Corni Fructus"
+      ],
+      "auroc_cosine_dist": 0.8065,
+      "fpr95_cosine_dist": 0.766,
+      "auroc_msp": 0.7575,
+      "auroc_fused": 0.8011,
+      "fpr95_fused": 0.8213
+    },
+    {
+      "fold": 4,
+      "unseen_classes": [
+        "Lycii Fructus",
+        "Toosendan Fructus",
+        "Amomi Fructus Rotundus",
+        "Chaenomelis Fructus"
+      ],
+      "auroc_cosine_dist": 0.985,
+      "fpr95_cosine_dist": 0.06,
+      "auroc_msp": 0.9175,
+      "auroc_fused": 0.9763,
+      "fpr95_fused": 0.1429
+    },
+    {
+      "fold": 5,
+      "unseen_classes": [
+        "Schisandrae Chinensis Fructus",
+        "Amomi Fructus",
+        "Persicae Semen",
+        "Forsythiae Fructus"
+      ],
+      "auroc_cosine_dist": 0.8082,
+      "fpr95_cosine_dist": 0.7663,
+      "auroc_msp": 0.7947,
+      "auroc_fused": 0.8279,
+      "fpr95_fused": 0.8427
+    }
+  ]
+}

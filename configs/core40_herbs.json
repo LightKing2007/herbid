@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "description": "HerbID 首批 40 种核心饮片基准（Core-40）：兼顾跨 3-4 个数据集交集、典型易混组、全部 7 类药用部位、毒性硬阻断与药房实拍跨域评测",
+  "selection_strategy": {
+    "tier_1_multi_dataset_anchors": "CHM-100 ∩ Zenodo 56 ∩ CHM-315 全部 15 个交集品种（含 4 集全覆盖的枸杞子、连翘）",
+    "tier_2_confusable_and_cut_slices": "从 Zenodo 56 ∩ (CHM-315 ∪ CHM-100) 精选 15 个高易混切片/根茎/皮/草品种",
+    "tier_3_cross_domain_and_risk": "补齐 NB-TCM-CHM 药房实拍易混种子对与毒性硬阻断代表共 10 种"
+  },
+  "confusable_groups": [
+    {"group_id": "CG_01", "name": "细长根须类", "herbs": ["细辛", "柴胡"], "note": "后续自采优先扩充徐长卿、白前"},
+    {"group_id": "CG_02", "name": "根茎切段/参类", "herbs": ["党参", "北沙参", "防风", "人参"], "note": "切制后形态接近，需看芦头、断面与菊花心"},
+    {"group_id": "CG_03", "name": "白芍/赤芍切片", "herbs": ["白芍", "赤芍"], "note": "断面颜色、角质与粉性差异"},
+    {"group_id": "CG_04", "name": "白术/苍术切片", "herbs": ["白术", "苍术"], "note": "朱砂点（油室）与断面纹理区分"},
+    {"group_id": "CG_05", "name": "麦冬/天冬", "herbs": ["麦冬", "天冬"], "note": "纺锤形半透明与中柱特征"},
+    {"group_id": "CG_06", "name": "皮类易混组", "herbs": ["黄柏", "厚朴", "五加皮"], "note": "内外表面颜色、折断面纤维性与气味"},
+    {"group_id": "CG_07", "name": "苦杏仁/桃仁", "herbs": ["苦杏仁", "桃仁"], "note": "NB-TCM 药房实拍重点易混种子对"},
+    {"group_id": "CG_08", "name": "砂仁/白蔻", "herbs": ["砂仁", "白蔻"], "note": "NB-TCM + Zenodo 跨集果实种子易混对"}
+  ],
+  "herbs": [
+    {"herb_id": "H001", "name_zh": "细辛", "part_category": "根及根茎类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315"], "risk_level": "HIGH", "requires_non_visual": true},
+    {"herb_id": "H002", "name_zh": "党参", "part_category": "根及根茎类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H003", "name_zh": "板蓝根", "part_category": "根及根茎类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H004", "name_zh": "百合", "part_category": "根及根茎类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H005", "name_zh": "苦参", "part_category": "根及根茎类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H006", "name_zh": "葛根", "part_category": "根及根茎类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H007", "name_zh": "防风", "part_category": "根及根茎类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H008", "name_zh": "黄芩", "part_category": "根及根茎类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H009", "name_zh": "五加皮", "part_category": "皮类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H010", "name_zh": "黄柏", "part_category": "皮类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H011", "name_zh": "枸杞子", "part_category": "果实种子类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315", "nbtcm"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H012", "name_zh": "连翘", "part_category": "果实种子类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315", "nbtcm"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H013", "name_zh": "蒲公英", "part_category": "全草类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H014", "name_zh": "野菊花", "part_category": "花类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H015", "name_zh": "金银花", "part_category": "花类", "tier": 1, "datasets": ["chm100", "zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+
+    {"herb_id": "H016", "name_zh": "人参", "part_category": "根及根茎类", "tier": 2, "datasets": ["zenodo56", "chm315"], "risk_level": "HIGH", "requires_non_visual": false},
+    {"herb_id": "H017", "name_zh": "北沙参", "part_category": "根及根茎类", "tier": 2, "datasets": ["zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H018", "name_zh": "甘草", "part_category": "根及根茎类", "tier": 2, "datasets": ["zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H019", "name_zh": "白术", "part_category": "根及根茎类", "tier": 2, "datasets": ["zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H020", "name_zh": "苍术", "part_category": "根及根茎类", "tier": 2, "datasets": ["zenodo56"], "risk_level": "NORMAL", "requires_non_visual": true},
+    {"herb_id": "H021", "name_zh": "白芍", "part_category": "根及根茎类", "tier": 2, "datasets": ["zenodo56"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H022", "name_zh": "赤芍", "part_category": "根及根茎类", "tier": 2, "datasets": ["zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H023", "name_zh": "柴胡", "part_category": "根及根茎类", "tier": 2, "datasets": ["chm100", "zenodo56"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H024", "name_zh": "麦冬", "part_category": "根及根茎类", "tier": 2, "datasets": ["zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H025", "name_zh": "天冬", "part_category": "根及根茎类", "tier": 2, "datasets": ["zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H026", "name_zh": "山药", "part_category": "根及根茎类", "tier": 2, "datasets": ["zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H027", "name_zh": "浙贝母", "part_category": "根及根茎类", "tier": 2, "datasets": ["zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H028", "name_zh": "厚朴", "part_category": "皮类", "tier": 2, "datasets": ["chm100", "zenodo56"], "risk_level": "NORMAL", "requires_non_visual": true},
+    {"herb_id": "H029", "name_zh": "穿心莲", "part_category": "全草类", "tier": 2, "datasets": ["chm100", "zenodo56"], "risk_level": "NORMAL", "requires_non_visual": true},
+    {"herb_id": "H030", "name_zh": "决明子", "part_category": "果实种子类", "tier": 2, "datasets": ["chm100", "zenodo56"], "risk_level": "NORMAL", "requires_non_visual": false},
+
+    {"herb_id": "H031", "name_zh": "山楂", "part_category": "果实种子类", "tier": 3, "datasets": ["zenodo56", "chm315", "nbtcm"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H032", "name_zh": "酸枣仁", "part_category": "果实种子类", "tier": 3, "datasets": ["zenodo56", "chm315"], "risk_level": "HIGH", "requires_non_visual": false},
+    {"herb_id": "H033", "name_zh": "薏苡仁", "part_category": "果实种子类", "tier": 3, "datasets": ["zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H034", "name_zh": "红花", "part_category": "花类", "tier": 3, "datasets": ["zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H035", "name_zh": "艾叶", "part_category": "叶类", "tier": 3, "datasets": ["zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": true},
+    {"herb_id": "H036", "name_zh": "侧柏叶", "part_category": "叶类", "tier": 3, "datasets": ["zenodo56", "chm315"], "risk_level": "NORMAL", "requires_non_visual": false},
+    {"herb_id": "H037", "name_zh": "附子", "part_category": "根及根茎类", "tier": 3, "datasets": ["zenodo56"], "risk_level": "TOXIC", "requires_non_visual": true},
+    {"herb_id": "H038", "name_zh": "苦杏仁", "part_category": "果实种子类", "tier": 3, "datasets": ["nbtcm"], "risk_level": "HIGH", "requires_non_visual": true},
+    {"herb_id": "H039", "name_zh": "桃仁", "part_category": "果实种子类", "tier": 3, "datasets": ["nbtcm"], "risk_level": "NORMAL", "requires_non_visual": true},
+    {"herb_id": "H040", "name_zh": "白蔻", "part_category": "果实种子类", "tier": 3, "datasets": ["zenodo56", "nbtcm"], "risk_level": "NORMAL", "requires_non_visual": true}
+  ]
+}
