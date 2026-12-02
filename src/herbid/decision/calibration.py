@@ -154,7 +154,7 @@ def calibrate_operating_thresholds(
     best_mg = 0.25
 
     conf_grid = np.linspace(0.45, 0.98, 54)
-    margin_grid = np.linspace(0.05, 0.55, 26)
+    margin_grid = np.linspace(0.05, 0.80, 31)
 
     for hc in conf_grid:
         c_mask = in_dist & (top1_prob >= hc)

@@ -80,6 +80,162 @@ class CosineLogitHead:
         return self.scale * (x_norm @ self.weight.T)
 
 
+def _gelu_np(x: np.ndarray) -> np.ndarray:
+    return 0.5 * x * (1.0 + np.tanh(np.sqrt(2.0 / np.pi) * (x + 0.044715 * np.power(x, 3))))
+
+
+class ResidualMLPCosineHead:
+    """Lightweight numpy residual MLP adapter + L2-normalized cosine head (zero torch runtime dependency)."""
+
+    def __init__(
+        self,
+        w1: np.ndarray,
+        b1: np.ndarray,
+        w2: np.ndarray,
+        b2: np.ndarray,
+        ln_weight: np.ndarray,
+        ln_bias: np.ndarray,
+        cls_weight: np.ndarray,
+        scale: float = 16.0,
+        res_alpha: float = 0.5,
+    ) -> None:
+        self.w1 = np.asarray(w1, dtype=np.float32)
+        self.b1 = np.asarray(b1, dtype=np.float32)
+        self.w2 = np.asarray(w2, dtype=np.float32)
+        self.b2 = np.asarray(b2, dtype=np.float32)
+        self.ln_weight = np.asarray(ln_weight, dtype=np.float32)
+        self.ln_bias = np.asarray(ln_bias, dtype=np.float32)
+        self.cls_weight = _l2_normalize(np.asarray(cls_weight, dtype=np.float32))
+        self.scale = float(scale)
+        self.res_alpha = float(res_alpha)
+
+    def decision_function(self, x: np.ndarray) -> np.ndarray:
+        x_norm = _l2_normalize(np.asarray(x, dtype=np.float32))
+        mean = np.mean(x_norm, axis=-1, keepdims=True)
+        var = np.var(x_norm, axis=-1, keepdims=True)
+        h = (x_norm - mean) / np.sqrt(var + 1e-5)
+        h = h * self.ln_weight + self.ln_bias
+        h = _gelu_np(h @ self.w1.T + self.b1)
+        delta = h @ self.w2.T + self.b2
+        adapted = _l2_normalize(x_norm + self.res_alpha * delta)
+        return self.scale * (adapted @ self.cls_weight.T)
+
+
+def _fit_torch_residual_mlp_cosine_head(
+    train_emb: np.ndarray,
+    train_y: np.ndarray,
+    val_emb: np.ndarray,
+    val_y: np.ndarray,
+    num_classes: int,
+    device: torch.device,
+    hidden_dim: int = 768,
+    epochs: int = 30,
+    batch_size: int = 1024,
+    lr: float = 2e-3,
+    weight_decay: float = 2e-4,
+    dropout: float = 0.25,
+    label_smoothing: float = 0.03,
+    logit_adj_tau: float = 0.15,
+    res_alpha: float = 0.5,
+    verbose: bool = True,
+) -> ResidualMLPCosineHead:
+    """Train residual MLP feature adapter + Cosine classifier with Logit Adjustment & val best-checkpointing."""
+    dim = train_emb.shape[1]
+    init_w = np.zeros((num_classes, dim), dtype=np.float32)
+    counts = np.bincount(train_y, minlength=num_classes).astype(np.float32)
+    for c in range(num_classes):
+        mask = train_y == c
+        if np.any(mask):
+            init_w[c] = _l2_normalize(np.mean(train_emb[mask], axis=0))
+
+    ln = torch.nn.LayerNorm(dim).to(device)
+    fc1 = torch.nn.Linear(dim, hidden_dim).to(device)
+    drop = torch.nn.Dropout(dropout)
+    fc2 = torch.nn.Linear(hidden_dim, dim).to(device)
+    torch.nn.init.zeros_(fc2.bias)
+    torch.nn.init.normal_(fc2.weight, std=1e-3)
+    cls_weight = torch.nn.Parameter(torch.from_numpy(init_w).to(device))
+    log_scale = torch.nn.Parameter(torch.tensor(np.log(16.0), dtype=torch.float32, device=device))
+
+    params = list(ln.parameters()) + list(fc1.parameters()) + list(fc2.parameters()) + [cls_weight, log_scale]
+    opt = torch.optim.AdamW(params, lr=lr, weight_decay=weight_decay)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
+    loss_fn = torch.nn.CrossEntropyLoss(label_smoothing=label_smoothing)
+
+    priors = np.clip(counts / max(float(np.sum(counts)), 1.0), 1e-8, 1.0)
+    log_prior = torch.from_numpy((logit_adj_tau * np.log(priors)).astype(np.float32)).to(device)
+
+    x_tr = torch.from_numpy(_l2_normalize(train_emb))
+    y_tr = torch.from_numpy(train_y)
+    x_va = torch.from_numpy(_l2_normalize(val_emb)).to(device)
+    n = len(train_emb)
+
+    best_acc = -1.0
+    best_snapshot: Optional[Dict[str, Any]] = None
+
+    def _forward(xb: torch.Tensor, training: bool) -> torch.Tensor:
+        h = ln(xb)
+        h = torch.nn.functional.gelu(fc1(h))
+        if training:
+            h = drop(h)
+        delta = fc2(h)
+        adapted = torch.nn.functional.normalize(xb + res_alpha * delta, dim=1)
+        w_norm = torch.nn.functional.normalize(cls_weight, dim=1)
+        scale = torch.clamp(log_scale.exp(), 4.0, 40.0)
+        return scale * (adapted @ w_norm.T)
+
+    for ep in range(1, epochs + 1):
+        ln.train(); fc1.train(); fc2.train()
+        perm = torch.randperm(n)
+        tot_loss = 0.0
+        for start in range(0, n, batch_size):
+            idx = perm[start : start + batch_size]
+            xb = x_tr[idx].to(device)
+            yb = y_tr[idx].to(device)
+            opt.zero_grad()
+            logits = _forward(xb, training=True) + log_prior
+            loss = loss_fn(logits, yb)
+            loss.backward()
+            opt.step()
+            tot_loss += float(loss.item()) * len(idx)
+        sched.step()
+
+        ln.eval(); fc1.eval(); fc2.eval()
+        with torch.no_grad():
+            va_pred = _forward(x_va, training=False).argmax(dim=1).cpu().numpy()
+            va_acc = float(np.mean(va_pred == val_y))
+        if va_acc > best_acc:
+            best_acc = va_acc
+            best_snapshot = {
+                "w1": fc1.weight.detach().cpu().numpy().copy(),
+                "b1": fc1.bias.detach().cpu().numpy().copy(),
+                "w2": fc2.weight.detach().cpu().numpy().copy(),
+                "b2": fc2.bias.detach().cpu().numpy().copy(),
+                "ln_weight": ln.weight.detach().cpu().numpy().copy(),
+                "ln_bias": ln.bias.detach().cpu().numpy().copy(),
+                "cls_weight": torch.nn.functional.normalize(cls_weight.detach(), dim=1).cpu().numpy().copy(),
+                "scale": float(torch.clamp(log_scale.detach().exp(), 4.0, 40.0).cpu().item()),
+            }
+        if verbose and (ep == 1 or ep % 5 == 0 or ep == epochs):
+            print(
+                f"[res_mlp_cosine] ep {ep:02d}/{epochs} | loss={tot_loss / n:.4f} | val_top1={va_acc:.4f} | best={best_acc:.4f}",
+                flush=True,
+            )
+
+    assert best_snapshot is not None
+    return ResidualMLPCosineHead(
+        w1=best_snapshot["w1"],
+        b1=best_snapshot["b1"],
+        w2=best_snapshot["w2"],
+        b2=best_snapshot["b2"],
+        ln_weight=best_snapshot["ln_weight"],
+        ln_bias=best_snapshot["ln_bias"],
+        cls_weight=best_snapshot["cls_weight"],
+        scale=best_snapshot["scale"],
+        res_alpha=res_alpha,
+    )
+
+
 def _fit_torch_cosine_head(
     train_emb: np.ndarray,
     train_y: np.ndarray,
@@ -222,13 +378,15 @@ class SingleImagePrediction:
 
 
 class _BundleUnpickler(pickle.Unpickler):
-    """兼容从 `python -m herbid.vision.single_image` 保存的自定义分类头模型包。"""
+    """兼容从 `python -m herbid.vision.single_image` 或寻优脚本保存的自定义分类头模型包。"""
 
     def find_class(self, module: str, name: str) -> Any:
         if name == "LinearLogitHead":
             return LinearLogitHead
         if name == "CosineLogitHead":
             return CosineLogitHead
+        if name == "ResidualMLPCosineHead":
+            return ResidualMLPCosineHead
         return super().find_class(module, name)
 
 
@@ -251,6 +409,8 @@ class SingleImageHerbIdentifier:
         self.scaler = TemperatureScaler(temperature=float(self.bundle["temperature"]))
         self.alpha_retrieval: float = float(self.bundle["alpha_retrieval"])
         self.post_fusion_temp: float = float(self.bundle.get("post_fusion_temp", 1.0))
+        self.knn_k: int = int(self.bundle.get("knn_k", 15))
+        self.knn_tau: float = float(self.bundle.get("knn_tau", 0.07))
         self.thresholds: Dict[str, float] = dict(self.bundle["thresholds"])
         self.backbone_name: str = str(self.bundle["backbone_name"])
         self._model: Optional[DINOv2FeatureBackbone] = None
@@ -296,8 +456,8 @@ class SingleImageHerbIdentifier:
             self.train_embeds_norm,
             self.train_y,
             num_classes=len(self.labels),
-            k=15,
-            tau=0.07,
+            k=self.knn_k,
+            tau=self.knn_tau,
         )
 
         alpha = self.alpha_retrieval
