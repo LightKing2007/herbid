@@ -1,0 +1,257 @@
+[
+  {
+    "top1_acc": 0.6012,
+    "top5_acc": 0.788,
+    "macro_f1": 0.5412,
+    "ece": 0.0393,
+    "brier": 0.1298,
+    "aurc": 0.1361,
+    "auto_coverage": 0.2648,
+    "n_auto": 4913,
+    "errors": 62,
+    "far": 0.0126,
+    "far_upper_95ci": 0.0161,
+    "thresholds": {
+      "l4_high_conf_min": 0.88,
+      "l4_mid_conf_min": 0.528,
+      "l4_margin_min": 0.8,
+      "l4_ood_distance_max": 0.2671
+    },
+    "per_source_top1": {
+      "chm100": {
+        "n": 700,
+        "top1_acc": 0.6371
+      },
+      "chm315": {
+        "n": 12938,
+        "top1_acc": 0.4826
+      },
+      "custom10": {
+        "n": 163,
+        "top1_acc": 0.9264
+      },
+      "nbtcm": {
+        "n": 400,
+        "top1_acc": 0.7075
+      },
+      "zenodo56": {
+        "n": 4355,
+        "top1_acc": 0.9256
+      }
+    },
+    "model_key": "resnet50",
+    "display_name": "ResNet-50 (CNN)",
+    "timm_name": "resnet50",
+    "mode": "probe",
+    "feat_dim": 2048,
+    "avg_latency_ms": 17.89,
+    "alpha_retrieval": 0.07,
+    "post_fusion_temp": 0.9722
+  },
+  {
+    "top1_acc": 0.7715,
+    "top5_acc": 0.8977,
+    "macro_f1": 0.7383,
+    "ece": 0.0243,
+    "brier": 0.0949,
+    "aurc": 0.0482,
+    "auto_coverage": 0.4921,
+    "n_auto": 9131,
+    "errors": 112,
+    "far": 0.0123,
+    "far_upper_95ci": 0.0147,
+    "thresholds": {
+      "l4_high_conf_min": 0.91,
+      "l4_mid_conf_min": 0.546,
+      "l4_margin_min": 0.8,
+      "l4_ood_distance_max": 0.381
+    },
+    "per_source_top1": {
+      "chm100": {
+        "n": 700,
+        "top1_acc": 0.8271
+      },
+      "chm315": {
+        "n": 12938,
+        "top1_acc": 0.6922
+      },
+      "custom10": {
+        "n": 163,
+        "top1_acc": 0.9632
+      },
+      "nbtcm": {
+        "n": 400,
+        "top1_acc": 0.85
+      },
+      "zenodo56": {
+        "n": 4355,
+        "top1_acc": 0.9837
+      }
+    },
+    "model_key": "convnext_base",
+    "display_name": "ConvNeXt-Base (现代CNN)",
+    "timm_name": "convnext_base",
+    "mode": "probe",
+    "feat_dim": 1024,
+    "avg_latency_ms": 37.03,
+    "alpha_retrieval": 0.07,
+    "post_fusion_temp": 0.9768
+  },
+  {
+    "top1_acc": 0.7549,
+    "top5_acc": 0.8853,
+    "macro_f1": 0.7194,
+    "ece": 0.0275,
+    "brier": 0.0961,
+    "aurc": 0.0525,
+    "auto_coverage": 0.4539,
+    "n_auto": 8422,
+    "errors": 67,
+    "far": 0.008,
+    "far_upper_95ci": 0.0101,
+    "thresholds": {
+      "l4_high_conf_min": 0.91,
+      "l4_mid_conf_min": 0.546,
+      "l4_margin_min": 0.8,
+      "l4_ood_distance_max": 0.3823
+    },
+    "per_source_top1": {
+      "chm100": {
+        "n": 700,
+        "top1_acc": 0.8386
+      },
+      "chm315": {
+        "n": 12938,
+        "top1_acc": 0.668
+      },
+      "custom10": {
+        "n": 163,
+        "top1_acc": 0.9509
+      },
+      "nbtcm": {
+        "n": 400,
+        "top1_acc": 0.8825
+      },
+      "zenodo56": {
+        "n": 4355,
+        "top1_acc": 0.9805
+      }
+    },
+    "model_key": "swin_base",
+    "display_name": "Swin-Base (分层ViT)",
+    "timm_name": "swin_base_patch4_window7_224",
+    "mode": "probe",
+    "feat_dim": 1024,
+    "avg_latency_ms": 38.06,
+    "alpha_retrieval": 0.07,
+    "post_fusion_temp": 0.9768
+  },
+  {
+    "top1_acc": 0.828,
+    "top5_acc": 0.9215,
+    "macro_f1": 0.8026,
+    "ece": 0.0184,
+    "brier": 0.0718,
+    "aurc": 0.0289,
+    "auto_coverage": 0.6225,
+    "n_auto": 11552,
+    "errors": 139,
+    "far": 0.012,
+    "far_upper_95ci": 0.0142,
+    "thresholds": {
+      "l4_high_conf_min": 0.9,
+      "l4_mid_conf_min": 0.54,
+      "l4_margin_min": 0.8,
+      "l4_ood_distance_max": 0.3278
+    },
+    "per_source_top1": {
+      "chm100": {
+        "n": 700,
+        "top1_acc": 0.8886
+      },
+      "chm315": {
+        "n": 12938,
+        "top1_acc": 0.7682
+      },
+      "custom10": {
+        "n": 163,
+        "top1_acc": 0.9693
+      },
+      "nbtcm": {
+        "n": 400,
+        "top1_acc": 0.8925
+      },
+      "zenodo56": {
+        "n": 4355,
+        "top1_acc": 0.9848
+      }
+    },
+    "avg_latency_ms": 43.82,
+    "backbone": "vit_base_patch14_dinov2.lvd142m",
+    "bundle_path": "/Users/lightking/Development/中药饮片/models/unified_all_base_dinov2_single_image.pkl",
+    "best_config": {
+      "head": "res_mlp1536_cosine_tau0.0",
+      "knn_k": 7,
+      "knn_tau": 0.04,
+      "alpha_retrieval": 0.07,
+      "post_fusion_temp": 0.9768,
+      "target_val_far": 0.008
+    },
+    "display_name": "HerbID V3 (DINOv2-Base 冻结)",
+    "mode": "probe"
+  },
+  {
+    "top1_acc": 0.949,
+    "top5_acc": 0.9912,
+    "macro_f1": 0.9335,
+    "ece": 0.0053,
+    "brier": 0.0321,
+    "aurc": 0.005,
+    "auto_coverage": 0.8748,
+    "n_auto": 16232,
+    "errors": 182,
+    "far": 0.0112,
+    "far_upper_95ci": 0.013,
+    "thresholds": {
+      "l4_high_conf_min": 0.85,
+      "l4_mid_conf_min": 0.51,
+      "l4_margin_min": 0.7,
+      "l4_ood_distance_max": 0.4359
+    },
+    "per_source_top1": {
+      "chm100": {
+        "n": 700,
+        "top1_acc": 0.9043
+      },
+      "chm315": {
+        "n": 12938,
+        "top1_acc": 0.9386
+      },
+      "custom10": {
+        "n": 163,
+        "top1_acc": 0.9877
+      },
+      "nbtcm": {
+        "n": 400,
+        "top1_acc": 0.8775
+      },
+      "zenodo56": {
+        "n": 4355,
+        "top1_acc": 0.9922
+      }
+    },
+    "avg_latency_ms": 38.47,
+    "backbone": "vit_base_patch14_dinov2.lvd142m+LoRA(top4,r=8)",
+    "bundle_path": "/Users/lightking/Development/中药饮片/models/unified_all_base_lora_dinov2_single_image.pkl",
+    "best_config": {
+      "head": "lora_res_mlp1024_cosine",
+      "knn_k": 7,
+      "knn_tau": 0.04,
+      "alpha_retrieval": 0.31,
+      "post_fusion_temp": 0.9403,
+      "target_val_far": 0.008
+    },
+    "display_name": "HerbID V4 (Base + LoRA)",
+    "mode": "lora_4ep"
+  }
+]

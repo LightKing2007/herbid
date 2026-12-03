@@ -64,9 +64,9 @@ class HerbIDService:
             for p in sorted(DEFAULT_BUNDLE_DIR.glob("*_dinov2_single_image.pkl")):
                 ds = p.name.replace("_dinov2_single_image.pkl", "")
                 items.append({"dataset": ds, "filename": p.name, "size_mb": round(p.stat().st_size / 1048576, 2)})
-        # 优先把最强的 unified_all_base 和 unified_all 排在最前面
-        priority = {"unified_all_base": 0, "unified_all": 1}
-        items.sort(key=lambda x: (priority.get(x["dataset"], 2), x["dataset"]))
+        # 优先把最强的 unified_all_base_lora / unified_all_base / unified_all 排在最前面
+        priority = {"unified_all_base_lora": 0, "unified_all_base": 1, "unified_all": 2}
+        items.sort(key=lambda x: (priority.get(x["dataset"], 3), x["dataset"]))
         return items
 
     def _get_ident(self, dataset: str) -> SingleImageHerbIdentifier:
