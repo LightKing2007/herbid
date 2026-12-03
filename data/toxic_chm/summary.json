@@ -1,0 +1,14 @@
+{
+  "total_clean": 3916,
+  "classes": 47,
+  "by_split": {
+    "test": 771,
+    "val": 768,
+    "train": 2377
+  },
+  "dropped": {
+    "dropped_internal_md5": 25,
+    "dropped_low_res": 3,
+    "dropped_cross_split_md5": 21
+  }
+}

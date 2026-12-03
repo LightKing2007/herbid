@@ -46,28 +46,29 @@
       "commercial_allowed": true,
       "license_note": "CC BY 4.0 干净许可；Dataset 1 为网络图(train/val)，Dataset 2 为 400 张药房手机实拍(test)"
     },
-    "custom10": {
-      "root_dir": "data/图片",
-      "splits_csv": "data/图片/splits.csv",
-      "path_col": "path",
-      "label_col": "class",
-      "group_col": null,
-      "part_col": null,
-      "split_col": "split",
-      "commercial_allowed": true,
-      "license_note": "用户本地 10 类中药饮片数据集（训练/拆分为train+val，验证/作封存test，另有160张公开测试盲测集）"
-    },
-    "unified_all": {
+    "toxic_chm": {
       "root_dir": ".",
-      "splits_csv": "data/unified_all/splits.csv",
+      "splits_csv": "data/toxic_chm/splits.csv",
       "path_col": "path",
       "label_col": "class",
       "group_col": null,
       "part_col": null,
       "split_col": "split",
       "domain_col": "source_dataset",
-      "commercial_allowed": false,
-      "license_note": "五套本地数据集全量无泄漏融合（chm315+zenodo56+chm100+nbtcm+custom10），仅限轨道A学术科研全量训练"
+      "commercial_allowed": true,
+      "license_note": "PLOS One 2026 (Figshare 31136233) CC BY 4.0；47 类真实复杂场景毒性中药，已去除跨集/集内 MD5 重复及低清图"
+    },
+    "roboflow_tcm99": {
+      "root_dir": ".",
+      "splits_csv": "data/roboflow_tcm99/splits.csv",
+      "path_col": "path",
+      "label_col": "class",
+      "group_col": null,
+      "part_col": null,
+      "split_col": "split",
+      "domain_col": "source_dataset",
+      "commercial_allowed": true,
+      "license_note": "Roboflow TCM-3yfbh v6 CC BY 4.0；50 类桌面实拍饮片，已剔除空标、多类、.rf. 增强副本与跨集同源泄漏"
     },
     "unified_clean_v5": {
       "root_dir": ".",
@@ -79,7 +80,7 @@
       "split_col": "split",
       "domain_col": "source_dataset",
       "commercial_allowed": false,
-      "license_note": "基于 unified_all 清洗去重去脏后的 V5 科研训练集（剔除跨split泄漏、内部冗余重复、高置信错标与严重离群脏图，val/test 保持一致），仅限轨道A学术科研"
+      "license_note": "V5 六源清洗去重去脏全量划分（chm315+zenodo56+chm100+nbtcm+toxic_chm+roboflow_tcm99，424类/180,569张），仅限轨道A学术科研"
     }
   }
 }

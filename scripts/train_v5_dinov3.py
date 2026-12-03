@@ -62,7 +62,7 @@ from herbid.vision.single_image import (
 )
 
 DEFAULT_V5_BACKBONE = "vit_base_patch16_dinov3.lvd1689m"
-REAL_PHOTO_DOMAINS = {"nbtcm", "custom10"}
+REAL_PHOTO_DOMAINS = {"nbtcm", "roboflow_tcm99", "toxic_chm"}
 
 
 class HerbImageDataset(Dataset):

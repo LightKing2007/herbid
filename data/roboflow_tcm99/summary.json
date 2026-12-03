@@ -1,0 +1,15 @@
+{
+  "total_clean": 5014,
+  "classes": 50,
+  "by_split": {
+    "train": 4061,
+    "val": 451,
+    "test": 502
+  },
+  "dropped": {
+    "dropped_empty_lbl": 27,
+    "dropped_multi_cls": 14,
+    "dropped_rf_aug_dup": 4626,
+    "dropped_cross_split_stem": 28
+  }
+}

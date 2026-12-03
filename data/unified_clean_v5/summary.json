@@ -1,40 +1,59 @@
 {
-  "source_splits": "data/unified_all/splits.csv",
-  "before": {
-    "total": 181182,
-    "train": 144466,
-    "val": 18160,
-    "test": 18556,
-    "train_by_source": {
-      "chm315": 100595,
-      "zenodo56": 35182,
-      "chm100": 5207,
-      "nbtcm": 2876,
-      "custom10": 606
+  "total_images": 180569,
+  "total_classes": 424,
+  "by_split": {
+    "train": 141675,
+    "val": 19228,
+    "test": 19666
+  },
+  "by_source": {
+    "chm100": 6473,
+    "chm315": 125147,
+    "zenodo56": 36281,
+    "nbtcm": 3738,
+    "toxic_chm": 3916,
+    "roboflow_tcm99": 5014
+  },
+  "train_by_source": {
+    "chm100": 5124,
+    "chm315": 99742,
+    "zenodo56": 27540,
+    "nbtcm": 2831,
+    "toxic_chm": 2377,
+    "roboflow_tcm99": 4061
+  },
+  "min_train_class_count": 23,
+  "max_train_class_count": 1109,
+  "dropped_missing_from_prev": {
+    "custom10": 427
+  },
+  "toxic_chm_cleaning": {
+    "total_clean": 3916,
+    "classes": 47,
+    "by_split": {
+      "test": 771,
+      "val": 768,
+      "train": 2377
+    },
+    "dropped": {
+      "dropped_internal_md5": 25,
+      "dropped_low_res": 3,
+      "dropped_cross_split_md5": 21
     }
   },
-  "after": {
-    "total": 172066,
-    "train": 135350,
-    "val": 18160,
-    "test": 18556,
-    "total_classes": 379,
-    "min_train_class_count": 23,
-    "max_train_class_count": 1109,
-    "train_by_source": {
-      "chm100": 5124,
-      "chm315": 99742,
-      "custom10": 113,
-      "zenodo56": 27540,
-      "nbtcm": 2831
+  "roboflow_tcm99_cleaning": {
+    "total_clean": 5014,
+    "classes": 50,
+    "by_split": {
+      "train": 4061,
+      "val": 451,
+      "test": 502
+    },
+    "dropped": {
+      "dropped_empty_lbl": 27,
+      "dropped_multi_cls": 14,
+      "dropped_rf_aug_dup": 4626,
+      "dropped_cross_split_stem": 28
     }
-  },
-  "dropped_total": 9116,
-  "dropped_by_reason": {
-    "cross_split_leakage": 216,
-    "severe_outlier": 828,
-    "train_internal_dup": 8042,
-    "low_res_or_extreme_ar": 19,
-    "high_conf_mislabeled": 11
   }
 }

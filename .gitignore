@@ -58,9 +58,10 @@ coverage.xml
 !/data/chm315/
 !/data/nbtcm/
 !/data/zenodo_decoction/
+!/data/toxic_chm/
+!/data/roboflow_tcm99/
 !/data/unified_all/
 !/data/unified_clean_v5/
-!/data/图片/
 /data/*/*
 !/data/*/*.md
 !/data/*/README*.txt

@@ -276,7 +276,7 @@ def evaluate_folder(bundle_path: Path, folder: Path, out_dir: Path) -> Dict[str,
 def main() -> None:
     ap = argparse.ArgumentParser(description="Evaluate HerbID bundle on a labeled blind-test folder")
     ap.add_argument("--bundle", default=str(DEFAULT_BUNDLE_DIR / "unified_all_base_lora_dinov2_single_image.pkl"))
-    ap.add_argument("--folder", default="data/自拍药材数据集")
+    ap.add_argument("--folder", default="data/benchmarks/selfie_6cls")
     ap.add_argument("--out-dir", default="experiments/20261203_blind_selfie_v4")
     args = ap.parse_args()
 
