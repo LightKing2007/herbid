@@ -1,0 +1,52 @@
+{
+  "top1_acc": 0.949,
+  "top5_acc": 0.9912,
+  "macro_f1": 0.9335,
+  "ece": 0.0053,
+  "brier": 0.0321,
+  "aurc": 0.005,
+  "auto_coverage": 0.8748,
+  "n_auto": 16232,
+  "errors": 182,
+  "far": 0.0112,
+  "far_upper_95ci": 0.013,
+  "thresholds": {
+    "l4_high_conf_min": 0.85,
+    "l4_mid_conf_min": 0.51,
+    "l4_margin_min": 0.7,
+    "l4_ood_distance_max": 0.4359
+  },
+  "per_source_top1": {
+    "chm100": {
+      "n": 700,
+      "top1_acc": 0.9043
+    },
+    "chm315": {
+      "n": 12938,
+      "top1_acc": 0.9386
+    },
+    "custom10": {
+      "n": 163,
+      "top1_acc": 0.9877
+    },
+    "nbtcm": {
+      "n": 400,
+      "top1_acc": 0.8775
+    },
+    "zenodo56": {
+      "n": 4355,
+      "top1_acc": 0.9922
+    }
+  },
+  "avg_latency_ms": 38.47,
+  "backbone": "vit_base_patch14_dinov2.lvd142m+LoRA(top4,r=8)",
+  "bundle_path": "/Users/lightking/Development/中药饮片/models/unified_all_base_lora_dinov2_single_image.pkl",
+  "best_config": {
+    "head": "lora_res_mlp1024_cosine",
+    "knn_k": 7,
+    "knn_tau": 0.04,
+    "alpha_retrieval": 0.31,
+    "post_fusion_temp": 0.9403,
+    "target_val_far": 0.008
+  }
+}

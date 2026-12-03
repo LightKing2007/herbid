@@ -417,7 +417,13 @@ class SingleImageHerbIdentifier:
 
     def _get_model(self) -> DINOv2FeatureBackbone:
         if self._model is None:
-            m = DINOv2FeatureBackbone(backbone_name=self.backbone_name, pretrained=True).to(self.device)
+            m = DINOv2FeatureBackbone(backbone_name=self.backbone_name, pretrained=True)
+            patch_sd = self.bundle.get("backbone_patch_state_dict")
+            if patch_sd:
+                from herbid.vision.lora import apply_backbone_patch
+
+                apply_backbone_patch(m, patch_sd)
+            m = m.to(self.device)
             m.eval()
             self._model = m
         return self._model
