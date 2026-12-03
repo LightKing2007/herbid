@@ -1,4 +1,4 @@
-"""Pure-PyTorch LoRA injection & weight merging for DINOv2 VisionTransformer backbones.
+"""Pure-PyTorch LoRA injection, weight merging & WiSE-FT interpolation for DINOv2 / DINOv3 ViT backbones.
 
 Zero external dependency (no `peft` required). After fine-tuning the top-N blocks,
 `merge_and_extract_patch_state()` merges LoRA deltas directly back into the standard
@@ -132,6 +132,23 @@ def merge_and_extract_patch_state(
 
 
 def apply_backbone_patch(dinov2_wrapper: nn.Module, patch_sd: Dict[str, torch.Tensor]) -> None:
-    """Apply saved float16 fine-tuned top-block weights onto a pretrained DINOv2FeatureBackbone."""
+    """Apply saved float16 fine-tuned top-block weights onto a pretrained DINOv2/DINOv3 backbone."""
     casted = {k: v.float() for k, v in patch_sd.items()}
     dinov2_wrapper.load_state_dict(casted, strict=False)
+
+
+def interpolate_backbone_patch(
+    base_state_dict: Dict[str, torch.Tensor],
+    patch_sd: Dict[str, torch.Tensor],
+    lam: float = 0.65,
+) -> Dict[str, torch.Tensor]:
+    """WiSE-FT weight-space interpolation: W(lam) = (1 - lam) * W_base + lam * W_finetuned."""
+    alpha = float(max(0.0, min(1.0, lam)))
+    out: Dict[str, torch.Tensor] = {}
+    for k, v in patch_sd.items():
+        if k in base_state_dict:
+            merged = (1.0 - alpha) * base_state_dict[k].detach().cpu().float() + alpha * v.detach().cpu().float()
+            out[k] = merged.to(torch.float16)
+        else:
+            out[k] = v.detach().cpu().to(torch.float16)
+    return out

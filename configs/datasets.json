@@ -68,6 +68,18 @@
       "domain_col": "source_dataset",
       "commercial_allowed": false,
       "license_note": "五套本地数据集全量无泄漏融合（chm315+zenodo56+chm100+nbtcm+custom10），仅限轨道A学术科研全量训练"
+    },
+    "unified_clean_v5": {
+      "root_dir": ".",
+      "splits_csv": "data/unified_clean_v5/splits.csv",
+      "path_col": "path",
+      "label_col": "class",
+      "group_col": null,
+      "part_col": null,
+      "split_col": "split",
+      "domain_col": "source_dataset",
+      "commercial_allowed": false,
+      "license_note": "基于 unified_all 清洗去重去脏后的 V5 科研训练集（剔除跨split泄漏、内部冗余重复、高置信错标与严重离群脏图，val/test 保持一致），仅限轨道A学术科研"
     }
   }
 }

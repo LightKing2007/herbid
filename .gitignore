@@ -59,6 +59,7 @@ coverage.xml
 !/data/nbtcm/
 !/data/zenodo_decoction/
 !/data/unified_all/
+!/data/unified_clean_v5/
 !/data/图片/
 /data/*/*
 !/data/*/*.md

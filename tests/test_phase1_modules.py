@@ -30,6 +30,48 @@ class TestPhase1Modules(unittest.TestCase):
         self.assertGreaterEqual(qc.blur_score, 0.0)
         self.assertGreaterEqual(qc.std_luminance, 0.0)
 
+    def test_l0_qc_center_foreground_and_defect_cases(self) -> None:
+        import tempfile
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            rng = np.random.default_rng(42)
+
+            # 1. Sharp bright herb on pure black tray -> should PASS (not UNDEREXPOSED)
+            arr_dark_bg = np.zeros((300, 300), dtype=np.uint8)
+            patch = rng.integers(120, 220, size=(120, 120), dtype=np.uint8)
+            arr_dark_bg[90:210, 90:210] = patch
+            p_dark = td_path / "dark_bg_herb.png"
+            Image.fromarray(arr_dark_bg, mode="L").convert("RGB").save(p_dark)
+            qc_dark = evaluate_image_qc(p_dark)
+            self.assertTrue(qc_dark.passed, f"Expected pass on dark-bg sharp herb, got {qc_dark.flags}")
+
+            # 2. Sharp herb on pure white lightbox -> should PASS (not OVEREXPOSED/BLURRY)
+            arr_white_bg = np.full((300, 300), 255, dtype=np.uint8)
+            arr_white_bg[90:210, 90:210] = rng.integers(40, 140, size=(120, 120), dtype=np.uint8)
+            p_white = td_path / "white_bg_herb.png"
+            Image.fromarray(arr_white_bg, mode="L").convert("RGB").save(p_white)
+            qc_white = evaluate_image_qc(p_white)
+            self.assertTrue(qc_white.passed, f"Expected pass on white-bg sharp herb, got {qc_white.flags}")
+
+            # 3. Genuinely underexposed pitch-dark image -> should FAIL with UNDEREXPOSED
+            arr_under = np.full((300, 300), 4, dtype=np.uint8)
+            p_under = td_path / "underexposed.png"
+            Image.fromarray(arr_under, mode="L").convert("RGB").save(p_under)
+            qc_under = evaluate_image_qc(p_under)
+            self.assertFalse(qc_under.passed)
+            self.assertIn("UNDEREXPOSED", qc_under.flags)
+
+            # 4. Genuinely blurry low-contrast image -> should FAIL with BLURRY
+            y = np.linspace(80, 160, 300, dtype=np.float32)[:, None]
+            arr_blur = np.broadcast_to(y, (300, 300)).astype(np.uint8)
+            p_blur = td_path / "blurry.png"
+            Image.fromarray(arr_blur, mode="L").convert("RGB").save(p_blur)
+            qc_blur = evaluate_image_qc(p_blur)
+            self.assertFalse(qc_blur.passed)
+            self.assertIn("BLURRY", qc_blur.flags)
+
     def test_vector_index_rejects_non_train_splits(self) -> None:
         idx = TrainOnlyVectorIndex()
         embs = np.array([[1.0, 0.0], [0.0, 1.0]], dtype=np.float32)

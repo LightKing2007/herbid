@@ -1,0 +1,69 @@
+{
+  "elapsed_sec": 47.3,
+  "total_images": 181182,
+  "train_images": 144466,
+  "val_images": 18160,
+  "test_images": 18556,
+  "integrity": {
+    "corrupted_or_missing": 0,
+    "low_res_min_side_lt_96": 19,
+    "extreme_aspect_gt_4x": 4,
+    "low_res_by_source": {
+      "zenodo56": 11,
+      "chm100": 3,
+      "nbtcm": 5
+    }
+  },
+  "cross_split_near_duplicates": {
+    "ge_0985_total": 259,
+    "ge_0985_cross_source": 75,
+    "ge_0985_label_conflict": 0,
+    "ge_0970_total": 1935,
+    "by_source_pair_ge_0985": {
+      "nbtcm<->chm100": 3,
+      "zenodo56<->zenodo56": 177,
+      "chm315<->chm315": 3,
+      "chm100<->nbtcm": 2,
+      "custom10<->chm315": 51,
+      "nbtcm<->nbtcm": 4,
+      "chm315<->custom10": 17,
+      "chm100<->zenodo56": 2
+    }
+  },
+  "train_internal_near_duplicates": {
+    "redundant_to_drop_ge_0990": 8079,
+    "imgs_with_twin_ge_0980": 18413,
+    "redundant_by_source": {
+      "custom10": 475,
+      "zenodo56": 7522,
+      "nbtcm": 31,
+      "chm100": 34,
+      "chm315": 17
+    }
+  },
+  "confident_learning_train_noise": {
+    "high_conf_mislabeled": 11,
+    "mislabeled_by_source": {
+      "zenodo56": 9,
+      "nbtcm": 2
+    },
+    "top_mislabeled_pairs": [
+      [
+        "天冬 -> 麦冬",
+        9
+      ],
+      [
+        "桃仁 -> 苦杏仁",
+        2
+      ]
+    ],
+    "severe_outliers": 828,
+    "outliers_by_source": {
+      "chm315": 782,
+      "chm100": 43,
+      "nbtcm": 1,
+      "custom10": 1,
+      "zenodo56": 1
+    }
+  }
+}

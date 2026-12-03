@@ -1,0 +1,215 @@
+{
+  "bundle": "models/unified_all_base_lora_dinov2_single_image.pkl",
+  "backbone": "vit_base_patch14_dinov2.lvd142m",
+  "thresholds": {
+    "l4_high_conf_min": 0.85,
+    "l4_mid_conf_min": 0.51,
+    "l4_margin_min": 0.7,
+    "l4_ood_distance_max": 0.4359
+  },
+  "folder": "data/自拍药材数据集",
+  "total_images": 160,
+  "id_classes": [
+    "丹参",
+    "浙贝母",
+    "牡丹皮",
+    "白术",
+    "辛夷",
+    "首乌藤"
+  ],
+  "ood_classes": [],
+  "avg_latency_ms": 313.86,
+  "overall": {
+    "n": 160,
+    "qc_pass_rate": 0.6438,
+    "top1_acc": 0.7937,
+    "top5_acc": 0.9125,
+    "auto_coverage": 0.375,
+    "n_auto": 60,
+    "auto_correct": 60,
+    "auto_errors": 0,
+    "far_on_auto": 0.0,
+    "far_over_all": 0.0,
+    "ood_reject_rate": 0.1187,
+    "slow_path_rate": 0.1812,
+    "mean_min_cosine_dist": 0.3699,
+    "median_min_cosine_dist": 0.3406
+  },
+  "in_distribution_only": {
+    "n": 160,
+    "qc_pass_rate": 0.6438,
+    "top1_acc": 0.7937,
+    "top5_acc": 0.9125,
+    "auto_coverage": 0.375,
+    "n_auto": 60,
+    "auto_correct": 60,
+    "auto_errors": 0,
+    "far_on_auto": 0.0,
+    "far_over_all": 0.0,
+    "ood_reject_rate": 0.1187,
+    "slow_path_rate": 0.1812,
+    "mean_min_cosine_dist": 0.3699,
+    "median_min_cosine_dist": 0.3406
+  },
+  "ood_only": {
+    "n": 0
+  },
+  "per_class": {
+    "丹参": {
+      "in_bundle": true,
+      "mapped_class": "丹参",
+      "n": 24,
+      "qc_pass_rate": 1.0,
+      "top1_acc": 0.625,
+      "top5_acc": 0.9167,
+      "auto_suggest": 9,
+      "auto_errors": 0,
+      "ood_reject": 14,
+      "slow_path": 1,
+      "mean_min_cosine_dist": 0.4674,
+      "mean_top1_prob": 0.6722,
+      "top_predictions": [
+        [
+          "丹参",
+          15
+        ],
+        [
+          "防风",
+          3
+        ],
+        [
+          "赤芍",
+          2
+        ],
+        [
+          "大黄",
+          2
+        ]
+      ]
+    },
+    "浙贝母": {
+      "in_bundle": true,
+      "mapped_class": "浙贝母",
+      "n": 38,
+      "qc_pass_rate": 0.3684,
+      "top1_acc": 1.0,
+      "top5_acc": 1.0,
+      "auto_suggest": 14,
+      "auto_errors": 0,
+      "ood_reject": 0,
+      "slow_path": 0,
+      "mean_min_cosine_dist": 0.4007,
+      "mean_top1_prob": 0.9692,
+      "top_predictions": [
+        [
+          "浙贝母",
+          38
+        ]
+      ]
+    },
+    "牡丹皮": {
+      "in_bundle": true,
+      "mapped_class": "牡丹皮",
+      "n": 24,
+      "qc_pass_rate": 0.75,
+      "top1_acc": 0.375,
+      "top5_acc": 0.7083,
+      "auto_suggest": 2,
+      "auto_errors": 0,
+      "ood_reject": 2,
+      "slow_path": 14,
+      "mean_min_cosine_dist": 0.3884,
+      "mean_top1_prob": 0.535,
+      "top_predictions": [
+        [
+          "牡丹皮",
+          9
+        ],
+        [
+          "白鲜皮",
+          4
+        ],
+        [
+          "赤芍",
+          3
+        ],
+        [
+          "佛手",
+          2
+        ]
+      ]
+    },
+    "白术": {
+      "in_bundle": true,
+      "mapped_class": "白术",
+      "n": 26,
+      "qc_pass_rate": 0.5385,
+      "top1_acc": 1.0,
+      "top5_acc": 1.0,
+      "auto_suggest": 14,
+      "auto_errors": 0,
+      "ood_reject": 0,
+      "slow_path": 5,
+      "mean_min_cosine_dist": 0.273,
+      "mean_top1_prob": 0.9964,
+      "top_predictions": [
+        [
+          "白术",
+          26
+        ]
+      ]
+    },
+    "辛夷": {
+      "in_bundle": true,
+      "mapped_class": "辛夷",
+      "n": 24,
+      "qc_pass_rate": 0.6667,
+      "top1_acc": 1.0,
+      "top5_acc": 1.0,
+      "auto_suggest": 14,
+      "auto_errors": 0,
+      "ood_reject": 2,
+      "slow_path": 0,
+      "mean_min_cosine_dist": 0.2983,
+      "mean_top1_prob": 0.9741,
+      "top_predictions": [
+        [
+          "辛夷",
+          24
+        ]
+      ]
+    },
+    "首乌藤": {
+      "in_bundle": true,
+      "mapped_class": "首乌藤",
+      "n": 24,
+      "qc_pass_rate": 0.7083,
+      "top1_acc": 0.625,
+      "top5_acc": 0.7917,
+      "auto_suggest": 7,
+      "auto_errors": 0,
+      "ood_reject": 1,
+      "slow_path": 9,
+      "mean_min_cosine_dist": 0.3817,
+      "mean_top1_prob": 0.6298,
+      "top_predictions": [
+        [
+          "首乌藤",
+          15
+        ],
+        [
+          "丹参",
+          2
+        ],
+        [
+          "明党参",
+          1
+        ],
+        [
+          "两面针",
+          1
+        ]
+      ]
+    }
+  }
+}

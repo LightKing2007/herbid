@@ -79,7 +79,6 @@ class PostFusionCalibrator:
         clf_p = np.asarray(val_clf_probs, dtype=np.float32)
         ret_p = np.asarray(val_ret_probs, dtype=np.float32)
         y = np.asarray(val_targets, dtype=np.int64)
-        rows = np.arange(len(y))
 
         best_alpha = float(self.alpha_retrieval)
         best_temp = 1.0
@@ -88,7 +87,6 @@ class PostFusionCalibrator:
         for alpha in alpha_grid:
             mix = np.clip((1.0 - alpha) * clf_p + alpha * ret_p, 1e-12, 1.0)
             log_mix = np.log(mix)
-            # Coarse-to-fine search for post-fusion temperature
             local_t = 1.0
             local_nll = nll_loss(log_mix, y, 1.0)
             for t in np.geomspace(0.25, 4.0, 32):
@@ -106,7 +104,6 @@ class PostFusionCalibrator:
                 best_alpha = float(alpha)
                 best_temp = float(local_t)
 
-        # Fine refine alpha around best_alpha (+/- 0.08)
         fine_alphas = np.clip(np.linspace(best_alpha - 0.08, best_alpha + 0.08, 9), 0.05, 0.95)
         for alpha in fine_alphas:
             mix = np.clip((1.0 - alpha) * clf_p + alpha * ret_p, 1e-12, 1.0)
@@ -127,16 +124,29 @@ class PostFusionCalibrator:
         return calibrate_fused_probs(mix, temperature=self.post_temp)
 
 
+def _wilson_upper_95(errors: int, n: int) -> float:
+    if n <= 0:
+        return 1.0
+    p_hat = errors / n
+    z = 1.959963984540054
+    denom = 1.0 + z * z / n
+    center = (p_hat + z * z / (2.0 * n)) / denom
+    half = (z * np.sqrt((p_hat * (1.0 - p_hat) + z * z / (4.0 * n)) / n)) / denom
+    return float(min(1.0, center + half))
+
+
 def calibrate_operating_thresholds(
     val_probs: np.ndarray,
     val_targets: np.ndarray,
     val_min_cosine_dist: np.ndarray,
     target_val_far: float = 0.02,
     ood_quantile: float = 0.95,
+    use_wilson_upper: bool = False,
 ) -> Dict[str, float]:
     """Jointly fit auto-accept (confidence, margin) and OOD distance thresholds strictly on val split.
 
-    Maximizes validation auto-accept coverage subject to joint error rate <= target_val_far.
+    Maximizes validation auto-accept coverage subject to error rate (or 95% Wilson upper bound
+    when `use_wilson_upper=True`) <= `target_val_far`.
     """
     sorted_idx = np.argsort(-val_probs, axis=1)
     top1_idx = sorted_idx[:, 0]
@@ -153,8 +163,14 @@ def calibrate_operating_thresholds(
     best_hc = 0.95
     best_mg = 0.25
 
-    conf_grid = np.linspace(0.45, 0.98, 54)
-    margin_grid = np.linspace(0.05, 0.80, 31)
+    conf_grid = np.concatenate([
+        np.linspace(0.45, 0.98, 54),
+        np.array([0.985, 0.99, 0.992, 0.994, 0.995, 0.996, 0.997, 0.998]),
+    ])
+    margin_grid = np.concatenate([
+        np.linspace(0.05, 0.80, 31),
+        np.array([0.85, 0.90, 0.94, 0.96, 0.98]),
+    ])
 
     for hc in conf_grid:
         c_mask = in_dist & (top1_prob >= hc)
@@ -165,16 +181,15 @@ def calibrate_operating_thresholds(
             n_sel = int(np.sum(mask))
             if n_sel < min_samples:
                 continue
-            err_rate = float(np.mean(~correct[mask]))
-            if err_rate <= target_val_far:
-                # Maximize coverage; tie-break by slightly safer margin/confidence
+            errs = int(np.sum(~correct[mask]))
+            metric = _wilson_upper_95(errs, n_sel) if use_wilson_upper else (errs / n_sel)
+            if metric <= target_val_far:
                 if n_sel > best_cov or (n_sel == best_cov and (hc + mg) > (best_hc + best_mg)):
                     best_cov = n_sel
                     best_hc = float(hc)
                     best_mg = float(mg)
 
     if best_cov < 0:
-        # Conservative fallback when validation set is tiny or noisy
         correct_margins = margins[correct]
         raw_margin = float(np.quantile(correct_margins, 0.10)) if len(correct_margins) else 0.15
         best_mg = min(0.60, raw_margin)

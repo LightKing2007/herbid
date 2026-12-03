@@ -1,0 +1,40 @@
+{
+  "source_splits": "data/unified_all/splits.csv",
+  "before": {
+    "total": 181182,
+    "train": 144466,
+    "val": 18160,
+    "test": 18556,
+    "train_by_source": {
+      "chm315": 100595,
+      "zenodo56": 35182,
+      "chm100": 5207,
+      "nbtcm": 2876,
+      "custom10": 606
+    }
+  },
+  "after": {
+    "total": 172066,
+    "train": 135350,
+    "val": 18160,
+    "test": 18556,
+    "total_classes": 379,
+    "min_train_class_count": 23,
+    "max_train_class_count": 1109,
+    "train_by_source": {
+      "chm100": 5124,
+      "chm315": 99742,
+      "custom10": 113,
+      "zenodo56": 27540,
+      "nbtcm": 2831
+    }
+  },
+  "dropped_total": 9116,
+  "dropped_by_reason": {
+    "cross_split_leakage": 216,
+    "severe_outlier": 828,
+    "train_internal_dup": 8042,
+    "low_res_or_extreme_ar": 19,
+    "high_conf_mislabeled": 11
+  }
+}
