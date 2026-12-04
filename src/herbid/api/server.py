@@ -436,6 +436,14 @@ class HerbIDService:
 
 def make_handler(svc: HerbIDService):
     class Handler(BaseHTTPRequestHandler):
+        def _vlm_enabled(self) -> bool:
+            # Caddy sets X-Forwarded-Host on relayed requests, including requests from the public site.
+            return (
+                bool(svc.vlm_url)
+                and self.client_address[0] in {"127.0.0.1", "::1"}
+                and "X-Forwarded-Host" not in self.headers
+            )
+
         def _json(self, code: int, obj: Dict[str, Any]) -> None:
             raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
@@ -476,7 +484,7 @@ def make_handler(svc: HerbIDService):
                 self.end_headers()
                 self.wfile.write(raw)
             elif p.path == "/v1/health":
-                self._json(200, svc.health())
+                self._json(200, {**svc.health(), "vlm_enabled": self._vlm_enabled()})
             elif p.path == "/v1/kb/search":
                 qs = parse_qs(p.query)
                 show_all = qs.get("all", ["0"])[0] in {"1", "true", "yes"}
@@ -501,6 +509,8 @@ def make_handler(svc: HerbIDService):
             length = int(self.headers.get("Content-Length", "0"))
             body = json.loads(self.rfile.read(length).decode("utf-8")) if length > 0 else {}
             try:
+                if p.path in {"/v1/identify", "/v1/identify_stream"} and not self._vlm_enabled():
+                    body.update(use_vlm=False, force_vlm=False)
                 if p.path == "/v1/identify_stream":
                     # 先确认模型包可正常加载，再发送 200 流式响应头
                     svc._get_ident(str(body.get("dataset", "unified_all")))

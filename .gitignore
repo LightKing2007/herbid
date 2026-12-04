@@ -37,7 +37,8 @@ coverage.xml
 *.pem
 *.key
 
-# 模型权重、检索索引与数组缓存
+# 模型权重、预训练缓存、检索索引与数组缓存
+/models/pretrained/
 *.pkl
 *.pickle
 *.pt

@@ -1,0 +1,42 @@
+# Requires Caddy 2.10 or newer. Publish this listener through an authenticated ingress.
+{
+	admin off
+}
+
+(herbid_backend) {
+	reverse_proxy 127.0.0.1:8000 {
+		header_up -Authorization
+		header_up -Cookie
+		header_up -Cf-Access-*
+		flush_interval 100ms
+	}
+}
+
+http://:18000 {
+	bind 127.0.0.1
+
+	@read {
+		method GET
+		path / /index.html /assets/* /v1/health /v1/kb/search
+	}
+	@identify {
+		method POST
+		path /v1/identify /v1/identify_stream
+		header Content-Type application/json*
+	}
+
+	header >Cache-Control "private, no-store"
+
+	handle @read {
+		import herbid_backend
+	}
+	handle @identify {
+		request_body {
+			max_size 10000000
+		}
+		import herbid_backend
+	}
+	handle {
+		respond 404
+	}
+}

@@ -403,6 +403,7 @@
     }
     .switch input:checked + .slider { background: var(--forest); }
     .switch input:checked + .slider::before { transform: translateX(15px); }
+    .switch input:disabled + .slider { opacity: 0.6; cursor: not-allowed; }
 
     .btn-primary {
       font-family: inherit;
@@ -1161,12 +1162,13 @@
               </div>
               <div class="ctrl-line">
                 <span>按需启用多模态性状核验</span>
-                <label class="switch"><input type="checkbox" id="use-vlm" checked /><span class="slider"></span></label>
+                <label class="switch"><input type="checkbox" id="use-vlm" disabled /><span class="slider"></span></label>
               </div>
               <div class="ctrl-line">
                 <span>强制执行多模态性状核验</span>
-                <label class="switch"><input type="checkbox" id="force-vlm" /><span class="slider"></span></label>
+                <label class="switch"><input type="checkbox" id="force-vlm" disabled /><span class="slider"></span></label>
               </div>
+              <div id="vlm-disabled-note" class="muted hidden">此入口已关闭多模态性状核验。</div>
               <div class="ctrl-line">
                 <span>启用图像清晰度与曝光质控</span>
                 <label class="switch"><input type="checkbox" id="run-qc" checked /><span class="slider"></span></label>
@@ -1650,6 +1652,14 @@
     async function loadHealth() {
       const res = await fetch('/v1/health');
       const data = await res.json();
+      const vlmEnabled = data.vlm_enabled === true;
+      const useVlm = document.getElementById('use-vlm');
+      const forceVlm = document.getElementById('force-vlm');
+      useVlm.checked = vlmEnabled;
+      useVlm.disabled = !vlmEnabled;
+      forceVlm.checked = false;
+      forceVlm.disabled = !vlmEnabled;
+      document.getElementById('vlm-disabled-note').classList.toggle('hidden', vlmEnabled);
       const s = data.kb_stats;
       document.getElementById('sys-status').textContent =
         `收录饮片 ${s.total_herbs} 味 · 视觉性状 ${s.total_traits} 条 · 易混对照 ${s.total_confusable_pairs} 组 · 法定毒性 ${s.toxic_herbs} 味`;
@@ -1885,6 +1895,8 @@
 
     async function runIdentifyStream() {
       const btn = document.getElementById('run-btn');
+      const useVlm = document.getElementById('use-vlm');
+      const forceVlm = document.getElementById('force-vlm');
       btn.disabled = true;
       btn.textContent = '正在鉴别';
       resetUI();
@@ -1897,8 +1909,8 @@
             image_b64: currentImageB64,
             filename: currentFilename,
             dataset: document.getElementById('dataset').value,
-            use_vlm: document.getElementById('use-vlm').checked,
-            force_vlm: document.getElementById('force-vlm').checked,
+            use_vlm: !useVlm.disabled && useVlm.checked,
+            force_vlm: !forceVlm.disabled && forceVlm.checked,
             run_qc: document.getElementById('run-qc').checked,
           }),
         });

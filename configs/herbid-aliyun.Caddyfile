@@ -1,0 +1,8 @@
+# Public HerbID site on the Alibaba Cloud instance.
+herbid.lightking.com.cn {
+	# This port must be bound to the cloud instance's loopback by SSH remote forwarding.
+	reverse_proxy 127.0.0.1:18080 {
+		header_up -Authorization
+		flush_interval 100ms
+	}
+}
