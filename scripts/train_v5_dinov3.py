@@ -396,7 +396,7 @@ def main() -> None:
     ap.add_argument("--target-val-far-upper", type=float, default=0.0015, help="Wilson 95%% upper bound target on val (targets test <= 0.5%%)")
     ap.add_argument("--num-workers", type=int, default=4)
     ap.add_argument("--tag", default="v5_dinov3_base")
-    ap.add_argument("--eval-selfie", default="data/自拍药材数据集")
+    ap.add_argument("--eval-selfie", default="data/benchmarks/selfie_6cls")
     args = ap.parse_args()
 
     meta = assert_dataset_allowed(args.dataset, track="A")

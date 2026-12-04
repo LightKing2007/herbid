@@ -131,11 +131,14 @@ def clean_roboflow_tcm99() -> Tuple[List[Dict[str, str]], Dict[str, Any]]:
             if len(cids) != 1:
                 stats["dropped_multi_cls"] += 1
                 continue
+            zh = ROBOFLOW_IDX_TO_ZH[cids[0]]
+            if zh == "大蒜":
+                stats["dropped_non_decoction_garlic"] += 1
+                continue
             ok, reason = _check_img_ok(img_p)
             if not ok:
                 stats[f"dropped_{reason}"] += 1
                 continue
-            zh = ROBOFLOW_IDX_TO_ZH[cids[0]]
             base_stem = img_p.name.split(".rf.")[0]
             out.append((str(img_p.relative_to(PROJECT_ROOT)), zh, base_stem))
         return out
@@ -214,13 +217,26 @@ def main() -> None:
             dropped_missing[r["source_dataset"]] += 1
 
     merged = existing_rows + tx_rows + rf_rows
-    # Final path dedup & existence check
+    # Global 6-source MD5 deduplication with split priority: test > val > train
+    split_priority = {"test": 0, "val": 1, "valid": 1, "train": 2}
+    merged.sort(key=lambda r: (split_priority.get(r["split"], 3), r["source_dataset"], r["path"]))
+
     seen_p = set()
+    seen_md5: Dict[str, str] = {}
+    global_md5_dropped: Counter[str] = Counter()
     final_rows: List[Dict[str, str]] = []
     for r in merged:
         if r["path"] in seen_p:
             continue
         seen_p.add(r["path"])
+        md5 = hashlib.md5((PROJECT_ROOT / r["path"]).read_bytes()).hexdigest()
+        if md5 in seen_md5:
+            if seen_md5[md5] != r["split"]:
+                global_md5_dropped["cross_split_md5"] += 1
+            else:
+                global_md5_dropped["same_split_md5"] += 1
+            continue
+        seen_md5[md5] = r["split"]
         final_rows.append(r)
 
     with v5_csv.open("w", encoding="utf-8", newline="") as f:
@@ -238,6 +254,7 @@ def main() -> None:
         "min_train_class_count": min(train_cls_cnt.values()),
         "max_train_class_count": max(train_cls_cnt.values()),
         "dropped_missing_from_prev": dict(dropped_missing),
+        "global_md5_dedup_dropped": dict(global_md5_dropped),
         "toxic_chm_cleaning": tx_sum,
         "roboflow_tcm99_cleaning": rf_sum,
     }

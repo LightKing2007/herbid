@@ -1176,6 +1176,79 @@ PHARMACOPOEIA_CHP600_ADDITIONS: Dict[str, Tuple[str, str, str, Dict[str, Any]]] 
         "shape": ["不规则块状", "细长条状"], "cut_type": ["块", "碎块/颗粒"],
         "surface_color": ["灰绿色", "乳白色", "灰黄色"], "surface_texture": ["纵向细纹", "光滑"],
     }),
+    # ==================== V5 新增数据集补齐 (9 味 TOXIC 硬阻断 + 7 味常规/小毒饮片) ====================
+    "马钱子": ("果实种子类", "TOXIC", "生品/砂烫", {
+        "shape": ["圆形切片", "颗粒/籽粒状"], "cut_type": ["原药材/整品"],
+        "surface_color": ["灰绿色", "灰黄色"], "surface_texture": ["绒毛/毛茸", "光滑"],
+        "special_structures": ["绒毛/毛茸"],
+    }),
+    "天南星": ("根及根茎类", "TOXIC", "生品/制片", {
+        "shape": ["圆形切片", "不规则块状"], "cut_type": ["原药材/整品", "厚片"],
+        "surface_color": ["黄白色", "灰黄色"], "surface_texture": ["粗糙裂纹", "鳞片/节环"],
+        "cross_section_color": ["白色", "黄白色"], "cross_section_pattern": ["粉性均质"],
+    }),
+    "甘遂": ("根及根茎类", "TOXIC", "生品/醋制", {
+        "shape": ["不规则块状", "细长条状"], "cut_type": ["原药材/整品", "厚片"],
+        "surface_color": ["黄白色", "灰黄色"], "surface_texture": ["纵向细纹", "粗糙裂纹"],
+        "cross_section_color": ["白色", "黄白色"], "cross_section_pattern": ["粉性均质"],
+    }),
+    "白附子": ("根及根茎类", "TOXIC", "生品/制片", {
+        "shape": ["圆形切片", "斜切片"], "cut_type": ["厚片", "原药材/整品"],
+        "surface_color": ["黄白色", "灰黄色"], "surface_texture": ["光滑", "鳞片/节环"],
+        "cross_section_color": ["白色", "黄白色"], "cross_section_pattern": ["粉性均质"],
+    }),
+    "千金子": ("果实种子类", "TOXIC", "生品/制霜", {
+        "shape": ["颗粒/籽粒状"], "cut_type": ["原药材/整品"],
+        "surface_color": ["灰棕色", "暗褐色"], "surface_texture": ["网状皱纹", "粗糙裂纹"],
+        "special_structures": ["种脐"],
+    }),
+    "天仙子": ("果实种子类", "TOXIC", "生品", {
+        "shape": ["颗粒/籽粒状"], "cut_type": ["原药材/整品"],
+        "surface_color": ["灰棕色", "灰黄色"], "surface_texture": ["网状皱纹"],
+    }),
+    "狼毒": ("根及根茎类", "TOXIC", "生品/醋制", {
+        "shape": ["圆形切片", "不规则块状"], "cut_type": ["厚片", "薄片"],
+        "surface_color": ["灰棕色", "暗褐色"], "surface_texture": ["粗糙裂纹"],
+        "cross_section_color": ["黄白色", "浅黄色"], "cross_section_pattern": ["木质放射纹"],
+    }),
+    "罂粟壳": ("果实种子类", "TOXIC", "生品/蜜炙", {
+        "shape": ["不规则块状", "片叶状"], "cut_type": ["原药材/整品", "碎块/颗粒"],
+        "surface_color": ["黄白色", "灰黄色", "灰棕色"], "surface_texture": ["光滑", "纵向细纹"],
+    }),
+    "相思子": ("果实种子类", "TOXIC", "生品", {
+        "shape": ["颗粒/籽粒状"], "cut_type": ["原药材/整品"],
+        "surface_color": ["红棕色", "紫黑色"], "surface_texture": ["光滑"],
+    }),
+    "吴茱萸": ("果实种子类", "HIGH", "生品/甘草制", {
+        "shape": ["颗粒/籽粒状"], "cut_type": ["原药材/整品"],
+        "surface_color": ["暗褐色", "灰绿色"], "surface_texture": ["粗糙裂纹"],
+        "special_structures": ["油点/油室"],
+    }),
+    "九里香": ("全草类", "NORMAL", "生品/切段", {
+        "shape": ["片叶状", "段状"], "cut_type": ["段", "原药材/整品"],
+        "surface_color": ["灰绿色", "黄绿色"], "surface_texture": ["光滑"],
+    }),
+    "毕澄茄": ("果实种子类", "NORMAL", "生品", {
+        "shape": ["颗粒/籽粒状"], "cut_type": ["原药材/整品"],
+        "surface_color": ["暗褐色", "紫黑色"], "surface_texture": ["网状皱纹"],
+    }),
+    "猪牙皂": ("果实种子类", "NORMAL", "生品", {
+        "shape": ["细长条状", "不规则块状"], "cut_type": ["原药材/整品"],
+        "surface_color": ["紫黑色", "暗褐色"], "surface_texture": ["光滑", "纵向细纹"],
+    }),
+    "羚羊角": ("动物类", "NORMAL", "镑片/磨粉", {
+        "shape": ["片叶状", "斜切片"], "cut_type": ["薄片", "原药材/整品"],
+        "surface_color": ["乳白色", "黄白色"], "surface_texture": ["光滑", "鳞片/节环"],
+        "special_structures": ["节环"],
+    }),
+    "蛤壳": ("动物类", "NORMAL", "生品/煅制", {
+        "shape": ["不规则块状", "片叶状"], "cut_type": ["碎块/颗粒", "原药材/整品"],
+        "surface_color": ["乳白色", "黄白色"], "surface_texture": ["光滑", "鳞片/节环"],
+    }),
+    "蕤仁": ("果实种子类", "NORMAL", "生品", {
+        "shape": ["颗粒/籽粒状"], "cut_type": ["原药材/整品"],
+        "surface_color": ["灰黄色", "灰棕色"], "surface_texture": ["粗糙裂纹", "网状皱纹"],
+    }),
 }
 
 # Additional hospital confusable pairs across the full 600+ Chinese Pharmacopoeia KB
