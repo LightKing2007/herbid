@@ -1,33 +1,36 @@
 {
-  "total_images": 180216,
+  "total_images": 78140,
   "total_classes": 423,
   "by_split": {
-    "test": 19576,
-    "val": 19146,
-    "train": 141494
+    "test": 9068,
+    "val": 8975,
+    "train": 60097
   },
   "by_source": {
-    "chm100": 6443,
-    "chm315": 125147,
+    "chm100": 5991,
+    "chm315": 23521,
     "nbtcm": 3731,
     "roboflow_tcm99": 4896,
-    "toxic_chm": 3853,
+    "toxic_chm": 3855,
     "zenodo56": 36146
   },
   "train_by_source": {
-    "chm100": 5097,
-    "chm315": 99742,
+    "chm100": 4725,
+    "chm315": 18715,
     "nbtcm": 2829,
     "roboflow_tcm99": 3965,
-    "toxic_chm": 2321,
+    "toxic_chm": 2323,
     "zenodo56": 27540
   },
-  "min_train_class_count": 23,
-  "max_train_class_count": 1109,
-  "dropped_missing_from_prev": {},
+  "min_train_class_count": 20,
+  "max_train_class_count": 858,
+  "dropped_missing_from_prev": {
+    "chm100": 452,
+    "chm315": 101626
+  },
   "global_md5_dedup_dropped": {
-    "same_split_md5": 193,
-    "cross_split_md5": 43
+    "same_split_md5": 51,
+    "cross_split_md5": 11
   },
   "toxic_chm_cleaning": {
     "total_clean": 3916,
