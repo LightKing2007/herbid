@@ -1,0 +1,12 @@
+﻿train_idx,given_class,pred_class,loo_knn_class,given_prob,pred_prob,loo_knn_votes,loo_same_cls_votes,centroid_sim,source_dataset,path
+108012,天冬,麦冬,麦冬,0.0075,0.9895,8/10,2/10,0.5783,zenodo56,data/zenodo_decoction/数据集/天冬/tiandong_0790.jpg
+107781,天冬,麦冬,麦冬,0.0111,0.986,9/10,1/10,0.5837,zenodo56,data/zenodo_decoction/数据集/天冬/tiandong_1150.jpg
+107748,天冬,麦冬,麦冬,0.0118,0.9837,7/10,3/10,0.4804,zenodo56,data/zenodo_decoction/数据集/天冬/tiandong_0673.jpg
+107928,天冬,麦冬,麦冬,0.0181,0.9768,9/10,1/10,0.443,zenodo56,data/zenodo_decoction/数据集/天冬/tiandong_1286.jpg
+108112,天冬,麦冬,麦冬,0.0223,0.9726,9/10,1/10,0.4451,zenodo56,data/zenodo_decoction/数据集/天冬/tiandong_1460.jpg
+142997,桃仁,苦杏仁,苦杏仁,0.0253,0.9708,8/10,2/10,0.8956,nbtcm,data/nbtcm/dataset/Ningbo Traditional Chinese Medicine Chinese Herb Medicine (NB - TCM - CHM) Dataset/NB-TCM-CHM/Dataset 1/Persicae Semen/Persicae Semen72.jpg
+107539,天冬,麦冬,麦冬,0.0604,0.9313,7/10,3/10,0.4896,zenodo56,data/zenodo_decoction/数据集/天冬/tiandong_1567.jpg
+107503,天冬,麦冬,麦冬,0.0657,0.9259,7/10,3/10,0.4889,zenodo56,data/zenodo_decoction/数据集/天冬/tiandong_1033.jpg
+107788,天冬,麦冬,麦冬,0.0744,0.9178,6/10,4/10,0.5928,zenodo56,data/zenodo_decoction/数据集/天冬/tiandong_1434.jpg
+107808,天冬,麦冬,麦冬,0.0784,0.9127,7/10,3/10,0.4885,zenodo56,data/zenodo_decoction/数据集/天冬/tiandong_1393.jpg
+142878,桃仁,苦杏仁,苦杏仁,0.0984,0.8808,9/10,1/10,0.8316,nbtcm,data/nbtcm/dataset/Ningbo Traditional Chinese Medicine Chinese Herb Medicine (NB - TCM - CHM) Dataset/NB-TCM-CHM/Dataset 1/Persicae Semen/Persicae Semen101.jpg

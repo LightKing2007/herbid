@@ -1,0 +1,24 @@
+﻿path,class,split,source_dataset,w,h,issue,ar
+data/zenodo_decoction/数据集/金银花/(399).jpg,金银花,train,zenodo56,120,88,LOW_RES_LT96,
+data/zenodo_decoction/数据集/金银花/(468).jpg,金银花,train,zenodo56,94,70,LOW_RES_LT96,
+data/zenodo_decoction/数据集/金银花/(464).jpg,金银花,train,zenodo56,100,76,LOW_RES_LT96,
+data/zenodo_decoction/数据集/金银花/(472).jpg,金银花,train,zenodo56,100,76,LOW_RES_LT96,
+data/zenodo_decoction/数据集/金银花/(473).jpg,金银花,train,zenodo56,100,76,LOW_RES_LT96,
+data/zenodo_decoction/数据集/金银花/(445).jpg,金银花,train,zenodo56,100,74,LOW_RES_LT96,
+data/zenodo_decoction/数据集/金银花/(368).jpg,金银花,train,zenodo56,120,84,LOW_RES_LT96,
+data/zenodo_decoction/数据集/金银花/(460).jpg,金银花,train,zenodo56,100,80,LOW_RES_LT96,
+data/zenodo_decoction/数据集/金银花/(417).jpg,金银花,train,zenodo56,67,67,LOW_RES_LT96,
+data/zenodo_decoction/数据集/金银花/(461).jpg,金银花,train,zenodo56,100,80,LOW_RES_LT96,
+data/zenodo_decoction/数据集/金银花/(477).jpg,金银花,train,zenodo56,100,78,LOW_RES_LT96,
+data/chm100/dataset/dataset_split_train_test-100/train/66/1 - 副本 (4).jpg,紫萁贯众,train,chm100,94,146,LOW_RES_LT96,
+data/chm100/dataset/dataset_split_train_test-100/train/96/dangshen_20.jpg,党参,train,chm100,50,50,LOW_RES_LT96,
+data/chm100/dataset/dataset_split_train_test-100/train/96/dangshen_16.jpg,党参,train,chm100,50,50,LOW_RES_LT96,
+data/nbtcm/dataset/Ningbo Traditional Chinese Medicine Chinese Herb Medicine (NB - TCM - CHM) Dataset/NB-TCM-CHM/Dataset 1/Corni Fructus/Corni Fructus15.jpg,山茱萸,train,nbtcm,205,88,LOW_RES_LT96,
+data/nbtcm/dataset/Ningbo Traditional Chinese Medicine Chinese Herb Medicine (NB - TCM - CHM) Dataset/NB-TCM-CHM/Dataset 1/Kochiae Fructus/Kochiae Fructus172.jpg,地肤子,train,nbtcm,246,93,LOW_RES_LT96,
+data/nbtcm/dataset/Ningbo Traditional Chinese Medicine Chinese Herb Medicine (NB - TCM - CHM) Dataset/NB-TCM-CHM/Dataset 1/Kochiae Fructus/Kochiae Fructus203.jpg,地肤子,train,nbtcm,135,75,LOW_RES_LT96,
+data/nbtcm/dataset/Ningbo Traditional Chinese Medicine Chinese Herb Medicine (NB - TCM - CHM) Dataset/NB-TCM-CHM/Dataset 1/Persicae Semen/Persicae Semen53.jpg,桃仁,val,nbtcm,420,81,LOW_RES_LT96,
+data/nbtcm/dataset/Ningbo Traditional Chinese Medicine Chinese Herb Medicine (NB - TCM - CHM) Dataset/NB-TCM-CHM/Dataset 1/Schisandrae Chinensis Fructus/Schisandrae Chinensis Fructus75.jpg,五味子,train,nbtcm,243,88,LOW_RES_LT96,
+data/nbtcm/dataset/Ningbo Traditional Chinese Medicine Chinese Herb Medicine (NB - TCM - CHM) Dataset/NB-TCM-CHM/Dataset 1/Foeniculi Fructus/Foeniculi Fructus46.jpg,小茴香,train,nbtcm,703,172,EXTREME_ASPECT,4.09
+data/nbtcm/dataset/Ningbo Traditional Chinese Medicine Chinese Herb Medicine (NB - TCM - CHM) Dataset/NB-TCM-CHM/Dataset 1/Gardeniae Fructus/Gardeniae Fructus110.jpg,栀子,val,nbtcm,604,132,EXTREME_ASPECT,4.58
+data/nbtcm/dataset/Ningbo Traditional Chinese Medicine Chinese Herb Medicine (NB - TCM - CHM) Dataset/NB-TCM-CHM/Dataset 1/Lycii Fructus/Lycii Fructus68.jpg,枸杞子,val,nbtcm,598,135,EXTREME_ASPECT,4.43
+data/nbtcm/dataset/Ningbo Traditional Chinese Medicine Chinese Herb Medicine (NB - TCM - CHM) Dataset/NB-TCM-CHM/Dataset 1/Persicae Semen/Persicae Semen53.jpg,桃仁,val,nbtcm,420,81,EXTREME_ASPECT,5.19
