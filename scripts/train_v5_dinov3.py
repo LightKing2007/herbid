@@ -169,6 +169,7 @@ def finetune_v5_lora(
     lr_lora: float,
     lr_head: float,
     real_domain_boost: float,
+    class_balance_power: float,
     num_workers: int,
     device: torch.device,
     patch_save_path: Path,
@@ -189,7 +190,7 @@ def finetune_v5_lora(
 
     train_ds = HerbImageDataset(train_recs, root_dir, label_to_idx, _v5_robust_train_transform(img_size))
     val_ds = HerbImageDataset(val_recs, root_dir, label_to_idx, _eval_transform(img_size))
-    sampler = _build_domain_class_sampler(train_recs, real_domain_boost=real_domain_boost)
+    sampler = _build_domain_class_sampler(train_recs, real_domain_boost=real_domain_boost, class_balance_power=class_balance_power)
 
     train_loader = DataLoader(
         train_ds,
@@ -382,7 +383,7 @@ def main() -> None:
     ap.add_argument("--dataset", default="unified_clean_v5")
     ap.add_argument("--backbone", default=DEFAULT_V5_BACKBONE)
     ap.add_argument("--local-weights", default="", help="Optional explicit path to local .safetensors/.pth weights")
-    ap.add_argument("--img-size", type=int, default=224)
+    ap.add_argument("--img-size", type=int, default=256, help="256 gives 16x16=256 tokens for patch16 (matches DINOv2-p14@224); 320 gives 400 tokens")
     ap.add_argument("--probe-only", action="store_true", help="Skip LoRA fine-tuning and run frozen DINOv3 baseline")
     ap.add_argument("--top-blocks", type=int, default=4)
     ap.add_argument("--rank", type=int, default=8)
@@ -391,11 +392,13 @@ def main() -> None:
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--lr-lora", type=float, default=1.5e-4)
     ap.add_argument("--lr-head", type=float, default=2e-3)
-    ap.add_argument("--real-domain-boost", type=float, default=4.0, help="Upsampling factor for phone photo domains")
-    ap.add_argument("--wise-lambda", type=float, default=0.75, help="WiSE-FT interpolation weight (1.0 = pure LoRA)")
-    ap.add_argument("--target-val-far-upper", type=float, default=0.0015, help="Wilson 95%% upper bound target on val (targets test <= 0.5%%)")
+    ap.add_argument("--real-domain-boost", type=float, default=1.0, help="Domain upsampling factor (1.0 = unbiased across confusable pairs)")
+    ap.add_argument("--class-balance-power", type=float, default=0.80, help="Inverse-frequency class balance exponent (0.80 prevents large-class dominance)")
+    ap.add_argument("--logit-adj-tau", type=float, default=0.35, help="Stage 3 Logit Adjustment strength for long-tail confusable pairs")
+    ap.add_argument("--wise-lambda", type=float, default=0.70, help="WiSE-FT interpolation weight (1.0 = pure LoRA)")
+    ap.add_argument("--target-val-far-upper", type=float, default=0.0035, help="Wilson 95%% upper bound target on val (targets test <= 0.5%% without fallback)")
     ap.add_argument("--num-workers", type=int, default=4)
-    ap.add_argument("--tag", default="v5_dinov3_base")
+    ap.add_argument("--tag", default="v5_1_dinov3_base")
     ap.add_argument("--eval-selfie", default="data/benchmarks/selfie_6cls")
     args = ap.parse_args()
 
@@ -446,6 +449,7 @@ def main() -> None:
             lr_lora=args.lr_lora,
             lr_head=args.lr_head,
             real_domain_boost=args.real_domain_boost,
+            class_balance_power=args.class_balance_power,
             num_workers=args.num_workers,
             device=device,
             patch_save_path=patch_path,
@@ -483,7 +487,7 @@ def main() -> None:
             _fit_torch_residual_mlp_cosine_head(
                 train_emb, train_y, val_emb, val_y, num_classes=n_cls, device=device,
                 hidden_dim=hd, epochs=30, lr=1.5e-3, weight_decay=3e-4, dropout=0.30,
-                label_smoothing=0.03, logit_adj_tau=0.0,
+                label_smoothing=0.03, logit_adj_tau=args.logit_adj_tau,
             ),
         )
         for hd in (1024, 1536)
@@ -564,6 +568,9 @@ def main() -> None:
     # Optional automatic blind test on real-world self-shot dataset
     selfie_dir = PROJECT_ROOT / args.eval_selfie
     if selfie_dir.is_dir():
+        import sys
+        if str(PROJECT_ROOT) not in sys.path:
+            sys.path.insert(0, str(PROJECT_ROOT))
         from scripts.eval_blind_labeled_folder import evaluate_folder
 
         selfie_summary = evaluate_folder(out_bundle, selfie_dir, exp_dir / "blind_selfie")
