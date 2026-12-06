@@ -1,0 +1,49 @@
+{
+  "top1_acc": 0.9633,
+  "top5_acc": 0.9912,
+  "macro_f1": 0.9474,
+  "ece": 0.0089,
+  "brier": 0.0268,
+  "aurc": 0.006,
+  "auto_coverage": 0.8612,
+  "n_auto": 7809,
+  "errors": 75,
+  "far": 0.0096,
+  "far_upper_95ci": 0.01202,
+  "thresholds": {
+    "l4_high_conf_min": 0.95,
+    "l4_mid_conf_min": 0.57,
+    "l4_margin_min": 0.6,
+    "l4_ood_distance_max": 0.3248
+  },
+  "per_source_top1": {
+    "chm100": {
+      "n": 656,
+      "top1_acc": 0.8994
+    },
+    "chm315": {
+      "n": 2474,
+      "top1_acc": 0.9644
+    },
+    "nbtcm": {
+      "n": 400,
+      "top1_acc": 0.895
+    },
+    "roboflow_tcm99": {
+      "n": 490,
+      "top1_acc": 0.9449
+    },
+    "toxic_chm": {
+      "n": 769,
+      "top1_acc": 0.9012
+    },
+    "zenodo56": {
+      "n": 4279,
+      "top1_acc": 0.9921
+    }
+  },
+  "avg_latency_ms": 37.65,
+  "backbone": "vit_base_patch16_dinov3.lvd1689m",
+  "mode": "v5_dinov3_base_lora_wise100",
+  "bundle_path": "/Users/lightking/Development/中药饮片/models/v5_dinov3_base_lora_wise100_dinov2_single_image.pkl"
+}

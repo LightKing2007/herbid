@@ -20,7 +20,7 @@ from herbid.vlm.client import OpenAICompatibleVLMClient
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run HerbID hierarchical inference on a blind image folder")
-    ap.add_argument("--bundle", default=str(DEFAULT_BUNDLE_DIR / "custom10_dinov2_single_image.pkl"))
+    ap.add_argument("--bundle", default=str(DEFAULT_BUNDLE_DIR / "v5_1_dinov3_320_r16_lora_wise70_dinov2_single_image.pkl"))
     ap.add_argument("--folder", default="data/图片/公开测试")
     ap.add_argument("--out-csv", default="experiments/custom10_blind_predictions.csv")
     ap.add_argument("--base-url", default=os.environ.get("HERBID_VLM_BASE_URL", ""))

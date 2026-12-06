@@ -25,6 +25,7 @@ from herbid.vision.single_image import DEFAULT_BUNDLE_DIR, SingleImageHerbIdenti
 from herbid.vlm.client import OpenAICompatibleVLMClient
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+DEFAULT_DATASET_KEY = "v5_1_dinov3_320_r16_lora_wise70"
 
 
 def _thumb_data_url(path: Path, max_side: int = 240) -> Optional[str]:
@@ -64,9 +65,15 @@ class HerbIDService:
             for p in sorted(DEFAULT_BUNDLE_DIR.glob("*_dinov2_single_image.pkl")):
                 ds = p.name.replace("_dinov2_single_image.pkl", "")
                 items.append({"dataset": ds, "filename": p.name, "size_mb": round(p.stat().st_size / 1048576, 2)})
-        # 优先把最强的 unified_all_base_lora / unified_all_base / unified_all 排在最前面
-        priority = {"unified_all_base_lora": 0, "unified_all_base": 1, "unified_all": 2}
-        items.sort(key=lambda x: (priority.get(x["dataset"], 3), x["dataset"]))
+        # 优先把最强的 V5.1 主力模型排在最前面
+        priority = {
+            DEFAULT_DATASET_KEY: 0,
+            "v5_dinov3_base_lora_wise100": 1,
+            "unified_all_base_lora": 2,
+            "unified_all_base": 3,
+            "unified_all": 4,
+        }
+        items.sort(key=lambda x: (priority.get(x["dataset"], 5), x["dataset"]))
         return items
 
     def _get_ident(self, dataset: str) -> SingleImageHerbIdentifier:
@@ -201,7 +208,7 @@ class HerbIDService:
 
         t0 = time.perf_counter()
         try:
-            ds = str(body.get("dataset", "unified_all"))
+            ds = str(body.get("dataset") or DEFAULT_DATASET_KEY)
             ident = self._get_ident(ds)
             vpred = ident.predict(tmp, run_qc=bool(body.get("run_qc", True)), top_k=5)
             if vpred.decision_state == "RETAKE_IMAGE":
@@ -282,7 +289,7 @@ class HerbIDService:
 
         t_all = time.perf_counter()
         try:
-            ds = str(body.get("dataset", "unified_all"))
+            ds = str(body.get("dataset") or DEFAULT_DATASET_KEY)
             ident = self._get_ident(ds)
             run_qc = bool(body.get("run_qc", True))
 
@@ -513,7 +520,7 @@ def make_handler(svc: HerbIDService):
                     body.update(use_vlm=False, force_vlm=False)
                 if p.path == "/v1/identify_stream":
                     # 先确认模型包可正常加载，再发送 200 流式响应头
-                    svc._get_ident(str(body.get("dataset", "unified_all")))
+                    svc._get_ident(str(body.get("dataset") or DEFAULT_DATASET_KEY))
                     self.send_response(HTTPStatus.OK)
                     self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
                     self.send_header("Cache-Control", "no-cache")

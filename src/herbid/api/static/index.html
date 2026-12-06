@@ -1670,7 +1670,15 @@
       (data.available_datasets || []).forEach(d => {
         const opt = document.createElement('option');
         opt.value = d.dataset;
-        opt.textContent = d.dataset === 'unified_all' ? '全量融合饮片视觉模型' : `饮片模型 · ${d.dataset}`;
+        if (d.dataset === 'v5_1_dinov3_320_r16_lora_wise70') {
+          opt.textContent = '全量融合饮片视觉模型 V5.1 (DINOv3-320 · 423类)';
+        } else if (d.dataset === 'unified_all_base_lora') {
+          opt.textContent = '全量融合饮片视觉模型 V4 (DINOv2 · 379类)';
+        } else if (d.dataset === 'unified_all') {
+          opt.textContent = '全量融合饮片视觉模型';
+        } else {
+          opt.textContent = `饮片模型 · ${d.dataset}`;
+        }
         sel.appendChild(opt);
       });
     }
