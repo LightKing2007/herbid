@@ -326,6 +326,72 @@
       z-index: 12;
     }
 
+    .camera-stage {
+      position: relative;
+      width: 100%;
+      height: 192px;
+      background: #101d15;
+      border: 1px solid rgba(240, 226, 196, 0.4);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #camera-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .camera-reticle {
+      position: absolute;
+      width: 60%;
+      height: 60%;
+      left: 20%;
+      top: 20%;
+      border: 1.5px dashed rgba(236, 210, 152, 0.82);
+      box-shadow: 0 0 0 999px rgba(10, 20, 14, 0.24);
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 4px;
+    }
+
+    .camera-reticle span {
+      font-size: 10.5px;
+      color: rgba(246, 232, 198, 0.92);
+      background: rgba(20, 36, 26, 0.72);
+      padding: 1px 6px;
+      letter-spacing: 1px;
+    }
+
+    .camera-hud {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      right: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      font-size: 11px;
+      padding: 2px 7px;
+      background: rgba(20, 36, 26, 0.82);
+      color: #f3ead6;
+      border: 1px solid rgba(210, 176, 107, 0.55);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* 经典老式立体凹凸按钮 */
     .btn-classic {
       font-family: inherit;
@@ -355,9 +421,16 @@
       box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.3);
       font-weight: 700;
     }
+    .btn-classic.accent {
+      background: linear-gradient(180deg, #a63d30 0%, var(--brick) 100%);
+      color: #fbf5e8;
+      border-color: #691d15;
+      font-weight: 700;
+    }
     .btn-classic:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .tray-bar { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+    .camera-bar { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; padding-top: 6px; border-top: 1px dashed var(--border-mid); }
 
     .ctrl-group {
       margin-top: 11px;
@@ -1137,22 +1210,38 @@
               <div class="specimen-tray" id="dropzone" onclick="onTrayClick(event)">
                 <div class="tray-placeholder" id="tray-empty">
                   <div class="plus-ring">+</div>
-                  <div style="font-size:13px;font-weight:700;">点击选择或拖入饮片照片</div>
-                  <div style="font-size:11.5px;color:#d6ded3;margin-top:2px;">置入后移动光标可开启光学放大镜细察纹理</div>
+                  <div style="font-size:13px;font-weight:700;">点击选择、拖入照片或开启摄像头</div>
+                  <div style="font-size:11.5px;color:#d6ded3;margin-top:2px;">置入照片可用光学放大镜；开启摄像头支持连续实时鉴别</div>
                 </div>
 
                 <div class="photo-mount" id="stage-img-box">
                   <img id="preview" alt="待验饮片" />
                   <div class="loupe" id="loupe-lens"></div>
                 </div>
+
+                <div class="camera-stage hidden" id="camera-stage">
+                  <video id="camera-video" autoplay playsinline muted></video>
+                  <div class="camera-reticle"><span>将饮片置于框内</span></div>
+                  <div class="camera-hud">
+                    <span class="hud-pill" id="camera-hud">摄像头已就绪</span>
+                    <span class="hud-pill" id="camera-stability">等待首帧</span>
+                  </div>
+                </div>
               </div>
             </div>
+            <canvas id="camera-canvas" class="hidden"></canvas>
             <input type="file" id="file-input" accept="image/*" class="hidden" />
 
             <div class="tray-bar">
               <button class="btn-classic active" id="btn-loupe" onclick="toggleLoupe()">光学放大镜已开</button>
               <button class="btn-classic" onclick="rotatePreview()">旋转视角</button>
               <button class="btn-classic" onclick="document.getElementById('file-input').click()">更换照片</button>
+              <button class="btn-classic" id="btn-camera-toggle" onclick="toggleCamera()">开启摄像头</button>
+            </div>
+            <div class="camera-bar hidden" id="camera-bar">
+              <button class="btn-classic active" id="btn-live-toggle" onclick="toggleLiveLoop()">实时识别中</button>
+              <button class="btn-classic" id="btn-camera-switch" onclick="switchCamera()">切换镜头</button>
+              <button class="btn-classic accent" id="btn-snapshot-verify" onclick="snapshotAndVerify()">抓拍定格核验</button>
             </div>
 
             <div class="ctrl-group">
@@ -1447,11 +1536,26 @@
     let kbDebounce = null;
     let isTurning = false;
 
+    let cameraStream = null;
+    let cameraActive = false;
+    let liveLoopRunning = false;
+    let liveInFlight = false;
+    let liveTimer = null;
+    let cameraFacingMode = 'environment';
+    let cameraDevices = [];
+    let cameraDeviceIdx = 0;
+    let liveLastTop1Id = null;
+    let liveStableCount = 0;
+    let liveRefsHerbId = null;
+
     function switchTab(name) {
       document.getElementById('tab-identify').classList.toggle('hidden', name !== 'identify');
       document.getElementById('tab-kb').classList.toggle('hidden', name !== 'kb');
       document.getElementById('tab-btn-identify').classList.toggle('active', name === 'identify');
       document.getElementById('tab-btn-kb').classList.toggle('active', name === 'kb');
+      if (name !== 'identify' && liveLoopRunning) {
+        pauseLiveLoop();
+      }
       if (name === 'kb') {
         // 切到药典页时静默提前排版，保证掀开封面零卡顿
         if (!kbDataReady) {
@@ -1684,12 +1788,14 @@
     }
 
     function onTrayClick(e) {
+      if (cameraActive) return;
       if (e.target.closest('#stage-img-box') && currentImageB64) return;
       document.getElementById('file-input').click();
     }
 
     function handleFile(file) {
       if (!file) return;
+      if (cameraActive && typeof stopCamera === 'function') stopCamera(false);
       currentFilename = file.name;
       previewRotation = 0;
       const reader = new FileReader();
@@ -2369,6 +2475,281 @@
       // 页面空闲时后台静默预载药典数据，点开书封即刻丝滑展卷
       setTimeout(() => { if (!kbDataReady) loadAndLayoutBook(); }, 400);
     });
+    function stopCamera(restoreEmpty = true) {
+      pauseLiveLoop();
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      const video = document.getElementById('camera-video');
+      if (video) video.srcObject = null;
+      cameraActive = false;
+      document.getElementById('camera-stage').classList.add('hidden');
+      document.getElementById('camera-bar').classList.add('hidden');
+      const camBtn = document.getElementById('btn-camera-toggle');
+      if (camBtn) {
+        camBtn.classList.remove('active');
+        camBtn.textContent = '开启摄像头';
+      }
+      if (restoreEmpty) {
+        if (currentImageB64) {
+          document.getElementById('stage-img-box').style.display = 'inline-block';
+          document.getElementById('tray-file-label').textContent = currentFilename;
+          document.getElementById('run-btn').disabled = false;
+        } else {
+          document.getElementById('tray-empty').classList.remove('hidden');
+          document.getElementById('tray-file-label').textContent = '尚未置入';
+        }
+      }
+    }
+
+    async function switchCamera() {
+      if (!cameraActive) return;
+      if (cameraDevices.length > 1) {
+        cameraDeviceIdx = (cameraDeviceIdx + 1) % cameraDevices.length;
+        await startCamera(cameraDevices[cameraDeviceIdx].deviceId);
+      } else {
+        cameraFacingMode = cameraFacingMode === 'environment' ? 'user' : 'environment';
+        await startCamera(null);
+      }
+    }
+
+    function captureVideoFrame(maxSide = 640, quality = 0.86) {
+      const video = document.getElementById('camera-video');
+      if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return null;
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      const scale = Math.min(1, maxSide / Math.max(vw, vh));
+      const w = Math.max(1, Math.round(vw * scale));
+      const h = Math.max(1, Math.round(vh * scale));
+      const canvas = document.getElementById('camera-canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, w, h);
+      return canvas.toDataURL('image/jpeg', quality);
+    }
+    function startLiveLoop() {
+      if (!cameraActive || liveLoopRunning) return;
+      liveLoopRunning = true;
+      const btn = document.getElementById('btn-live-toggle');
+      if (btn) { btn.classList.add('active'); btn.textContent = '实时识别中'; }
+      scheduleNextLiveTick(60);
+    }
+
+    function pauseLiveLoop() {
+      liveLoopRunning = false;
+      if (liveTimer) { clearTimeout(liveTimer); liveTimer = null; }
+      const btn = document.getElementById('btn-live-toggle');
+      if (btn) { btn.classList.remove('active'); btn.textContent = '已暂停实时'; }
+      if (cameraActive) document.getElementById('camera-hud').textContent = '实时识别已暂停';
+    }
+
+    function toggleLiveLoop() {
+      if (!cameraActive) return;
+      if (liveLoopRunning) pauseLiveLoop();
+      else startLiveLoop();
+    }
+
+    function scheduleNextLiveTick(delayMs = 220) {
+      if (!liveLoopRunning || !cameraActive) return;
+      if (liveTimer) clearTimeout(liveTimer);
+      liveTimer = setTimeout(liveIdentifyTick, delayMs);
+    }
+
+    async function liveIdentifyTick() {
+      if (!liveLoopRunning || !cameraActive) return;
+      if (liveInFlight) { scheduleNextLiveTick(120); return; }
+      const frameB64 = captureVideoFrame(640, 0.86);
+      if (!frameB64) { scheduleNextLiveTick(180); return; }
+
+      liveInFlight = true;
+      setLamp('l0', 'running', '');
+      setLamp('l2', 'running', '');
+      try {
+        const resp = await fetch('/v1/identify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            image_b64: frameB64,
+            filename: 'camera_live.jpg',
+            dataset: document.getElementById('dataset').value,
+            use_vlm: false,
+            force_vlm: false,
+            run_qc: document.getElementById('run-qc').checked,
+            include_refs: true,
+          }),
+        });
+        if (!resp.ok || !cameraActive) return;
+        const data = await resp.json();
+        if (!cameraActive) return;
+        renderLiveResult(data, frameB64);
+      } catch (e) {
+        if (cameraActive) document.getElementById('camera-hud').textContent = '实时帧请求异常';
+      } finally {
+        liveInFlight = false;
+        if (liveLoopRunning && cameraActive) scheduleNextLiveTick(220);
+      }
+    }
+
+    async function snapshotAndVerify() {
+      if (!cameraActive) return;
+      const snapB64 = captureVideoFrame(1024, 0.92);
+      if (!snapB64) { alert('尚未获取到有效摄像头画面，请稍候重试'); return; }
+      currentImageB64 = snapB64;
+      currentFilename = 'camera_snapshot.jpg';
+      previewRotation = 0;
+      stopCamera(false);
+      const img = document.getElementById('preview');
+      img.src = currentImageB64;
+      img.style.transform = 'rotate(0deg)';
+      document.getElementById('tray-empty').classList.add('hidden');
+      document.getElementById('stage-img-box').style.display = 'inline-block';
+      document.getElementById('tray-file-label').textContent = '摄像头抓拍定格';
+      document.getElementById('run-btn').disabled = false;
+      await runIdentifyStream();
+    }
+    function renderLiveResult(data, frameB64) {
+      document.getElementById('result-empty').classList.add('hidden');
+      document.getElementById('result-body').classList.remove('hidden');
+      document.getElementById('vlm-section').classList.add('hidden');
+      document.getElementById('fb-wrap').classList.add('hidden');
+
+      if (data.decision_state === 'RETAKE_IMAGE') {
+        liveLastTop1Id = null;
+        liveStableCount = 0;
+        setLamp('l0', 'done', '未过');
+        setLamp('l2', '', '');
+        setLamp('triage', '', '');
+        setLamp('vlm', 'skip', '实时');
+        setLamp('l4', 'done', `${data.total_latency_ms}ms`);
+        document.getElementById('camera-hud').textContent = `质控拦截 · ${data.total_latency_ms}ms`;
+        document.getElementById('camera-stability').textContent = '请调整对焦/光线';
+        document.getElementById('verdict-bar').classList.remove('hidden');
+        setStamp('st-amber', '建议调整');
+        document.getElementById('top1-title').textContent = '画面待对焦 / 曝光调整';
+        document.getElementById('top1-code').classList.add('hidden');
+        document.getElementById('top1-part').textContent = '图像质控未通过';
+        document.getElementById('latency-info').textContent = `总计 ${data.total_latency_ms} 毫秒`;
+        document.getElementById('route-tag').textContent = '实时取流 · 质控拦截';
+        const rLine = document.getElementById('reason-line');
+        rLine.textContent = `审方依据：${data.reason}`;
+        rLine.classList.remove('hidden');
+        document.getElementById('step-log').innerHTML = `<div class="ticker-row"><span><strong>实时流</strong>：${data.reason}</span><span class="muted">${data.total_latency_ms} ms</span></div>`;
+        return;
+      }
+
+      const top1 = data.candidates && data.candidates[0];
+      if (top1 && top1.herb_id === liveLastTop1Id) {
+        liveStableCount += 1;
+      } else {
+        liveLastTop1Id = top1 ? top1.herb_id : null;
+        liveStableCount = top1 ? 1 : 0;
+      }
+
+      setLamp('l0', 'done', '通过');
+      setLamp('l2', 'done', `${data.vision_latency_ms}ms`);
+      setLamp('triage', 'done', '实时');
+      setLamp('vlm', 'skip', '免检');
+      setLamp('l4', 'done', `${data.total_latency_ms}ms`);
+
+      document.getElementById('camera-hud').textContent = `实时识别 · ${data.total_latency_ms}ms`;
+      document.getElementById('camera-stability').textContent = liveStableCount >= 3
+        ? `稳定锁定 ${liveStableCount} 帧`
+        : `连续命中 ${liveStableCount} 帧`;
+
+      document.getElementById('verdict-bar').classList.remove('hidden');
+      if (data.decision_state === 'AUTO_SUGGEST') setStamp('st-green', '建议放行');
+      else if (data.decision_state === 'RETAKE_IMAGE') setStamp('st-amber', '建议重拍');
+      else setStamp('st-red', '转药师复核');
+
+      document.getElementById('top1-title').textContent = top1 ? top1.name_zh : '无推荐结果';
+      if (top1 && top1.herb_id) {
+        document.getElementById('top1-code').textContent = top1.herb_id;
+        document.getElementById('top1-code').classList.remove('hidden');
+        document.getElementById('top1-part').textContent = top1.part_category || '';
+      } else {
+        document.getElementById('top1-code').classList.add('hidden');
+        document.getElementById('top1-part').textContent = '';
+      }
+      document.getElementById('latency-info').textContent = `视觉 ${data.vision_latency_ms}ms · 总计 ${data.total_latency_ms}ms`;
+      document.getElementById('route-tag').textContent = '实时摄像头 · 连续纯视觉鉴别';
+
+      const rLine = document.getElementById('reason-line');
+      rLine.textContent = `审方依据：${data.reason}`;
+      rLine.classList.remove('hidden');
+
+      currentImageB64 = frameB64;
+      if (data.candidates && data.candidates.length) {
+        visionRankMap = {};
+        renderCandidateDeck(data.candidates, 'final');
+      }
+      if (data.nearest_references && data.nearest_references.length && (!liveRefsHerbId || liveRefsHerbId !== (top1 && top1.herb_id))) {
+        liveRefsHerbId = top1 ? top1.herb_id : null;
+        document.getElementById('refs-section').classList.remove('hidden');
+        document.getElementById('refs-box').innerHTML = data.nearest_references.map(r => `
+          <div class="polaroid" onclick="openCompare('${(r.label || '').replace(/'/g, '')}', ${r.similarity}, this.querySelector('img')?.src || '')">
+            ${r.thumbnail ? `<img src="${r.thumbnail}" alt="${r.label}"/>` : '<div class="muted" style="padding:18px 0;">无图</div>'}
+            <div class="p-name">${r.label}</div>
+            <div class="p-sim">${(r.similarity * 100).toFixed(1)}%</div>
+          </div>`).join('');
+      }
+      const top1Name = top1 && top1.name_zh ? top1.name_zh : '-';
+      document.getElementById('step-log').innerHTML = `<div class="ticker-row"><span><strong>实时鉴别</strong>：首选「${top1Name}」，最近余弦距离 ${data.min_cosine_dist ?? '-'}，连续稳定 ${liveStableCount} 帧（可点「抓拍定格核验」触发完整五层复核）</span><span class="muted">${data.total_latency_ms} ms</span></div>`;
+    }
+    async function toggleCamera() {
+      if (cameraActive) stopCamera(true);
+      else await startCamera();
+    }
+
+    async function startCamera(deviceId = null) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('当前浏览器环境不支持摄像头调用，请通过 localhost 或 HTTPS 访问本页面。');
+        return;
+      }
+      stopCamera(false);
+      try {
+        const videoConstraints = deviceId
+          ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+          : { facingMode: { ideal: cameraFacingMode }, width: { ideal: 1280 }, height: { ideal: 720 } };
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+        const video = document.getElementById('camera-video');
+        video.srcObject = cameraStream;
+        await video.play().catch(() => {});
+
+        const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+        cameraDevices = devices.filter(d => d.kind === 'videoinput');
+        const activeTrack = cameraStream.getVideoTracks()[0];
+        const activeId = activeTrack && activeTrack.getSettings ? activeTrack.getSettings().deviceId : null;
+        if (activeId && cameraDevices.length) {
+          const idx = cameraDevices.findIndex(d => d.deviceId === activeId);
+          if (idx >= 0) cameraDeviceIdx = idx;
+        }
+
+        cameraActive = true;
+        liveLastTop1Id = null;
+        liveStableCount = 0;
+        liveRefsHerbId = null;
+        document.getElementById('tray-empty').classList.add('hidden');
+        document.getElementById('stage-img-box').style.display = 'none';
+        document.getElementById('loupe-lens').style.display = 'none';
+        document.getElementById('camera-stage').classList.remove('hidden');
+        document.getElementById('camera-bar').classList.remove('hidden');
+        document.getElementById('tray-file-label').textContent = '实时摄像头';
+        document.getElementById('run-btn').disabled = true;
+
+        const camBtn = document.getElementById('btn-camera-toggle');
+        camBtn.classList.add('active');
+        camBtn.textContent = '关闭摄像头';
+        document.getElementById('camera-hud').textContent = '实时识别已启动';
+        document.getElementById('camera-stability').textContent = '正在采帧';
+
+        startLiveLoop();
+      } catch (err) {
+        alert('无法开启摄像头：' + (err.message || err.name || '请检查系统与浏览器相机权限'));
+        stopCamera(true);
+      }
+    }
   </script>
 </body>
 </html>

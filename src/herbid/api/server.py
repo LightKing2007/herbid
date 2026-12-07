@@ -243,14 +243,16 @@ class HerbIDService:
             )
             dec = engine.decide(vcands, image_path=tmp, force_vlm=bool(body.get("force_vlm", False)))
 
+            vc_map = {c.herb_id: c for c in vcands}
             refs = []
-            for ref in vpred.nearest_references[:3]:
-                h_ref = kb.get_herb_by_latin_or_name(ref["label"])
-                refs.append({
-                    "label": h_ref.name_zh if h_ref else ref["label"],
-                    "similarity": ref["similarity"],
-                    "thumbnail": _thumb_data_url(ident.dataset_root / ref["rel_path"]),
-                })
+            if bool(body.get("include_refs", True)):
+                for ref in vpred.nearest_references[:3]:
+                    h_ref = kb.get_herb_by_latin_or_name(ref["label"])
+                    refs.append({
+                        "label": h_ref.name_zh if h_ref else ref["label"],
+                        "similarity": ref["similarity"],
+                        "thumbnail": _thumb_data_url(ident.dataset_root / ref["rel_path"]),
+                    })
             kb.close()
 
             return {
@@ -258,10 +260,14 @@ class HerbIDService:
                 "reason": dec.reason, "vlm_called": dec.vlm_called,
                 "vlm_fallback_reason": dec.vlm_fallback_reason,
                 "extracted_traits": dec.extracted_traits,
+                "min_cosine_dist": vpred.min_cosine_dist,
                 "candidates": [
                     {
                         "herb_id": r.herb_id, "name_zh": r.name_zh, "part_category": r.part_category,
-                        "fused_score": r.fused_score, "evidence_breakdown": r.evidence_breakdown,
+                        "fused_score": r.fused_score,
+                        "vision_prob": vc_map[r.herb_id].vision_prob if r.herb_id in vc_map else 0.0,
+                        "retrieval_prob": vc_map[r.herb_id].retrieval_sim if r.herb_id in vc_map else 0.0,
+                        "evidence_breakdown": r.evidence_breakdown,
                         "conflicts": r.conflicts, "risk_level": r.risk_level,
                     }
                     for r in dec.candidates
@@ -482,6 +488,7 @@ def make_handler(svc: HerbIDService):
                     ".png": "image/png",
                     ".webp": "image/webp",
                     ".svg": "image/svg+xml",
+                    ".js": "application/javascript; charset=utf-8",
                 }.get(ext, "application/octet-stream")
                 raw = target.read_bytes()
                 self.send_response(HTTPStatus.OK)
