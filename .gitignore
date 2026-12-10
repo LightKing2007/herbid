@@ -84,3 +84,6 @@ temp/
 *.sqlite3-wal
 *.sqlite3-shm
 *.sqlite3-journal
+
+# 原始参考 PDF 图书（体积大且受版权约束，仅留本地）
+/中国药典中药材及饮片彩色图鉴共6卷/

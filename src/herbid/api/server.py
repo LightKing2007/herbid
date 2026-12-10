@@ -8,13 +8,15 @@ import datetime
 import io
 import json
 import os
+import re
+import subprocess
 import tempfile
 import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from PIL import Image
 
@@ -26,6 +28,81 @@ from herbid.vlm.client import OpenAICompatibleVLMClient
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 DEFAULT_DATASET_KEY = "v5_1_dinov3_320_r16_lora_wise70"
+
+_CANONICAL_EXACT = {
+    "虫草": "冬虫夏草",
+    "人参切片": "人参",
+    "北沙参块": "北沙参",
+    "天麻块": "天麻",
+    "当归尾": "当归",
+    "黑顺片": "附子",
+    "白附片": "附子",
+    "生附子": "附子",
+    "生半夏": "半夏",
+    "姜半夏": "半夏",
+    "法半夏": "半夏",
+    "清半夏": "半夏",
+    "生天南星": "天南星",
+    "制天南星": "天南星",
+    "生川乌": "川乌",
+    "制川乌": "川乌",
+    "生草乌": "草乌",
+    "制草乌": "草乌",
+    "生白附子": "白附子",
+    "制白附子": "白附子",
+    "生狼毒": "狼毒",
+    "生甘遂": "甘遂",
+    "醋甘遂": "甘遂",
+    "炮姜": "干姜",
+    "生地黄": "地黄",
+    "熟地黄": "地黄",
+    "酒苁蓉": "肉苁蓉",
+    "山萸肉": "山茱萸",
+    "白蔻": "豆蔻",
+    "枯矾": "白矾",
+    "侧柏炭": "侧柏叶",
+    "槐米": "槐花",
+    "盐益智仁": "益智仁",
+    "蕤仁rui": "蕤仁",
+    "生藤黄": "藤黄",
+    "炒白芥子": "白芥子",
+    "炒莱菔子": "莱菔子",
+    "炒六神曲": "六神曲",
+    "焦六神曲": "六神曲",
+    "千金子霜": "千金子",
+    "巴豆霜": "巴豆",
+    "燀桃仁": "桃仁",
+    "燀苦杏仁": "苦杏仁",
+    "煅牡蛎": "牡蛎",
+    "煅龙骨": "龙骨",
+    "烫水蛭": "水蛭",
+    "蜜麻黄": "麻黄",
+}
+_CANONICAL_PREFIXES = ("麸炒", "土炒", "米炒", "清炒", "炒焦", "炒黄", "熟", "炒", "炙", "酒", "醋", "盐", "姜", "蜜", "制", "煅", "烫", "燀", "焦")
+_CANONICAL_PROTECTED = {
+    "生姜", "姜黄", "青皮", "清风藤", "白附子", "甜杏仁", "苦杏仁", "桃仁",
+    "郁李仁", "酸枣仁", "柏子仁", "薏苡仁", "砂仁", "益智仁", "麻黄根",
+    "桑白皮", "地骨皮", "牡丹皮", "五加皮", "陈皮", "厚朴", "黄柏", "杜仲", "肉桂", "桂枝",
+}
+_PURE_TYPO_ALIASES = {"蕤仁rui", "虫草"}
+_RISK_RANK = {"TOXIC": 3, "HIGH": 2, "NORMAL": 1}
+
+
+def _canonical_name(name_zh: str, all_names: set) -> str:
+    if name_zh in _CANONICAL_EXACT:
+        return _CANONICAL_EXACT[name_zh]
+    if name_zh in _CANONICAL_PROTECTED:
+        return name_zh
+    for pre in _CANONICAL_PREFIXES:
+        if name_zh.startswith(pre) and len(name_zh) > len(pre) + 1:
+            cand = name_zh[len(pre):]
+            if cand in all_names:
+                return cand
+    if name_zh.endswith("炭") and len(name_zh) > 2:
+        cand = name_zh[:-1]
+        if cand in all_names:
+            return cand
+    return name_zh
 
 
 def _thumb_data_url(path: Path, max_side: int = 240) -> Optional[str]:
@@ -51,6 +128,13 @@ class HerbIDService:
         self.vlm_model = vlm_model
         self.vlm_key = vlm_key
         self.kb_path = PROJECT_ROOT / "data" / "herbid_kb.sqlite3"
+        self.atlas_index_path = PROJECT_ROOT / "data" / "atlas_oxr" / "atlas_index.json"
+        self.atlas_extras_path = PROJECT_ROOT / "data" / "atlas_oxr" / "atlas_extras.json"
+        self.atlas_img_dir = PROJECT_ROOT / "data" / "atlas_oxr" / "images"
+        self._atlas_cache: Dict[str, Any] = {}
+        self._atlas_mtime: float = -1.0
+        self._extras_cache: List[Dict[str, Any]] = []
+        self._extras_mtime: float = -1.0
         self.feedback_log = PROJECT_ROOT / "experiments" / "feedback_log.jsonl"
         self._idents: Dict[str, SingleImageHerbIdentifier] = {}
 
@@ -84,14 +168,53 @@ class HerbIDService:
             self._idents[dataset] = SingleImageHerbIdentifier(p)
         return self._idents[dataset]
 
+    def _get_atlas_index(self) -> Dict[str, Any]:
+        if not self.atlas_index_path.is_file():
+            return {}
+        try:
+            mtime = self.atlas_index_path.stat().st_mtime
+            if mtime != self._atlas_mtime:
+                self._atlas_cache = json.loads(self.atlas_index_path.read_text(encoding="utf-8"))
+                self._atlas_mtime = mtime
+            return self._atlas_cache
+        except Exception:
+            return self._atlas_cache
+
+    def _get_atlas_extras(self) -> List[Dict[str, Any]]:
+        if not self.atlas_extras_path.is_file():
+            return []
+        try:
+            mtime = self.atlas_extras_path.stat().st_mtime
+            if mtime != self._extras_mtime:
+                self._extras_cache = json.loads(self.atlas_extras_path.read_text(encoding="utf-8"))
+                self._extras_mtime = mtime
+            return self._extras_cache
+        except Exception:
+            return self._extras_cache
+
     def health(self) -> Dict[str, Any]:
         kb = PharmacopoeiaKB(self.kb_path)
         c = kb.conn.cursor()
+        has_book = c.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='book_monographs'"
+        ).fetchone() is not None
+        if has_book:
+            total_herbs = c.execute("SELECT COUNT(*) FROM book_monographs").fetchone()[0]
+            toxic_herbs = c.execute("SELECT COUNT(*) FROM book_monographs WHERE risk_level = 'TOXIC'").fetchone()[0]
+            atlas_with_img = c.execute(
+                "SELECT COUNT(*) FROM book_monographs WHERE plate_img IS NOT NULL OR decoction_img IS NOT NULL"
+            ).fetchone()[0]
+        else:
+            atlas = self._get_atlas_index()
+            total_herbs = c.execute("SELECT COUNT(*) FROM herbs").fetchone()[0]
+            toxic_herbs = c.execute("SELECT COUNT(*) FROM herbs WHERE risk_level = 'TOXIC'").fetchone()[0]
+            atlas_with_img = sum(1 for v in atlas.values() if v.get("decoction_img") or v.get("plate_img"))
         stats = {
-            "total_herbs": c.execute("SELECT COUNT(*) FROM herbs").fetchone()[0],
+            "total_herbs": total_herbs,
             "total_traits": c.execute("SELECT COUNT(*) FROM herb_traits").fetchone()[0],
             "total_confusable_pairs": c.execute("SELECT COUNT(*) FROM confusable_pairs").fetchone()[0],
-            "toxic_herbs": c.execute("SELECT COUNT(*) FROM herbs WHERE risk_level = 'TOXIC'").fetchone()[0],
+            "toxic_herbs": toxic_herbs,
+            "atlas_with_images": atlas_with_img,
         }
         kb.close()
         return {
@@ -110,6 +233,7 @@ class HerbIDService:
         page: int = 1,
         page_size: int = 60,
         show_all: bool = False,
+        dedup: bool = False,
     ) -> Dict[str, Any]:
         kb = PharmacopoeiaKB(self.kb_path)
         where = " WHERE 1=1"
@@ -170,10 +294,34 @@ class HerbIDService:
                 if b in conf_map:
                     conf_map[b].append(name_by_id.get(a, a))
 
-        items = []
+        all_names = {r["name_zh"] for r in kb.conn.execute("SELECT name_zh FROM herbs").fetchall()}
+        atlas_map = self._get_atlas_index()
+        atlas_ver = int(self._atlas_mtime) if self._atlas_mtime > 0 else 0
+
+        def build_atlas_info(hid: str) -> Optional[Dict[str, Any]]:
+            a_raw = atlas_map.get(hid)
+            if not a_raw:
+                return None
+            dec = a_raw.get("decoction_img")
+            plt = a_raw.get("plate_img")
+            return {
+                "atlas_name": a_raw.get("atlas_name", ""),
+                "match_mode": a_raw.get("match_mode", ""),
+                "latin_name": a_raw.get("latin_name", ""),
+                "vol": a_raw.get("vol"),
+                "text_page": a_raw.get("text_page"),
+                "plate_page": a_raw.get("plate_page"),
+                "decoction_img": f"/atlas-img/{quote(dec)}?v={atlas_ver}" if dec else None,
+                "decoction_label": a_raw.get("decoction_label") or "",
+                "plate_img": f"/atlas-img/{quote(plt)}?v={atlas_ver}" if plt else None,
+                "plate_label": a_raw.get("plate_label") or "",
+                "sections": a_raw.get("sections") or {},
+            }
+
+        raw_items = []
         for r in rows:
             hid = r["herb_id"]
-            items.append({
+            raw_items.append({
                 "herb_id": hid,
                 "name_zh": r["name_zh"],
                 "part_code": r["part_code"],
@@ -182,10 +330,209 @@ class HerbIDService:
                 "risk_level": r["risk_level"],
                 "traits": traits_map.get(hid, {}),
                 "confusable_with": conf_map.get(hid, []),
+                "atlas": build_atlas_info(hid),
             })
+
+        if dedup and show_all:
+            has_book = kb.conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='book_monographs'"
+            ).fetchone() is not None
+            if has_book:
+                brows = kb.conn.execute(
+                    "SELECT * FROM book_monographs ORDER BY group_code, book_id"
+                ).fetchall()
+                kb_ver = int(self.kb_path.stat().st_mtime) if self.kb_path.is_file() else atlas_ver
+                items = []
+                for br in brows:
+                    dec = br["decoction_img"]
+                    plt = br["plate_img"]
+                    traits = json.loads(br["traits_json"] or "{}")
+                    sections = json.loads(br["sections_json"] or "{}")
+                    kb_ids = json.loads(br["kb_herb_ids_json"] or "[]")
+                    aliases = json.loads(br["aliases_json"] or "[]")
+                    confs = json.loads(br["confusable_json"] or "[]")
+                    extras_raw = json.loads(br["extra_images_json"] or "[]") if "extra_images_json" in br.keys() else []
+                    extra_images = [
+                        {
+                            "slot": e.get("slot", "decoction"),
+                            "label": e.get("label") or Path(e["img"]).stem,
+                            "url": f"/atlas-img/{quote(e['img'])}?v={kb_ver}",
+                        }
+                        for e in extras_raw
+                        if e.get("img")
+                    ]
+                    bid = br["book_id"]
+                    items.append({
+                        "herb_id": bid,
+                        "alias_ids": [bid, *kb_ids],
+                        "name_zh": br["name_zh"],
+                        "aliases": aliases,
+                        "part_code": br["part_code"],
+                        "part_category": br["part_category"],
+                        "medicinal_part": br["medicinal_part"] or br["part_category"],
+                        "dimensions_text": br["dimensions_text"] or "",
+                        "toxicity_note": br["toxicity_note"] or "",
+                        "processing_method": br["processing_method"],
+                        "processing_summary": br["processing_method"],
+                        "risk_level": br["risk_level"],
+                        "traits": traits,
+                        "specs": [{
+                            "herb_id": bid,
+                            "name_zh": br["name_zh"],
+                            "processing_method": br["processing_method"],
+                            "risk_level": br["risk_level"],
+                            "traits": traits,
+                        }],
+                        "confusable_with": confs,
+                        "atlas": {
+                            "atlas_name": br["name_zh"],
+                            "match_mode": "book_synced",
+                            "latin_name": br["latin_name"],
+                            "vol": br["vol"],
+                            "text_page": br["text_page"],
+                            "plate_page": br["plate_page"],
+                            "decoction_img": f"/atlas-img/{quote(dec)}?v={kb_ver}" if dec else None,
+                            "decoction_label": br["decoction_label"] or "",
+                            "plate_img": f"/atlas-img/{quote(plt)}?v={kb_ver}" if plt else None,
+                            "plate_label": br["plate_label"] or "",
+                            "extra_images": extra_images,
+                            "sections": sections,
+                        },
+                    })
+                kb.close()
+                return {
+                    "total": len(items),
+                    "raw_total": len(items),
+                    "page": 1,
+                    "page_size": len(items),
+                    "total_pages": 1,
+                    "count": len(items),
+                    "items": items,
+                }
+            grouped: Dict[str, List[Dict[str, Any]]] = {}
+            for it in raw_items:
+                cname = _canonical_name(it["name_zh"], all_names)
+                grouped.setdefault(cname, []).append(it)
+
+            items = []
+            for cname, members in grouped.items():
+                # Choose primary member: prefer exact canonical name, then mid=0, then has atlas, then herb_id
+                def _pri(m: Dict[str, Any]) -> tuple:
+                    mid = m["herb_id"].split("-")[2] if len(m["herb_id"].split("-")) >= 4 else "9"
+                    return (
+                        0 if m["name_zh"] == cname else 1,
+                        0 if mid == "0" else 1,
+                        0 if m["atlas"] else 1,
+                        m["herb_id"],
+                    )
+                members.sort(key=_pri)
+                primary = members[0]
+                best_risk = max((m["risk_level"] for m in members), key=lambda rl: _RISK_RANK.get(rl, 0))
+                best_atlas = next((m["atlas"] for m in members if m["atlas"] and (m["atlas"].get("plate_img") or m["atlas"].get("decoction_img"))), None) or next((m["atlas"] for m in members if m["atlas"]), None)
+
+                # Merge confusable names (canonicalized & deduplicated, excluding self)
+                conf_seen: List[str] = []
+                for m in members:
+                    for cn in m["confusable_with"]:
+                        cc = _canonical_name(cn, all_names)
+                        if cc != cname and cc not in conf_seen:
+                            conf_seen.append(cc)
+
+                # Distinct specs (skip pure typo/alias duplicates like 蕤仁rui / 虫草)
+                specs = []
+                spec_seen = set()
+                for m in members:
+                    if m["name_zh"] in _PURE_TYPO_ALIASES:
+                        continue
+                    key = (m["name_zh"], m["processing_method"])
+                    if key in spec_seen:
+                        continue
+                    spec_seen.add(key)
+                    specs.append({
+                        "herb_id": m["herb_id"],
+                        "name_zh": m["name_zh"],
+                        "processing_method": m["processing_method"] or "",
+                        "risk_level": m["risk_level"],
+                        "traits": m["traits"],
+                    })
+
+                alias_ids = [m["herb_id"] for m in members]
+                alias_names = [m["name_zh"] for m in members if m["name_zh"] != cname]
+                pm_summary = " / ".join(dict.fromkeys(s["processing_method"] for s in specs if s["processing_method"]))
+                items.append({
+                    "herb_id": primary["herb_id"],
+                    "alias_ids": alias_ids,
+                    "name_zh": cname,
+                    "aliases": alias_names,
+                    "part_code": primary["part_code"],
+                    "part_category": primary["part_category"],
+                    "processing_method": primary["processing_method"],
+                    "processing_summary": pm_summary,
+                    "risk_level": best_risk,
+                    "traits": primary["traits"],
+                    "specs": specs,
+                    "confusable_with": conf_seen,
+                    "atlas": best_atlas,
+                })
+            # Merge extra herbs from the 6-volume atlas (not in SQLite KB)
+            existing_names = {x["name_zh"] for x in items}
+            for ex in self._get_atlas_extras():
+                ename = ex.get("atlas_name", "")
+                if not ename or ename in existing_names:
+                    continue
+                existing_names.add(ename)
+                dec = ex.get("decoction_img")
+                plt = ex.get("plate_img")
+                items.append({
+                    "herb_id": ex["herb_id"],
+                    "alias_ids": [ex["herb_id"]],
+                    "name_zh": ename,
+                    "aliases": [],
+                    "part_code": ex.get("part_code", "03"),
+                    "part_category": ex.get("part_category", "全草类"),
+                    "processing_method": "药典图鉴收录",
+                    "processing_summary": ex.get("part_category", "药典图鉴收录"),
+                    "risk_level": "NORMAL",
+                    "traits": {},
+                    "specs": [{
+                        "herb_id": ex["herb_id"],
+                        "name_zh": ename,
+                        "processing_method": "药典图鉴收录",
+                        "risk_level": "NORMAL",
+                        "traits": {},
+                    }],
+                    "confusable_with": [],
+                    "atlas": {
+                        "atlas_name": ename,
+                        "match_mode": "atlas_only",
+                        "latin_name": ex.get("latin_name", ""),
+                        "vol": ex.get("vol"),
+                        "text_page": ex.get("text_page"),
+                        "plate_page": ex.get("plate_page"),
+                        "decoction_img": f"/atlas-img/{quote(dec)}?v={atlas_ver}" if dec else None,
+                        "decoction_label": ex.get("decoction_label") or "",
+                        "plate_img": f"/atlas-img/{quote(plt)}?v={atlas_ver}" if plt else None,
+                        "plate_label": ex.get("plate_label") or "",
+                        "sections": ex.get("sections") or {},
+                    },
+                })
+            items.sort(key=lambda x: (x["part_code"], x["herb_id"]))
+            kb.close()
+            return {
+                "total": len(items),
+                "raw_total": total,
+                "page": 1,
+                "page_size": len(items),
+                "total_pages": 1,
+                "count": len(items),
+                "items": items,
+            }
+
+        items = raw_items
         kb.close()
         return {
             "total": total,
+            "raw_total": total,
             "page": page,
             "page_size": len(items) if show_all else page_size,
             "total_pages": total_pages,
@@ -446,6 +793,365 @@ class HerbIDService:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
         return {"status": "saved"}
 
+    @property
+    def review_state_path(self) -> Path:
+        return PROJECT_ROOT / "data" / "atlas_oxr" / "review_state.json"
+
+    def _load_review_state(self) -> Dict[str, Dict[str, Any]]:
+        if not self.review_state_path.is_file():
+            return {}
+        try:
+            return json.loads(self.review_state_path.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+
+    def _save_review_state(self, state: Dict[str, Dict[str, Any]]) -> None:
+        self.review_state_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.review_state_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(self.review_state_path)
+
+    def review_list(self) -> Dict[str, Any]:
+        kb = PharmacopoeiaKB(self.kb_path)
+        rows = kb.conn.execute(
+            """SELECT book_id, name_zh, group_code, group_name, origin_species,
+                      vol, text_page, plate_page, plate_img, plate_label,
+                      decoction_img, decoction_label, extra_images_json
+               FROM book_monographs ORDER BY vol, text_page, book_id"""
+        ).fetchall()
+        kb.close()
+        state = self._load_review_state()
+        ver = int(self.kb_path.stat().st_mtime) if self.kb_path.is_file() else 0
+        all_images = sorted(p.name for p in self.atlas_img_dir.glob("*.jpg")) if self.atlas_img_dir.is_dir() else []
+        items = []
+        for r in rows:
+            bid = r["book_id"]
+            st = state.get(bid) or {}
+            plt = r["plate_img"]
+            dec = r["decoction_img"]
+            items.append({
+                "book_id": bid,
+                "name_zh": r["name_zh"],
+                "group_code": r["group_code"],
+                "group_name": r["group_name"],
+                "origin_species": r["origin_species"] or "",
+                "vol": r["vol"],
+                "text_page": r["text_page"],
+                "plate_page": r["plate_page"],
+                "plate_img": plt,
+                "plate_url": f"/atlas-img/{quote(plt)}?v={ver}" if plt else None,
+                "plate_label": r["plate_label"] or "",
+                "decoction_img": dec,
+                "decoction_url": f"/atlas-img/{quote(dec)}?v={ver}" if dec else None,
+                "decoction_label": r["decoction_label"] or "",
+                "status": st.get("status", "pending"),
+                "note": st.get("note", ""),
+            })
+        return {"total": len(items), "items": items, "all_images": all_images, "ver": ver}
+
+    def review_action(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        action = str(body.get("action") or "")
+        bid = str(body.get("book_id") or "")
+        if not bid:
+            raise ValueError("Missing book_id")
+
+        if action == "status":
+            state = self._load_review_state()
+            st = str(body.get("status") or "pending")
+            note = str(body.get("note") or "").strip()
+            if st == "pending" and not note:
+                state.pop(bid, None)
+            else:
+                state[bid] = {"status": st, "note": note, "updated_at": datetime.datetime.now().isoformat()}
+            self._save_review_state(state)
+            return {"ok": True, "book_id": bid, "status": st, "note": note}
+
+        kb = PharmacopoeiaKB(self.kb_path)
+        try:
+            row = kb.conn.execute("SELECT * FROM book_monographs WHERE book_id = ?", (bid,)).fetchone()
+            if not row:
+                raise ValueError(f"Unknown book_id: {bid}")
+
+            if action == "clear":
+                slot = str(body.get("slot") or "")
+                extra_idx = body.get("extra_idx")
+                if extra_idx is not None:
+                    extras = json.loads(row["extra_images_json"] or "[]")
+                    ei = int(extra_idx)
+                    if 0 <= ei < len(extras):
+                        extras.pop(ei)
+                        kb.conn.execute("UPDATE book_monographs SET extra_images_json = ? WHERE book_id = ?", (json.dumps(extras, ensure_ascii=False), bid))
+                elif slot == "plate":
+                    kb.conn.execute("UPDATE book_monographs SET plate_img = NULL, plate_label = '' WHERE book_id = ?", (bid,))
+                elif slot == "decoction":
+                    kb.conn.execute("UPDATE book_monographs SET decoction_img = NULL, decoction_label = '' WHERE book_id = ?", (bid,))
+                else:
+                    raise ValueError(f"Invalid slot: {slot}")
+            elif action == "swap":
+                kb.conn.execute(
+                    """UPDATE book_monographs
+                       SET plate_img = ?, plate_label = ?, decoction_img = ?, decoction_label = ?
+                       WHERE book_id = ?""",
+                    (row["decoction_img"], row["decoction_label"], row["plate_img"], row["plate_label"], bid),
+                )
+            elif action == "assign":
+                slot = str(body.get("slot") or "")
+                fn = Path(str(body.get("filename") or "")).name
+                if not fn or not (self.atlas_img_dir / fn).is_file():
+                    raise ValueError(f"Image not found: {fn}")
+                lbl = Path(fn).stem
+                if slot == "plate":
+                    kb.conn.execute("UPDATE book_monographs SET plate_img = ?, plate_label = ? WHERE book_id = ?", (fn, lbl, bid))
+                elif slot == "decoction":
+                    kb.conn.execute("UPDATE book_monographs SET decoction_img = ?, decoction_label = ? WHERE book_id = ?", (fn, lbl, bid))
+                else:
+                    raise ValueError(f"Invalid slot: {slot}")
+            elif action == "rename":
+                slot = str(body.get("slot") or "")
+                extra_idx = body.get("extra_idx")
+                raw_lbl = str(body.get("new_label") or "").strip()
+                clean_lbl = "".join(ch for ch in raw_lbl if ch not in '/\\:*?"<>|【】[]').strip()
+                if not clean_lbl:
+                    raise ValueError("名称不能为空")
+                extras = json.loads(row["extra_images_json"] or "[]")
+                if extra_idx is not None:
+                    ei = int(extra_idx)
+                    if not (0 <= ei < len(extras)):
+                        raise ValueError("无效的附加图索引")
+                    old_fn = extras[ei].get("img")
+                else:
+                    old_fn = row["plate_img"] if slot == "plate" else row["decoction_img"]
+                if not old_fn:
+                    raise ValueError("当前槽位无图片")
+                old_path = self.atlas_img_dir / old_fn
+                new_fn = f"{clean_lbl}.jpg"
+                new_path = self.atlas_img_dir / new_fn
+                if new_fn != old_fn:
+                    if new_path.exists():
+                        raise ValueError(f"目标文件名已存在：{new_fn}")
+                    if old_path.is_file():
+                        old_path.rename(new_path)
+                    kb.conn.execute("UPDATE book_monographs SET plate_img = ?, plate_label = ? WHERE plate_img = ?", (new_fn, clean_lbl, old_fn))
+                    kb.conn.execute("UPDATE book_monographs SET decoction_img = ?, decoction_label = ? WHERE decoction_img = ?", (new_fn, clean_lbl, old_fn))
+                    if extra_idx is not None:
+                        extras[int(extra_idx)]["img"] = new_fn
+                        extras[int(extra_idx)]["label"] = clean_lbl
+                        kb.conn.execute("UPDATE book_monographs SET extra_images_json = ? WHERE book_id = ?", (json.dumps(extras, ensure_ascii=False), bid))
+                else:
+                    if extra_idx is not None:
+                        extras[int(extra_idx)]["label"] = clean_lbl
+                        kb.conn.execute("UPDATE book_monographs SET extra_images_json = ? WHERE book_id = ?", (json.dumps(extras, ensure_ascii=False), bid))
+                    elif slot == "plate":
+                        kb.conn.execute("UPDATE book_monographs SET plate_label = ? WHERE book_id = ?", (clean_lbl, bid))
+                    else:
+                        kb.conn.execute("UPDATE book_monographs SET decoction_label = ? WHERE book_id = ?", (clean_lbl, bid))
+            elif action == "add_image":
+                slot = str(body.get("slot") or "decoction")
+                mode = str(body.get("mode") or "append")
+                raw_lbl = str(body.get("new_label") or "").strip()
+                clean_lbl = "".join(ch for ch in raw_lbl if ch not in '/\\:*?"<>|【】[]').strip()
+                if not clean_lbl:
+                    raise ValueError("图片名称不能为空")
+                self.atlas_img_dir.mkdir(parents=True, exist_ok=True)
+                cur_fn = row["plate_img"] if slot == "plate" else row["decoction_img"]
+                new_fn = f"{clean_lbl}.jpg"
+                out_path = self.atlas_img_dir / new_fn
+                # Avoid clobbering existing files (unless explicitly replacing same filename)
+                if out_path.exists() and not (mode == "replace" and new_fn == cur_fn):
+                    seq = 2
+                    while (self.atlas_img_dir / f"{clean_lbl}_{seq}.jpg").exists():
+                        seq += 1
+                    new_fn = f"{clean_lbl}_{seq}.jpg"
+                    out_path = self.atlas_img_dir / new_fn
+
+                if body.get("pdf_crop"):
+                    pc = body["pdf_crop"]
+                    vol = int(pc["vol"])
+                    page = int(pc["page"])
+                    bb = [float(x) for x in pc["bbox"]]
+                    raw_jpg = self.render_pdf_page(vol, page)
+                    with Image.open(io.BytesIO(raw_jpg)) as im:
+                        w, h = im.size
+                        x1 = max(0, min(w - 2, int(round(bb[0] * w))))
+                        y1 = max(0, min(h - 2, int(round(bb[1] * h))))
+                        x2 = max(x1 + 4, min(w, int(round(bb[2] * w))))
+                        y2 = max(y1 + 4, min(h, int(round(bb[3] * h))))
+                        im.crop((x1, y1, x2, y2)).convert("RGB").save(out_path, format="JPEG", quality=90)
+                elif body.get("image_b64"):
+                    b64 = str(body["image_b64"])
+                    if "," in b64:
+                        b64 = b64.split(",", 1)[1]
+                    raw_bytes = base64.b64decode(b64)
+                    with Image.open(io.BytesIO(raw_bytes)) as im:
+                        im.convert("RGB").save(out_path, format="JPEG", quality=90)
+                else:
+                    raise ValueError("请提供原书框选区域或本地图片")
+
+                if mode == "append" and cur_fn:
+                    extras = json.loads(row["extra_images_json"] or "[]")
+                    extras.append({"slot": slot, "img": new_fn, "label": clean_lbl})
+                    kb.conn.execute("UPDATE book_monographs SET extra_images_json = ? WHERE book_id = ?", (json.dumps(extras, ensure_ascii=False), bid))
+                elif slot == "plate":
+                    kb.conn.execute("UPDATE book_monographs SET plate_img = ?, plate_label = ? WHERE book_id = ?", (new_fn, clean_lbl, bid))
+                elif slot == "decoction":
+                    kb.conn.execute("UPDATE book_monographs SET decoction_img = ?, decoction_label = ? WHERE book_id = ?", (new_fn, clean_lbl, bid))
+                else:
+                    raise ValueError(f"Invalid slot: {slot}")
+            else:
+                raise ValueError(f"Unknown action: {action}")
+
+            kb.conn.commit()
+            updated = dict(kb.conn.execute(
+                "SELECT book_id, plate_img, plate_label, decoction_img, decoction_label FROM book_monographs WHERE book_id = ?",
+                (bid,),
+            ).fetchone())
+            ver = int(self.kb_path.stat().st_mtime)
+            updated["plate_url"] = f"/atlas-img/{quote(updated['plate_img'])}?v={ver}" if updated["plate_img"] else None
+            updated["decoction_url"] = f"/atlas-img/{quote(updated['decoction_img'])}?v={ver}" if updated["decoction_img"] else None
+            return {"ok": True, "item": updated}
+        finally:
+            kb.close()
+
+    def _pdf_volume_map(self) -> Dict[int, Path]:
+        pdf_dir = PROJECT_ROOT / "中国药典中药材及饮片彩色图鉴共6卷"
+        out: Dict[int, Path] = {}
+        if not pdf_dir.is_dir():
+            return out
+        for idx, p in enumerate(sorted(x for x in pdf_dir.iterdir() if x.suffix.lower() == ".pdf"), start=1):
+            m = re.search(r"第(\d+)卷", p.name)
+            vol = int(m.group(1)) if m else idx
+            out[vol] = p
+        return out
+
+    def render_pdf_page(self, vol: int, page: int) -> bytes:
+        vols = self._pdf_volume_map()
+        pdf_path = vols.get(vol)
+        if not pdf_path or not pdf_path.is_file():
+            raise FileNotFoundError(f"PDF Volume {vol} not found")
+        if page < 1:
+            raise ValueError("Page must be >= 1")
+        cache_dir = Path("/tmp/herbid_pdf_cache")
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        out_jpg = cache_dir / f"v{vol}_p{page}.jpg"
+        if out_jpg.is_file() and out_jpg.stat().st_size > 1000:
+            return out_jpg.read_bytes()
+        bin_path = Path("/tmp/herbid_pdf_page")
+        if not bin_path.is_file():
+            swift_src = PROJECT_ROOT / "scripts" / "render_pdf_page.swift"
+            Path("/tmp/swift-cache").mkdir(parents=True, exist_ok=True)
+            subprocess.run(
+                ["swiftc", "-O", "-module-cache-path", "/tmp/swift-cache", str(swift_src), "-o", str(bin_path)],
+                check=True,
+            )
+        subprocess.run([str(bin_path), str(pdf_path), str(page), str(out_jpg), "1150"], check=True)
+        return out_jpg.read_bytes()
+
+    def rename_items(self) -> Dict[str, Any]:
+        kb = PharmacopoeiaKB(self.kb_path)
+        rows = kb.conn.execute(
+            """SELECT book_id, name_zh, group_code, group_name, origin_species,
+                      vol, text_page, plate_page, plate_img, plate_label,
+                      decoction_img, decoction_label, extra_images_json
+               FROM book_monographs ORDER BY vol, text_page, book_id"""
+        ).fetchall()
+        kb.close()
+        state = self._load_review_state()
+        ver = int(self.kb_path.stat().st_mtime) if self.kb_path.is_file() else 0
+        # Build flat list of (plate + decoction) image tasks ordered by (vol, target_page, slot)
+        items: List[Dict[str, Any]] = []
+        for r in rows:
+            bid = r["book_id"]
+            vol = r["vol"] or 1
+            tp = r["text_page"]
+            pp = r["plate_page"]
+            if r["plate_img"]:
+                tpage = pp or tp or 1
+                key = f"{bid}:plate"
+                st = state.get(key) or {}
+                fn = r["plate_img"]
+                items.append({
+                    "key": key,
+                    "book_id": bid,
+                    "name_zh": r["name_zh"],
+                    "group_name": r["group_name"],
+                    "origin_species": r["origin_species"] or "",
+                    "slot": "plate",
+                    "slot_zh": "来源图",
+                    "filename": fn,
+                    "label": r["plate_label"] or Path(fn).stem,
+                    "img_url": f"/atlas-img/{quote(fn)}?v={ver}",
+                    "vol": vol,
+                    "target_page": tpage,
+                    "text_page": tp,
+                    "plate_page": pp,
+                    "done": st.get("status") == "ok",
+                })
+            if r["decoction_img"]:
+                # Decoction photos live on text_page when text_page exists, otherwise plate_page
+                tpage = tp or pp or 1
+                key = f"{bid}:decoction"
+                st = state.get(key) or {}
+                fn = r["decoction_img"]
+                items.append({
+                    "key": key,
+                    "book_id": bid,
+                    "name_zh": r["name_zh"],
+                    "group_name": r["group_name"],
+                    "origin_species": r["origin_species"] or "",
+                    "slot": "decoction",
+                    "slot_zh": "饮片图",
+                    "extra_idx": None,
+                    "filename": fn,
+                    "label": r["decoction_label"] or Path(fn).stem,
+                    "img_url": f"/atlas-img/{quote(fn)}?v={ver}",
+                    "vol": vol,
+                    "target_page": tpage,
+                    "text_page": tp,
+                    "plate_page": pp,
+                    "done": st.get("status") == "ok",
+                })
+            extras = json.loads(r["extra_images_json"] or "[]") if r["extra_images_json"] else []
+            for eidx, ex in enumerate(extras):
+                fn = ex.get("img")
+                if not fn:
+                    continue
+                eslot = ex.get("slot", "decoction")
+                tpage = (pp or tp or 1) if eslot == "plate" else (tp or pp or 1)
+                key = f"{bid}:extra:{eidx}"
+                st = state.get(key) or {}
+                items.append({
+                    "key": key,
+                    "book_id": bid,
+                    "name_zh": r["name_zh"],
+                    "group_name": r["group_name"],
+                    "origin_species": r["origin_species"] or "",
+                    "slot": eslot,
+                    "slot_zh": ("来源图" if eslot == "plate" else "饮片图") + f" #{eidx + 2}",
+                    "extra_idx": eidx,
+                    "filename": fn,
+                    "label": ex.get("label") or Path(fn).stem,
+                    "img_url": f"/atlas-img/{quote(fn)}?v={ver}",
+                    "vol": vol,
+                    "target_page": tpage,
+                    "text_page": tp,
+                    "plate_page": pp,
+                    "done": st.get("status") == "ok",
+                })
+        all_herbs = [
+            {
+                "book_id": r["book_id"],
+                "name_zh": r["name_zh"],
+                "vol": r["vol"] or 1,
+                "text_page": r["text_page"],
+                "plate_page": r["plate_page"],
+                "has_plate": bool(r["plate_img"]),
+                "has_dec": bool(r["decoction_img"]),
+            }
+            for r in rows
+        ]
+        items.sort(key=lambda x: (x["vol"], x["target_page"], 0 if x["slot"] == "decoction" else 1, x["book_id"]))
+        return {"total": len(items), "items": items, "all_herbs": all_herbs}
+
 
 def make_handler(svc: HerbIDService):
     class Handler(BaseHTTPRequestHandler):
@@ -474,6 +1180,20 @@ def make_handler(svc: HerbIDService):
                 self.send_header("Content-Length", str(len(raw)))
                 self.end_headers()
                 self.wfile.write(raw)
+            elif p.path in {"/review", "/review.html"}:
+                raw = (STATIC_DIR / "review.html").read_bytes()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+            elif p.path in {"/rename", "/rename.html"}:
+                raw = (STATIC_DIR / "rename.html").read_bytes()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
             elif p.path.startswith("/assets/"):
                 rel = p.path[len("/assets/"):]
                 assets_dir = (STATIC_DIR / "assets").resolve()
@@ -488,6 +1208,7 @@ def make_handler(svc: HerbIDService):
                     ".png": "image/png",
                     ".webp": "image/webp",
                     ".svg": "image/svg+xml",
+                    ".css": "text/css; charset=utf-8",
                     ".js": "application/javascript; charset=utf-8",
                 }.get(ext, "application/octet-stream")
                 raw = target.read_bytes()
@@ -497,11 +1218,46 @@ def make_handler(svc: HerbIDService):
                 self.send_header("Content-Length", str(len(raw)))
                 self.end_headers()
                 self.wfile.write(raw)
+            elif p.path.startswith("/atlas-img/"):
+                rel = unquote(p.path[len("/atlas-img/"):])
+                img_dir = svc.atlas_img_dir.resolve()
+                target = (img_dir / rel).resolve()
+                if img_dir not in target.parents or not target.is_file():
+                    self._json(404, {"error": "Atlas image not found"})
+                    return
+                ext = target.suffix.lower()
+                ctype = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}.get(ext, "application/octet-stream")
+                raw = target.read_bytes()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
             elif p.path == "/v1/health":
                 self._json(200, {**svc.health(), "vlm_enabled": self._vlm_enabled()})
+            elif p.path == "/v1/review/list":
+                self._json(200, svc.review_list())
+            elif p.path == "/v1/rename/items":
+                self._json(200, svc.rename_items())
+            elif p.path == "/v1/pdf/page":
+                qs = parse_qs(p.query)
+                try:
+                    vol = int(qs.get("vol", ["1"])[0])
+                    pg = int(qs.get("page", ["1"])[0])
+                    raw = svc.render_pdf_page(vol, pg)
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", "image/jpeg")
+                    self.send_header("Cache-Control", "public, max-age=86400")
+                    self.send_header("Content-Length", str(len(raw)))
+                    self.end_headers()
+                    self.wfile.write(raw)
+                except Exception as exc:
+                    self._json(404, {"error": f"{type(exc).__name__}: {exc}"})
             elif p.path == "/v1/kb/search":
                 qs = parse_qs(p.query)
                 show_all = qs.get("all", ["0"])[0] in {"1", "true", "yes"}
+                dedup = qs.get("dedup", ["0"])[0] in {"1", "true", "yes"}
                 page = int(qs.get("page", ["1"])[0])
                 page_size = int(qs.get("page_size", qs.get("limit", ["60"]))[0])
                 self._json(
@@ -513,6 +1269,7 @@ def make_handler(svc: HerbIDService):
                         page=page,
                         page_size=page_size,
                         show_all=show_all,
+                        dedup=dedup,
                     ),
                 )
             else:
@@ -547,6 +1304,8 @@ def make_handler(svc: HerbIDService):
                     self._json(200, svc.identify(body))
                 elif p.path == "/v1/feedback":
                     self._json(200, svc.feedback(body))
+                elif p.path == "/v1/review/action":
+                    self._json(200, svc.review_action(body))
                 else:
                     self._json(404, {"error": "Not found"})
             except Exception as exc:

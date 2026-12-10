@@ -1,6 +1,6 @@
 # HerbID 性状数据与系统接口规范
 
-> 文件编号：HERBID-STD-003｜版本：2.0（征求意见稿）｜日期：2026-12-02
+> 文件编号：HERBID-STD-003｜版本：2.1（征求意见稿）｜日期：2026-12-10
 
 ## 1 适用范围与约定
 
@@ -44,8 +44,11 @@
 
 | 方法与路径 | 输入 | 返回及注意事项 |
 | --- | --- | --- |
-| GET `/v1/health` | 无 | 状态、知识库统计、模型包列表、配置的 VLM 名称；不验证 VLM 或推理。 |
-| GET `/v1/kb/search` | `q`、`part_code`、`risk_level`、`page`、`page_size`、`all` | 分页或全量知识条目；`page_size` 常规范围 1–1000。 |
+| GET `/v1/health` | 无 | 状态、知识库统计（以 `book_monographs` 592 味为准）、模型包列表、配置的 VLM 名称；不验证 VLM 或推理。 |
+| GET `/v1/kb/search` | `q`、`part_code`、`risk_level`、`page`、`page_size`、`all`、`dedup` | 当 `all=1&dedup=1` 时返回 `book_monographs` 全部 592 味统一编号条目（含 `YD-01-001`～`YD-06-048`、`alias_ids`、书中精简性状、炮制及 `atlas` 多图与条文）；常规分页 `page_size` 范围 1–1000。 |
+| GET `/atlas-img/<文件名>` | URL 编码后的中文文件名（如 `人参饮片.jpg`） | 返回 `data/atlas_oxr/images/` 中按 `【...】` 命名的 1,076 张来源图或饮片图，支持 UTF-8 路径解码与 `no-cache` 实时刷新。 |
+| GET `/review`、`/rename` | 无 | 本地人工图录核对台与左书右图对照命名工作台（配套 `/v1/review/list`、`/v1/rename/items`、`/v1/pdf/page`、`POST /v1/review/action`）。 |
+| GET `/assets/<文件名>` | 静态资源名（`app.css`、`app.js`、`ginseng-plate.png`） | 返回前端样式、脚本与工笔本草插画资源。 |
 | POST `/v1/identify` | JSON 单图请求 | 同步 JSON；通常返回候选、状态、原因、耗时及 VLM 相关字段。 |
 | POST `/v1/identify_stream` | 同上 | `application/x-ndjson`；每行一个 JSON 事件，流内可能有错误事件。 |
 | POST `/v1/feedback` | 任意 JSON 对象 | 附加时间写入 JSONL，返回 `status=saved`；不校验签名和身份。 |

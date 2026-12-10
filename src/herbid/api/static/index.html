@@ -2,2754 +2,423 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>本草验真系统 · 中药饮片视觉鉴别与药典核验</title>
-  <style>
-    :root {
-      --desk-bg: #d9d0c1;
-      --win-bg: #f6f0e4;
-      --win-panel: #efe7d8;
-      --win-inset: #fbf8f1;
-      --border-dark: #9c8f7a;
-      --border-mid: #bfb39e;
-      --border-light: #ffffff;
-      --ink: #241f1a;
-      --ink-mid: #4e453b;
-      --ink-muted: #7a6f62;
-      --forest: #244b3a;
-      --forest-dark: #193629;
-      --forest-soft: #e3ede7;
-      --brick: #8f2d22;
-      --brick-soft: #f3e2df;
-      --ochre: #87571d;
-      --ochre-soft: #f4e7d2;
-      --gold: #d2b06b;
-
-      --tex-wood: url('/assets/desk_wood.jpg');
-      --tex-leather: url('/assets/leather_cover.jpg');
-      --tex-paper: url('/assets/paper_sheet.jpg');
-      --tex-linen: url('/assets/linen_tray.jpg');
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--ink);
-      font-family: "Songti SC", "STSong", "SimSun", Georgia, serif;
-      font-size: 13px;
-      line-height: 1.55;
-      background-color: #cfc5b4;
-      background-image:
-        linear-gradient(180deg, rgba(224, 215, 198, 0.88) 0%, rgba(208, 197, 179, 0.92) 100%),
-        var(--tex-paper);
-      background-size: 640px 640px;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* 经典老派网页居中窄版主框架 */
-    .shell {
-      max-width: 980px;
-      margin: 18px auto 36px;
-      padding: 0 14px;
-    }
-
-    /* 经典报头与复古文件夹标签栏 */
-    .classic-header {
-      background-color: var(--win-bg);
-      background-image: var(--tex-paper);
-      background-size: 500px 500px;
-      border: 1px solid var(--border-dark);
-      box-shadow: inset 1px 1px 0 var(--border-light), 0 2px 6px rgba(42, 34, 22, 0.14);
-      padding: 12px 16px 0;
-    }
-
-    .masthead {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-bottom: 10px;
-      border-bottom: 2px double var(--border-dark);
-    }
-
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .seal-box {
-      width: 30px;
-      height: 30px;
-      background: var(--brick);
-      color: #fbf5e9;
-      border: 1px solid #691d15;
-      box-shadow: inset 1px 1px 0 rgba(255, 225, 215, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      font-weight: 700;
-      user-select: none;
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      color: var(--ink);
-    }
-
-    .brand-meta {
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      margin-top: 1px;
-    }
-
-    .sys-note {
-      font-size: 11.5px;
-      color: var(--ink-muted);
-    }
-
-    /* 经典老网页标签页 */
-    .folder-tabs {
-      display: flex;
-      gap: 4px;
-      margin-top: 9px;
-      margin-bottom: -1px;
-    }
-
-    .folder-tab {
-      font-family: inherit;
-      font-size: 12.5px;
-      letter-spacing: 1px;
-      padding: 6px 16px;
-      cursor: pointer;
-      color: var(--ink-mid);
-      background: linear-gradient(180deg, #e7decb 0%, #dcd1bc 100%);
-      border: 1px solid var(--border-dark);
-      border-bottom: 1px solid var(--border-dark);
-      border-radius: 3px 3px 0 0;
-      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55);
-      transition: 0.12s;
-    }
-
-    .folder-tab:hover { color: var(--ink); background: linear-gradient(180deg, #efe7d7 0%, #e4dac6 100%); }
-
-    .folder-tab.active {
-      background: var(--win-bg);
-      color: var(--forest-dark);
-      font-weight: 700;
-      border-bottom-color: var(--win-bg);
-      box-shadow: inset 0 2px 0 var(--forest), inset 1px 0 0 #fff;
-    }
-
-    /* 主窗口体（经典凹凸边框） */
-    .classic-window {
-      background-color: var(--win-bg);
-      background-image: var(--tex-paper);
-      background-size: 560px 560px;
-      border: 1px solid var(--border-dark);
-      border-top: none;
-      box-shadow: inset 1px 0 0 var(--border-light), inset -1px -1px 0 rgba(120, 104, 80, 0.2), 0 3px 10px rgba(42, 34, 22, 0.14);
-      padding: 14px 16px 18px;
-    }
-
-    /* =====================================================
-       第一页：经典紧凑中古网页版饮片鉴别台（不套书壳）
-       ===================================================== */
-    .status-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 7px 12px;
-      margin-bottom: 14px;
-      background: var(--win-panel);
-      border: 1px solid var(--border-mid);
-      box-shadow: inset 1px 1px 2px rgba(72, 58, 38, 0.14), 0 1px 0 #fff;
-    }
-
-    .lamps {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-
-    .lamp-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      color: var(--ink-muted);
-    }
-
-    .lamp-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #c5b9a4;
-      border: 1px solid #8f826d;
-      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.25);
-    }
-
-    .lamp-item.running { color: var(--ochre); font-weight: 700; }
-    .lamp-item.running .lamp-dot { background: #d48c25; border-color: #8f5a12; box-shadow: 0 0 5px rgba(212, 140, 37, 0.7); animation: blink 1s infinite; }
-    .lamp-item.done { color: var(--forest-dark); font-weight: 700; }
-    .lamp-item.done .lamp-dot { background: #2d7352; border-color: #1c4d36; }
-    .lamp-item.skip { text-decoration: line-through; }
-
-    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-
-    .lamp-time { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11px; color: var(--ink-muted); }
-
-    .bench-grid {
-      display: grid;
-      grid-template-columns: 312px 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-
-    @media (max-width: 820px) { .bench-grid { grid-template-columns: 1fr; } }
-
-    .bevel-box {
-      background: rgba(251, 248, 241, 0.86);
-      border: 1px solid var(--border-dark);
-      box-shadow: inset 1px 1px 0 #fff, 0 1px 2px rgba(42, 34, 22, 0.08);
-      padding: 12px 14px;
-    }
-
-    .box-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      padding-bottom: 7px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid var(--border-mid);
-    }
-
-    .box-head h2 {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: var(--ink);
-    }
-
-    .muted { font-size: 11.5px; color: var(--ink-muted); }
-
-    /* 小巧拟物实木亚麻标本盘 */
-    .tray-frame {
-      padding: 9px;
-      background-color: #4f3521;
-      background-image: var(--tex-wood);
-      background-size: cover;
-      border: 1px solid #382314;
-      box-shadow: inset 1px 1px 1px rgba(255, 236, 200, 0.25), 0 2px 5px rgba(38, 24, 12, 0.22);
-    }
-
-    .specimen-tray {
-      position: relative;
-      min-height: 208px;
-      background-color: #274333;
-      background-image:
-        radial-gradient(ellipse at center, rgba(35, 62, 46, 0.45) 0%, rgba(16, 32, 22, 0.78) 100%),
-        var(--tex-linen);
-      background-blend-mode: multiply, normal;
-      background-size: cover;
-      box-shadow: inset 0 4px 12px rgba(5, 12, 8, 0.65);
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      overflow: hidden;
-    }
-
-    .specimen-tray:hover, .specimen-tray.dragover {
-      box-shadow: inset 0 4px 12px rgba(5, 12, 8, 0.7), inset 0 0 0 1px rgba(240, 226, 196, 0.55);
-    }
-
-    .tray-placeholder {
-      text-align: center;
-      color: #f0e8d8;
-      line-height: 1.75;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-    }
-
-    .plus-ring {
-      width: 38px;
-      height: 38px;
-      margin: 0 auto 8px;
-      border-radius: 50%;
-      border: 1px solid rgba(240, 230, 208, 0.55);
-      background: rgba(255, 250, 240, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-    }
-
-    .photo-mount {
-      position: relative;
-      display: none;
-      background: #fffdf8;
-      padding: 5px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-      line-height: 0;
-    }
-
-    #preview {
-      max-width: 100%;
-      max-height: 184px;
-      display: block;
-      transition: transform 0.2s ease;
-    }
-
-    .loupe {
-      position: absolute;
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      border: 2.5px solid #d5c5a3;
-      box-shadow: 0 0 0 1px #6a593f, 0 5px 14px rgba(0, 0, 0, 0.5), inset 0 1px 6px rgba(255, 255, 255, 0.4);
-      pointer-events: none;
-      display: none;
-      background-repeat: no-repeat;
-      z-index: 12;
-    }
-
-    .camera-stage {
-      position: relative;
-      width: 100%;
-      height: 192px;
-      background: #101d15;
-      border: 1px solid rgba(240, 226, 196, 0.4);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #camera-video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .camera-reticle {
-      position: absolute;
-      width: 60%;
-      height: 60%;
-      left: 20%;
-      top: 20%;
-      border: 1.5px dashed rgba(236, 210, 152, 0.82);
-      box-shadow: 0 0 0 999px rgba(10, 20, 14, 0.24);
-      pointer-events: none;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding-bottom: 4px;
-    }
-
-    .camera-reticle span {
-      font-size: 10.5px;
-      color: rgba(246, 232, 198, 0.92);
-      background: rgba(20, 36, 26, 0.72);
-      padding: 1px 6px;
-      letter-spacing: 1px;
-    }
-
-    .camera-hud {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      right: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      pointer-events: none;
-    }
-
-    .hud-pill {
-      font-size: 11px;
-      padding: 2px 7px;
-      background: rgba(20, 36, 26, 0.82);
-      color: #f3ead6;
-      border: 1px solid rgba(210, 176, 107, 0.55);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* 经典老式立体凹凸按钮 */
-    .btn-classic {
-      font-family: inherit;
-      font-size: 12px;
-      padding: 4px 10px;
-      color: var(--ink);
-      background: linear-gradient(180deg, #faf6ec 0%, #e5dac6 100%);
-      border-top: 1px solid #fff;
-      border-left: 1px solid #fff;
-      border-right: 1px solid #8f816b;
-      border-bottom: 1px solid #8f816b;
-      box-shadow: 0 0 0 1px rgba(130, 116, 94, 0.45);
-      cursor: pointer;
-    }
-
-    .btn-classic:hover:not(:disabled) { background: linear-gradient(180deg, #fffdf8 0%, #ede3d1 100%); }
-    .btn-classic:active:not(:disabled) {
-      border-top: 1px solid #8f816b;
-      border-left: 1px solid #8f816b;
-      border-right: 1px solid #fff;
-      border-bottom: 1px solid #fff;
-    }
-    .btn-classic.active {
-      background: var(--forest);
-      color: #faf4e8;
-      border-color: var(--forest-dark);
-      box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.3);
-      font-weight: 700;
-    }
-    .btn-classic.accent {
-      background: linear-gradient(180deg, #a63d30 0%, var(--brick) 100%);
-      color: #fbf5e8;
-      border-color: #691d15;
-      font-weight: 700;
-    }
-    .btn-classic:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .tray-bar { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
-    .camera-bar { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; padding-top: 6px; border-top: 1px dashed var(--border-mid); }
-
-    .ctrl-group {
-      margin-top: 11px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-mid);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .ctrl-line {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--ink-mid);
-    }
-
-    select, input[type="text"] {
-      font-family: inherit;
-      font-size: 12px;
-      padding: 4px 8px;
-      border-top: 1px solid #8f816b;
-      border-left: 1px solid #8f816b;
-      border-right: 1px solid #e2d8c5;
-      border-bottom: 1px solid #e2d8c5;
-      background: #fffdf8;
-      color: var(--ink);
-    }
-
-    select:focus, input[type="text"]:focus { outline: none; border-color: var(--forest); }
-
-    .switch { position: relative; display: inline-block; width: 32px; height: 17px; flex-shrink: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; inset: 0; background: #c9bda8; border-radius: 17px;
-      box-shadow: inset 0 1px 2px rgba(40, 30, 18, 0.35); cursor: pointer; transition: 0.18s;
-    }
-    .slider::before {
-      content: ""; position: absolute; width: 13px; height: 13px; left: 2px; top: 2px; border-radius: 50%;
-      background: #fffdf8; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); transition: 0.18s;
-    }
-    .switch input:checked + .slider { background: var(--forest); }
-    .switch input:checked + .slider::before { transform: translateX(15px); }
-    .switch input:disabled + .slider { opacity: 0.6; cursor: not-allowed; }
-
-    .btn-primary {
-      font-family: inherit;
-      width: 100%;
-      margin-top: 12px;
-      padding: 8px 12px;
-      font-size: 13.5px;
-      font-weight: 700;
-      letter-spacing: 3px;
-      color: #fbf5e8;
-      background: linear-gradient(180deg, #2f5e49 0%, var(--forest) 100%);
-      border-top: 1px solid #4c866b;
-      border-left: 1px solid #4c866b;
-      border-right: 1px solid #142c21;
-      border-bottom: 1px solid #142c21;
-      cursor: pointer;
-      box-shadow: 0 1px 3px rgba(20, 44, 33, 0.25);
-    }
-    .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #356952 0%, #27513e 100%); }
-    .btn-primary:active:not(:disabled) { transform: translateY(1px); }
-    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .formal-notice {
-      margin-top: 10px;
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      line-height: 1.65;
-      text-align: justify;
-    }
-
-    /* 右侧检验单（经典紧凑排版） */
-    .empty-state {
-      padding: 58px 20px;
-      text-align: center;
-      color: var(--ink-mid);
-      line-height: 1.9;
-    }
-
-    .verdict-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-mid);
-      margin-bottom: 10px;
-    }
-
-    .verdict-name { font-size: 24px; font-weight: 700; letter-spacing: 3px; color: var(--ink); line-height: 1.15; }
-    .verdict-meta { margin-top: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--ink-mid); }
-    .code-pill {
-      font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11px; padding: 1px 6px;
-      background: var(--win-panel); color: var(--ink-mid); border: 1px solid var(--border-mid);
-    }
-
-    .stamp {
-      padding: 4px 11px; border: 2px solid currentColor; font-size: 12.5px; font-weight: 700;
-      letter-spacing: 2px; transform: rotate(-3deg);
-    }
-    .st-green { color: var(--forest); background: var(--forest-soft); }
-    .st-red { color: var(--brick); background: var(--brick-soft); }
-    .st-amber { color: var(--ochre); background: var(--ochre-soft); }
-    .st-muted { color: var(--ink-mid); background: var(--win-panel); }
-
-    .reason-box {
-      font-size: 12px; color: var(--ink-mid); background: var(--win-panel);
-      border-left: 3px solid var(--forest); padding: 7px 10px; margin-bottom: 12px;
-    }
-
-    .sub-head { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 0 7px; }
-    .sub-head h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink); }
-
-    .index-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    @media (max-width: 640px) { .index-cards { grid-template-columns: repeat(2, 1fr); } }
-
-    .idx-card {
-      background: var(--win-panel); border: 1px solid var(--border-mid);
-      padding: 7px 5px; text-align: center; cursor: pointer;
-    }
-    .idx-card:hover { background: #fffdf8; border-color: var(--forest); }
-    .idx-card.selected {
-      background: #fffdf8; border-color: var(--forest);
-      box-shadow: inset 0 2px 0 var(--forest);
-    }
-    .idx-rank { font-size: 10.5px; color: var(--ink-muted); display: flex; justify-content: space-between; margin-bottom: 2px; }
-    .idx-name { font-size: 13.5px; font-weight: 700; color: var(--ink); }
-    .idx-score { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11.5px; color: var(--forest); font-weight: 700; }
-
-    .detail-pane {
-      margin-top: 8px; background: #fffdf8; border: 1px solid var(--border-mid); padding: 10px 12px;
-    }
-    .detail-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; font-size: 12.5px; }
-    .bars-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px 14px; }
-    @media (max-width: 580px) { .bars-grid { grid-template-columns: 1fr; } }
-
-    .bar-row { font-size: 11.5px; }
-    .bar-meta { display: flex; justify-content: space-between; margin-bottom: 3px; color: var(--ink-mid); }
-    .bar-track { height: 6px; background: #e2d9c8; border: 1px solid #c9bda7; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--forest); transition: width 0.28s ease; }
-    .detail-note { margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--border-mid); font-size: 12px; }
-
-    .duo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-    @media (max-width: 680px) { .duo-grid { grid-template-columns: 1fr; } }
-
-    .sub-card { background: #fffdf8; border: 1px solid var(--border-mid); padding: 9px 11px; }
-    .sub-card h4 { margin: 0 0 7px; font-size: 12.5px; display: flex; justify-content: space-between; }
-
-    .trait-pill {
-      display: inline-block; margin: 1px 4px 3px 0; padding: 1px 6px;
-      background: var(--win-panel); border: 1px solid var(--border-mid); font-size: 11.5px;
-    }
-    .trait-pill b { color: var(--forest-dark); }
-
-    .refs-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .polaroid {
-      background: #fff; padding: 3px 3px 5px; border: 1px solid var(--border-mid);
-      text-align: center; cursor: pointer;
-    }
-    .polaroid:hover { border-color: var(--forest); }
-    .polaroid img { width: 100%; height: 58px; object-fit: cover; display: block; }
-    .polaroid .p-name { margin-top: 3px; font-size: 11.5px; font-weight: 700; }
-    .polaroid .p-sim { font-size: 10.5px; color: var(--ink-muted); }
-
-    .ticker-log {
-      margin-top: 12px; background: var(--win-panel); border: 1px solid var(--border-mid);
-      padding: 7px 10px; font-size: 11.5px; line-height: 1.65;
-    }
-    .ticker-row { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--border-mid); padding: 2px 0; }
-    .ticker-row:last-child { border-bottom: none; }
-
-    .fb-bar { margin-top: 11px; padding-top: 9px; border-top: 1px solid var(--border-mid); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-
-    .badge { display: inline-block; padding: 1px 6px; font-size: 11px; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
-    .b-red { background: var(--brick-soft); color: var(--brick); }
-    .b-amber { background: var(--ochre-soft); color: var(--ochre); }
-    .b-green { background: var(--forest-soft); color: var(--forest); }
-    .b-gray { background: var(--win-panel); color: var(--ink-mid); border-color: var(--border-mid); }
-
-    .up { color: var(--forest); font-weight: 700; }
-    .down { color: var(--brick); font-weight: 700; }
-    .conflict { color: var(--brick); font-weight: 700; }
-    .ok-txt { color: var(--forest); }
-
-    /* =====================================================
-       第二页：药典专属 · 一体化零跳动 3D 硬皮典藏书与丝滑翻页
-       ===================================================== */
-    .book-desk-stage {
-      background-color: #462f1d;
-      background-image:
-        radial-gradient(ellipse at 50% 35%, rgba(255, 236, 200, 0.14) 0%, rgba(16, 9, 4, 0.54) 100%),
-        var(--tex-wood);
-      background-size: cover;
-      background-position: center;
-      border: 1px solid #352214;
-      box-shadow: inset 0 3px 14px rgba(0, 0, 0, 0.45);
-      padding: 14px 18px 24px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* 固定高度顶部工具槽：合上与打开时交叉淡入淡出，书本纵坐标纹丝不动 */
-    .codex-toolbar-slot {
-      position: relative;
-      min-height: 82px;
-      margin-bottom: 10px;
-    }
-
-    .codex-closed-banner {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      color: rgba(242, 224, 186, 0.9);
-      letter-spacing: 3px;
-      font-size: 12.5px;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
-      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 0.84, 0.28, 1);
-      pointer-events: none;
-    }
-
-    .codex-open-controls {
-      transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 0.84, 0.28, 1);
-    }
-
-    .book-desk-stage.is-closed .codex-open-controls {
-      opacity: 0;
-      transform: translateY(-6px);
-      pointer-events: none;
-    }
-
-    .book-desk-stage.is-open .codex-closed-banner {
-      opacity: 0;
-      transform: translateY(-6px);
-    }
-
-    .book-controls-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
-      padding: 6px 11px;
-      background: rgba(246, 240, 228, 0.93);
-      border: 1px solid var(--border-dark);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-    }
-
-    .part-pills { display: flex; flex-wrap: wrap; gap: 5px; }
-
-    /* 一体化 3D 书本舞台 */
-    .codex-viewport {
-      perspective: 2600px;
-      display: flex;
-      justify-content: center;
-      padding: 2px 0 6px;
-    }
-
-    .codex-book-rig {
-      position: relative;
-      width: 100%;
-      max-width: 900px;
-      height: 562px;
-      transform-style: preserve-3d;
-      will-change: transform;
-      transition: transform 0.82s cubic-bezier(0.22, 0.84, 0.28, 1);
-    }
-
-    /* 合上时整本书向左平移 25%，右半边封面正好稳稳停在桌面正中央 */
-    .book-desk-stage.is-closed .codex-book-rig {
-      transform: translateX(-25%) translateZ(0);
-    }
-
-    /* 翻开时与封面掀开同步滑到正中，全程零跳动 */
-    .book-desk-stage.is-open .codex-book-rig {
-      transform: translateX(0%) translateZ(0);
-    }
-
-    /* 左右半边精装硬皮底壳 */
-    .codex-shell-half {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 50%;
-      background-color: #1f392c;
-      background-image:
-        linear-gradient(180deg, rgba(255, 245, 224, 0.08) 0%, rgba(8, 18, 13, 0.45) 100%),
-        var(--tex-leather);
-      background-blend-mode: multiply, normal;
-      background-size: cover;
-    }
-
-    .codex-shell-left {
-      left: 0;
-      border-radius: 6px 0 0 6px;
-      box-shadow: -8px 18px 34px rgba(8, 4, 1, 0.52), inset 1px 1px 1px rgba(255, 238, 200, 0.22);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.12s ease;
-    }
-
-    .codex-shell-right {
-      left: 50%;
-      border-radius: 0 6px 6px 0;
-      box-shadow: 12px 18px 36px rgba(8, 4, 1, 0.62), inset 0 1px 1px rgba(255, 238, 200, 0.22);
-    }
-
-    .book-desk-stage.is-settled .codex-shell-left {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* 书页整体固定容器（内嵌于书壳 10px 12px 12px） */
-    .codex-pages-wrap {
-      position: absolute;
-      top: 10px;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
-      height: 540px;
-      perspective: 2600px;
-      transform-style: preserve-3d;
-    }
-
-    .codex-spread {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      height: 540px;
-    }
-
-    .codex-page {
-      height: 540px;
-      padding: 16px 22px 14px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      position: relative;
-      background-color: #f6efe0;
-      background-image: var(--tex-paper);
-      background-size: 620px 620px;
-    }
-
-    .codex-page-left {
-      padding-right: 28px;
-      border-radius: 2px 0 0 2px;
-      box-shadow:
-        -4px 0 0 -1px #ebe1ce,
-        -5px 0 0 -1px #bfb095,
-        -8px 0 0 -2px #e2d6be,
-        -9px 0 0 -2px #b1a084,
-        inset -22px 0 26px -14px rgba(34, 22, 12, 0.28);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.1s ease;
-    }
-
-    .codex-page-right {
-      padding-left: 28px;
-      border-radius: 0 2px 2px 0;
-      box-shadow:
-        4px 0 0 -1px #ebe1ce,
-        5px 0 0 -1px #bfb095,
-        8px 0 0 -2px #e2d6be,
-        9px 0 0 -2px #b1a084,
-        inset 22px 0 26px -14px rgba(34, 22, 12, 0.28);
-    }
-
-    .book-desk-stage.is-settled .codex-page-left {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* 可绕中缝书脊真实 3D 开合的硬壳前封面（与右半边完全重合） */
-    .codex-front-cover {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      width: 50%;
-      transform-origin: left center;
-      transform-style: preserve-3d;
-      will-change: transform;
-      transition: transform 0.82s cubic-bezier(0.22, 0.84, 0.28, 1);
-      z-index: 60;
-      cursor: pointer;
-    }
-
-    .book-desk-stage.is-closed .codex-front-cover {
-      transform: rotateY(0deg);
-    }
-
-    .book-desk-stage.is-closed .codex-front-cover:hover {
-      transform: rotateY(-9deg);
-    }
-
-    .book-desk-stage.is-open .codex-front-cover {
-      transform: rotateY(-180deg);
-    }
-
-    /* 翻开落定后隐退交给真实可交互左页，合上瞬间无缝切回 */
-    .book-desk-stage.is-settled .codex-front-cover {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .cover-face-front, .cover-face-back {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-    }
-
-    .cover-face-front {
-      border-radius: 2px 6px 6px 2px;
-      background-color: #1f3b2e;
-      background-image:
-        linear-gradient(135deg, rgba(255, 245, 224, 0.12) 0%, rgba(10, 24, 17, 0.45) 65%, rgba(6, 15, 10, 0.72) 100%),
-        var(--tex-leather);
-      background-blend-mode: multiply, normal;
-      background-size: cover;
-      box-shadow:
-        inset 16px 0 22px rgba(0, 0, 0, 0.55),
-        inset -1px 0 2px rgba(255, 236, 198, 0.25),
-        8px 14px 28px rgba(0, 0, 0, 0.45);
-      padding: 28px 28px 26px 44px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      color: #f0dfb9;
-    }
-
-    /* 封面背面：与翻开后的左页壳+左页纸张像素级严丝合缝 */
-    .cover-face-back {
-      transform: rotateY(180deg);
-      border-radius: 6px 0 0 6px;
-      background-color: #1f392c;
-      background-image:
-        linear-gradient(180deg, rgba(255, 245, 224, 0.08) 0%, rgba(8, 18, 13, 0.45) 100%),
-        var(--tex-leather);
-      background-blend-mode: multiply, normal;
-      background-size: cover;
-      padding: 10px 0 12px 12px;
-    }
-
-    .cover-back-paper {
-      width: 100%;
-      height: 100%;
-      background-color: #f6efe0;
-      background-image: var(--tex-paper);
-      background-size: 620px 620px;
-      border-radius: 2px 0 0 2px;
-      padding: 16px 28px 14px 22px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow:
-        -4px 0 0 -1px #ebe1ce,
-        -5px 0 0 -1px #bfb095,
-        -8px 0 0 -2px #e2d6be,
-        -9px 0 0 -2px #b1a084,
-        inset -22px 0 26px -14px rgba(34, 22, 12, 0.28);
-    }
-
-    .spine-ridge {
-      position: absolute;
-      top: 0; left: 22px; bottom: 0; width: 10px;
-      background: linear-gradient(90deg, rgba(0,0,0,0.5), rgba(255,232,188,0.14), rgba(0,0,0,0.38));
-    }
-
-    .gold-inner {
-      flex: 1;
-      border: 1.5px solid rgba(210, 176, 107, 0.65);
-      outline: 1px solid rgba(210, 176, 107, 0.25);
-      outline-offset: -6px;
-      padding: 26px 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      text-align: center;
-    }
-
-    .book-title-main {
-      font-family: "Kaiti SC", "STKaiti", "Songti SC", serif;
-      font-size: 34px;
-      letter-spacing: 8px;
-      padding-left: 8px;
-      margin: 8px 0 6px;
-      color: #ecd298;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
-    }
-
-    .gold-btn {
-      font-family: inherit;
-      padding: 8px 24px;
-      font-size: 13.5px;
-      letter-spacing: 4px;
-      color: #20160d;
-      background: linear-gradient(180deg, #e7cb8c 0%, #c19b4f 100%);
-      border: 1px solid #f2dca8;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-    }
-
-    .page-body-slot {
-      flex: 1;
-      overflow: hidden;
-    }
-
-    .page-folio-head {
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border-dark);
-      padding-bottom: 5px;
-      margin-bottom: 8px;
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      letter-spacing: 1px;
-      flex-shrink: 0;
-    }
-
-    .page-folio-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-top: 1px solid var(--border-mid);
-      padding-top: 7px;
-      margin-top: 8px;
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      flex-shrink: 0;
-    }
-
-    /* 典籍单味饮片条目排版 */
-    .herb-entry {
-      padding: 6px 6px;
-      border-bottom: 1px dashed #cfc2aa;
-      transition: background-color 0.35s ease;
-    }
-    .herb-entry:last-child { border-bottom: none; }
-
-    .herb-entry.magic-hit {
-      background: rgba(210, 176, 107, 0.24);
-      box-shadow: inset 3px 0 0 var(--brick);
-      animation: magicPulse 1.5s ease-out;
-    }
-
-    @keyframes magicPulse {
-      0% { background: rgba(210, 176, 107, 0.56); }
-      100% { background: rgba(210, 176, 107, 0.22); }
-    }
-
-    mark.magic-mark {
-      background: rgba(143, 45, 34, 0.16);
-      color: var(--brick);
-      font-weight: 700;
-      padding: 0 2px;
-      border-radius: 2px;
-    }
-
-    .entry-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 6px;
-      margin-bottom: 2px;
-    }
-
-    .entry-name {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--ink);
-      letter-spacing: 1px;
-    }
-
-    .entry-meta {
-      font-size: 11.5px;
-      color: var(--ink-mid);
-      margin-bottom: 3px;
-    }
-
-    .entry-traits {
-      font-size: 11.5px;
-      color: var(--ink-mid);
-      line-height: 1.5;
-    }
-
-    /* 纯 GPU 合成 60fps 双面 3D 翻页纸张层（零 box-shadow 重绘） */
-    .flip-leaf {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 50%;
-      z-index: 35;
-      pointer-events: none;
-      transform-style: preserve-3d;
-      will-change: transform;
-    }
-
-    .flip-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      background-color: #f6efe0;
-      background-image: var(--tex-paper);
-      background-size: 620px 620px;
-      padding: 16px 22px 14px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .flip-face-front.right-side { padding-left: 28px; box-shadow: inset 22px 0 26px -14px rgba(34, 22, 12, 0.26); }
-    .flip-face-back.left-side { transform: rotateY(180deg); padding-right: 28px; box-shadow: inset -22px 0 26px -14px rgba(34, 22, 12, 0.26); }
-
-    .flip-face-front.left-side { padding-right: 28px; box-shadow: inset -22px 0 26px -14px rgba(34, 22, 12, 0.26); }
-    .flip-face-back.right-side { transform: rotateY(-180deg); padding-left: 28px; box-shadow: inset 22px 0 26px -14px rgba(34, 22, 12, 0.26); }
-
-    /* 纸张翻转时的动态明暗层（仅动画 opacity，走 GPU 合成） */
-    .flip-face::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, rgba(24, 15, 7, 0.22) 0%, rgba(24, 15, 7, 0.04) 40%, rgba(255, 248, 232, 0.14) 100%);
-      opacity: 0;
-      pointer-events: none;
-      will-change: opacity;
-      animation: flipShade var(--flip-dur, 580ms) ease-in-out forwards;
-    }
-
-    .flip-leaf.turn-next {
-      left: 50%;
-      transform-origin: left center;
-      animation: flipPageNext var(--flip-dur, 580ms) cubic-bezier(0.25, 0.75, 0.35, 1) forwards;
-    }
-
-    .flip-leaf.turn-prev {
-      left: 0;
-      transform-origin: right center;
-      animation: flipPagePrev var(--flip-dur, 580ms) cubic-bezier(0.25, 0.75, 0.35, 1) forwards;
-    }
-
-    .flip-leaf.magic-leaf .flip-face::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, transparent 72%, rgba(218, 182, 108, 0.22) 94%, rgba(248, 224, 162, 0.45) 100%);
-      pointer-events: none;
-    }
-
-    @keyframes flipPageNext {
-      0% { transform: rotateY(0deg) translateZ(1px); }
-      100% { transform: rotateY(-180deg) translateZ(1px); }
-    }
-
-    @keyframes flipPagePrev {
-      0% { transform: rotateY(0deg) translateZ(1px); }
-      100% { transform: rotateY(180deg) translateZ(1px); }
-    }
-
-    @keyframes flipShade {
-      0% { opacity: 0; }
-      45% { opacity: 1; }
-      100% { opacity: 0; }
-    }
-
-    .codex-measurer {
-      position: absolute;
-      visibility: hidden;
-      pointer-events: none;
-      left: -9999px;
-      top: 0;
-    }
-
-    .magic-nav {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      color: var(--brick);
-    }
-
-    /* 药典全量目录表模式（覆盖书页层，保持 540px 固定高度） */
-    .codex-full-table {
-      position: absolute;
-      inset: 0;
-      z-index: 45;
-      background-color: #f6efe0;
-      background-image: var(--tex-paper);
-      background-size: 620px 620px;
-      padding: 14px 18px;
-      height: 540px;
-      overflow-y: auto;
-      border-radius: 2px;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border-mid); vertical-align: top; line-height: 1.5; }
-    th { background: var(--win-panel); color: var(--ink-mid); font-weight: 700; white-space: nowrap; border-top: 1px solid var(--border-dark); border-bottom: 1px solid var(--border-dark); }
-    tbody tr:hover { background: rgba(36, 75, 58, 0.05); }
-
-    .conf-pill { display: inline-block; margin: 1px 3px 1px 0; padding: 0 5px; font-size: 11px; background: var(--ochre-soft); color: var(--ochre); border: 1px solid #cfa367; }
-
-    /* 对照镜弹窗 */
-    .modal-mask { position: fixed; inset: 0; background: rgba(20, 15, 10, 0.65); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 18px; }
-    .compare-box {
-      background-color: var(--win-bg); background-image: var(--tex-paper); background-size: 520px 520px;
-      border: 2px solid var(--border-dark); max-width: 700px; width: 100%; padding: 16px 18px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-    }
-    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-    @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
-    .cmp-card { background: var(--win-panel); border: 1px solid var(--border-mid); padding: 8px; text-align: center; }
-    .cmp-card img { width: 100%; height: 220px; object-fit: contain; background: #fffdf8; padding: 3px; }
-
-    .hidden { display: none !important; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>本草验真 · 中药饮片视觉鉴别与药典核验系统</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232e614b'/%3E%3Cstop offset='100%25' stop-color='%23163226'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='url(%23g)'/%3E%3Crect x='6.5' y='6.5' width='51' height='51' rx='11' fill='none' stroke='%23e2cfa6' stroke-width='1.3' opacity='.75'/%3E%3Cpath d='M32 51C32 42 32 33 32 23' stroke='%23f7f1e3' stroke-width='1.9' stroke-linecap='round' fill='none'/%3E%3Cpath d='M32 43C20 41 14 33 15.5 23.5C24 24.5 30 31.5 32 43Z' fill='%23f7f1e3' fill-opacity='.22' stroke='%23f7f1e3' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M32 39C44 37 50 29 48.5 19.5C40 20.5 34 27.5 32 39Z' fill='%23f7f1e3' fill-opacity='.22' stroke='%23f7f1e3' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='15' r='3.1' fill='%23d84d3e'/%3E%3Ccircle cx='26.8' cy='18.5' r='2.3' fill='%23c63d30'/%3E%3Ccircle cx='37.2' cy='18.5' r='2.3' fill='%23c63d30'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('herbid.theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/app.css?v=7.9" />
 </head>
 <body>
-  <div class="shell">
-    <!-- 顶部经典报头与复古文件夹标签页 -->
-    <header class="classic-header">
-      <div class="masthead">
-        <div class="brand-left">
-          <div class="seal-box">草</div>
-          <div>
-            <h1 class="brand-title">本草验真 · 中药饮片审方鉴别系统</h1>
-            <div class="brand-meta" id="sys-status">正在读取本地中国药典纯视觉知识库与视觉检索模型</div>
-          </div>
-        </div>
-        <div class="sys-note">单图纯视觉核验 · 本地离线运行</div>
-      </div>
 
-      <nav class="folder-tabs">
-        <button class="folder-tab active" id="tab-btn-identify" onclick="switchTab('identify')">饮片鉴别台</button>
-        <button class="folder-tab" id="tab-btn-kb" onclick="switchTab('kb')">中华人民共和国药典全录</button>
-      </nav>
-    </header>
+<!-- ================================================================ ICONS -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-loupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5v0A2.5 2.5 0 0 0 6.5 24"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/><path d="M9 7h6"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 0 0-14.9-3"/><path d="M4 4v3h3"/><path d="M4 14a8 8 0 0 0 14.9 3"/><path d="M20 20v-3h-3"/></symbol>
+    <symbol id="i-shutter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="currentColor"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  </defs>
+</svg>
 
-    <main class="classic-window">
-      <!-- ===================================================
-           第一页：紧凑经典老派网页版饮片鉴别台（不套书壳）
-           =================================================== -->
-      <section id="tab-identify">
-        <div class="status-bar">
-          <div class="lamps">
-            <div class="lamp-item" id="st-l0"><span class="lamp-dot"></span><span>图像质控</span><span class="lamp-time" id="tm-l0"></span></div>
-            <div class="lamp-item" id="st-l2"><span class="lamp-dot"></span><span>视觉初判</span><span class="lamp-time" id="tm-l2"></span></div>
-            <div class="lamp-item" id="st-triage"><span class="lamp-dot"></span><span>导诊分流</span><span class="lamp-time" id="tm-triage"></span></div>
-            <div class="lamp-item" id="st-vlm"><span class="lamp-dot"></span><span>性状核验</span><span class="lamp-time" id="tm-vlm"></span></div>
-            <div class="lamp-item" id="st-l4"><span class="lamp-dot"></span><span>药典裁决</span><span class="lamp-time" id="tm-l4"></span></div>
-          </div>
-          <span class="muted" id="route-tag">静候启验</span>
-        </div>
+<!-- =============================================================== HEADER -->
+<header class="app-header">
+  <a class="brand" href="#/identify" aria-label="本草验真 首页">
+    <!-- 精绘本草博物徽章图标（青黛玉底 · 金线双框 · 本草复叶 · 朱砂果序） -->
+    <svg class="seal" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <radialGradient id="logo-bg" cx="32%" cy="24%" r="78%">
+          <stop offset="0%" stop-color="#336951"/>
+          <stop offset="58%" stop-color="#214938"/>
+          <stop offset="100%" stop-color="#142d22"/>
+        </radialGradient>
+        <linearGradient id="logo-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f0dfb8"/>
+          <stop offset="50%" stop-color="#d7be89"/>
+          <stop offset="100%" stop-color="#b8985e"/>
+        </linearGradient>
+        <linearGradient id="logo-leaf" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fbf6ea" stop-opacity=".34"/>
+          <stop offset="100%" stop-color="#e5d5b3" stop-opacity=".10"/>
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#logo-bg)"/>
+      <!-- 细金线内框与四角回纹点缀 -->
+      <rect x="6" y="6" width="52" height="52" rx="11" fill="none" stroke="url(#logo-gold)" stroke-width="1.2" opacity=".82"/>
+      <rect x="9" y="9" width="46" height="46" rx="8.5" fill="none" stroke="#f3e7cb" stroke-width=".55" opacity=".28"/>
+      <!-- 底部弧形根茎基座 -->
+      <path d="M26 51.5 C29.5 49.5 34.5 49.5 38 51.5" fill="none" stroke="url(#logo-gold)" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>
+      <!-- 主茎与优雅弧形叶柄 -->
+      <path d="M32 50 C31.8 41 32 32 32 21.5" fill="none" stroke="#f7f1e3" stroke-width="1.85" stroke-linecap="round"/>
+      <!-- 左侧大叶 + 侧小叶 -->
+      <path d="M31.6 43 C20 41.5 13.8 33.5 15 23.2 C23.8 24 29.8 30.8 31.6 43 Z" fill="url(#logo-leaf)" stroke="#f7f1e3" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M31.4 41.2 C25.5 36.2 21 31.2 18 26.2" fill="none" stroke="url(#logo-gold)" stroke-width=".9" stroke-linecap="round" opacity=".9"/>
+      <path d="M25.4 35.8 L22.2 35.4 M22.6 32.5 L20.2 31.8 M24.8 35.2 L24.6 31.2" fill="none" stroke="#f7f1e3" stroke-width=".6" stroke-linecap="round" opacity=".55"/>
+      <!-- 右侧大叶 + 侧小叶 -->
+      <path d="M32.4 39.5 C44 38 50.2 30 49 19.7 C40.2 20.5 34.2 27.3 32.4 39.5 Z" fill="url(#logo-leaf)" stroke="#f7f1e3" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M32.6 37.7 C38.5 32.7 43 27.7 46 22.7" fill="none" stroke="url(#logo-gold)" stroke-width=".9" stroke-linecap="round" opacity=".9"/>
+      <path d="M38.6 32.3 L41.8 31.9 M41.4 29 L43.8 28.3 M39.2 31.7 L39.4 27.7" fill="none" stroke="#f7f1e3" stroke-width=".6" stroke-linecap="round" opacity=".55"/>
+      <!-- 伞形细果梗 -->
+      <path d="M32 22 L27.5 18.5 M32 22 L36.5 18.5 M32 22 V15.5" fill="none" stroke="url(#logo-gold)" stroke-width=".95" stroke-linecap="round" opacity=".88"/>
+      <!-- 顶生朱砂红果簇（含高光点） -->
+      <g>
+        <circle cx="27.2" cy="18.2" r="2.25" fill="#c73f31"/>
+        <circle cx="36.8" cy="18.2" r="2.25" fill="#c73f31"/>
+        <circle cx="32" cy="14.5" r="2.85" fill="#de5141"/>
+        <circle cx="32" cy="19.6" r="1.9" fill="#e56654"/>
+        <circle cx="31.1" cy="13.6" r=".8" fill="#ffd9cf" opacity=".85"/>
+        <circle cx="26.5" cy="17.5" r=".55" fill="#ffd9cf" opacity=".75"/>
+        <circle cx="36.1" cy="17.5" r=".55" fill="#ffd9cf" opacity=".75"/>
+      </g>
+    </svg>
+    <div class="brand-text">
+      <div class="brand-name">本草验真</div>
+      <div class="brand-sub">HerbID · 中药饮片视觉鉴别系统</div>
+    </div>
+  </a>
 
-        <div class="bench-grid">
-          <!-- 左栏：标本观察盒与审方参数 -->
-          <div class="bevel-box">
-            <div class="box-head">
-              <h2>待验饮片标本盘</h2>
-              <span class="muted" id="tray-file-label">尚未置入</span>
-            </div>
+  <nav class="nav-seg" role="tablist" aria-label="主导航">
+    <span class="nav-pill" aria-hidden="true"></span>
+    <button role="tab" data-route="identify" aria-selected="true">
+      <svg><use href="#i-scan"/></svg>饮片鉴别
+    </button>
+    <button role="tab" data-route="atlas" aria-selected="false">
+      <svg><use href="#i-book"/></svg>药典图录
+    </button>
+  </nav>
 
-            <div class="tray-frame">
-              <div class="specimen-tray" id="dropzone" onclick="onTrayClick(event)">
-                <div class="tray-placeholder" id="tray-empty">
-                  <div class="plus-ring">+</div>
-                  <div style="font-size:13px;font-weight:700;">点击选择、拖入照片或开启摄像头</div>
-                  <div style="font-size:11.5px;color:#d6ded3;margin-top:2px;">置入照片可用光学放大镜；开启摄像头支持连续实时鉴别</div>
-                </div>
-
-                <div class="photo-mount" id="stage-img-box">
-                  <img id="preview" alt="待验饮片" />
-                  <div class="loupe" id="loupe-lens"></div>
-                </div>
-
-                <div class="camera-stage hidden" id="camera-stage">
-                  <video id="camera-video" autoplay playsinline muted></video>
-                  <div class="camera-reticle"><span>将饮片置于框内</span></div>
-                  <div class="camera-hud">
-                    <span class="hud-pill" id="camera-hud">摄像头已就绪</span>
-                    <span class="hud-pill" id="camera-stability">等待首帧</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <canvas id="camera-canvas" class="hidden"></canvas>
-            <input type="file" id="file-input" accept="image/*" class="hidden" />
-
-            <div class="tray-bar">
-              <button class="btn-classic active" id="btn-loupe" onclick="toggleLoupe()">光学放大镜已开</button>
-              <button class="btn-classic" onclick="rotatePreview()">旋转视角</button>
-              <button class="btn-classic" onclick="document.getElementById('file-input').click()">更换照片</button>
-              <button class="btn-classic" id="btn-camera-toggle" onclick="toggleCamera()">开启摄像头</button>
-            </div>
-            <div class="camera-bar hidden" id="camera-bar">
-              <button class="btn-classic active" id="btn-live-toggle" onclick="toggleLiveLoop()">实时识别中</button>
-              <button class="btn-classic" id="btn-camera-switch" onclick="switchCamera()">切换镜头</button>
-              <button class="btn-classic accent" id="btn-snapshot-verify" onclick="snapshotAndVerify()">抓拍定格核验</button>
-            </div>
-
-            <div class="ctrl-group">
-              <div class="ctrl-line">
-                <span>视觉识别模型</span>
-                <select id="dataset"></select>
-              </div>
-              <div class="ctrl-line">
-                <span>按需启用多模态性状核验</span>
-                <label class="switch"><input type="checkbox" id="use-vlm" disabled /><span class="slider"></span></label>
-              </div>
-              <div class="ctrl-line">
-                <span>强制执行多模态性状核验</span>
-                <label class="switch"><input type="checkbox" id="force-vlm" disabled /><span class="slider"></span></label>
-              </div>
-              <div id="vlm-disabled-note" class="muted hidden">此入口已关闭多模态性状核验。</div>
-              <div class="ctrl-line">
-                <span>启用图像清晰度与曝光质控</span>
-                <label class="switch"><input type="checkbox" id="run-qc" checked /><span class="slider"></span></label>
-              </div>
-            </div>
-
-            <button class="btn-primary" id="run-btn" disabled onclick="runIdentifyStream()">开始鉴别</button>
-
-            <div class="formal-notice">
-              本系统鉴别结论仅供中药房饮片验收与调剂辅助参考，不可替代显微鉴别、理化检验及执业药师人工签认；凡涉及法定毒性饮片，系统一律拦截并转交执业药师复核。
-            </div>
-          </div>
-
-          <!-- 右栏：饮片审方检验单 -->
-          <div class="bevel-box" style="min-height: 490px;">
-            <div class="box-head">
-              <h2>饮片审方检验单</h2>
-              <span class="muted" id="folio-serial">实时同步五层审方流程</span>
-            </div>
-
-            <div id="result-empty" class="empty-state">
-              <div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px;">静候置入待验饮片标本</div>
-              <div>请在左侧标本盘置入饮片照片并点击「开始鉴别」。</div>
-              <div class="muted" style="margin-top:6px;">
-                顶部状态灯将按序显示各层进度，视觉初判完成后即时列出前五候选索引，点选任意候选可审阅多源证据拆解，点选标准图谱可开启并排对照镜。
-              </div>
-            </div>
-
-            <div id="result-body" class="hidden">
-              <div id="verdict-bar" class="verdict-head hidden">
-                <div>
-                  <div class="verdict-name" id="top1-title">—</div>
-                  <div class="verdict-meta">
-                    <span id="top1-code" class="code-pill hidden"></span>
-                    <span id="top1-part"></span>
-                    <span id="latency-info" class="muted"></span>
-                  </div>
-                </div>
-                <div id="state-seal" class="stamp st-muted">视觉初判</div>
-              </div>
-
-              <div id="reason-line" class="reason-box hidden"></div>
-
-              <div id="slip-section" class="hidden">
-                <div class="sub-head">
-                  <h3 id="cand-table-title">视觉初判前五候选饮片</h3>
-                  <span class="muted">点选索引查阅证据拆解</span>
-                </div>
-                <div class="index-cards" id="slip-deck"></div>
-                <div class="detail-pane" id="evidence-card"></div>
-              </div>
-
-              <div class="duo-grid">
-                <div id="vlm-section" class="sub-card hidden">
-                  <h4><span>多模态客观可见性状记录</span><span class="muted">仅观性状，不作命名</span></h4>
-                  <div id="vlm-traits-box"></div>
-                </div>
-
-                <div id="refs-section" class="sub-card hidden">
-                  <h4><span>标准饮片图谱参考</span><span class="muted">点选并排细比</span></h4>
-                  <div class="refs-row" id="refs-box"></div>
-                </div>
-              </div>
-
-              <div class="ticker-log" id="step-log"></div>
-
-              <div id="fb-wrap" class="fb-bar hidden">
-                <span class="muted">执业药师复核签认：</span>
-                <button class="btn-classic" onclick="sendFeedback('CONFIRMED')">确认无误</button>
-                <input type="text" id="corr-name" placeholder="若有偏差请录入正确品名" style="width:165px;" />
-                <button class="btn-classic" onclick="sendFeedback('CORRECTED')">提交纠错</button>
-                <span id="fb-msg" class="muted"></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ===================================================
-           第二页：药典专属 · 一体化零跳动 3D 硬皮精装书
-           =================================================== -->
-      <section id="tab-kb" class="hidden">
-        <div class="book-desk-stage is-closed" id="codex-stage">
-          <!-- 固定占位顶部工具槽：书本纵坐标永不跳动 -->
-          <div class="codex-toolbar-slot">
-            <div class="codex-closed-banner">
-              <div>中华人民共和国药典 · 典藏精装全录</div>
-              <div style="font-size:11px;opacity:0.78;margin-top:3px;">轻触下方典籍封面启封展卷</div>
-            </div>
-
-            <div class="codex-open-controls">
-              <div class="book-controls-top">
-                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;">
-                  <input type="text" id="kb-q" placeholder="输入品名、编码、炮制法或性状，自动魔法翻页定位" style="width:240px;" oninput="onKBSearchInput()" onkeydown="if(event.key==='Enter'){onKBSearchImmediate();}" />
-                  <select id="kb-risk" onchange="onKBFilterChange()">
-                    <option value="">全部风险等级</option>
-                    <option value="TOXIC">法定毒性饮片</option>
-                    <option value="HIGH">高风险易混饮片</option>
-                    <option value="NORMAL">常规饮片</option>
-                  </select>
-                  <span class="muted" id="kb-summary-top">正在检索药典</span>
-                  <span class="magic-nav hidden" id="magic-nav">
-                    <span id="magic-match-info"></span>
-                    <button class="btn-classic" onclick="jumpMatch(-1)">上一处</button>
-                    <button class="btn-classic" onclick="jumpMatch(1)">下一处</button>
-                  </span>
-                </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button class="btn-classic" id="btn-view-mode" onclick="toggleCodexMode()">切换为全量目录表</button>
-                  <button class="btn-classic" onclick="closeCodexBook()">合上封面</button>
-                </div>
-              </div>
-
-              <div class="part-pills" id="drawer-tabs">
-                <button class="btn-classic active" data-part="" onclick="selectPart('')">全部十部</button>
-                <button class="btn-classic" data-part="01" onclick="selectPart('01')">根及根茎类</button>
-                <button class="btn-classic" data-part="02" onclick="selectPart('02')">果实种子类</button>
-                <button class="btn-classic" data-part="03" onclick="selectPart('03')">全草类</button>
-                <button class="btn-classic" data-part="04" onclick="selectPart('04')">花类</button>
-                <button class="btn-classic" data-part="05" onclick="selectPart('05')">叶类</button>
-                <button class="btn-classic" data-part="06" onclick="selectPart('06')">皮类</button>
-                <button class="btn-classic" data-part="07" onclick="selectPart('07')">茎木类</button>
-                <button class="btn-classic" data-part="08" onclick="selectPart('08')">菌藻树脂及其他</button>
-                <button class="btn-classic" data-part="09" onclick="selectPart('09')">动物类</button>
-                <button class="btn-classic" data-part="10" onclick="selectPart('10')">矿物类</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 一体化 3D 书本本体（合上/打开始终为同一物理书本） -->
-          <div class="codex-viewport">
-            <div class="codex-book-rig" id="codex-book-rig">
-              <div class="codex-shell-half codex-shell-left"></div>
-              <div class="codex-shell-half codex-shell-right"></div>
-
-              <div class="codex-pages-wrap" id="codex-pages-wrap">
-                <!-- 模式一：固定尺寸左右对开翻页书 -->
-                <div id="codex-spread-view" class="codex-spread">
-                  <div class="codex-page codex-page-left" id="codex-page-left">
-                    <div class="page-folio-head">
-                      <span>中华人民共和国药典 · 纯视觉全录</span>
-                      <span id="left-page-num">第 1 页</span>
-                    </div>
-                    <div class="page-body-slot" id="codex-left-list"></div>
-                    <div class="page-folio-foot">
-                      <button class="btn-classic" id="btn-prev-spread" onclick="turnCodexPage(-1)">← 翻至上一跨页</button>
-                      <span id="spread-indicator-left">第 1 / 1 跨页</span>
-                    </div>
-                  </div>
-
-                  <div class="codex-page codex-page-right" id="codex-page-right">
-                    <div class="page-folio-head">
-                      <span id="right-page-cat">十大药用部位总录</span>
-                      <span id="right-page-num">第 2 页</span>
-                    </div>
-                    <div class="page-body-slot" id="codex-right-list"></div>
-                    <div class="page-folio-foot">
-                      <span id="spread-indicator-right">固定书幅 · 自动排页</span>
-                      <button class="btn-classic" id="btn-next-spread" onclick="turnCodexPage(1)">翻至下一跨页 →</button>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 模式二：一键展开全部 641 味完整目录表 -->
-                <div id="codex-table-view" class="codex-full-table hidden">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th style="width:110px;">统一编码</th>
-                        <th style="width:92px;">中文品名</th>
-                        <th style="width:104px;">药用部位</th>
-                        <th style="width:104px;">炮制方法</th>
-                        <th style="width:76px;">风险等级</th>
-                        <th style="width:128px;">易混饮片对照</th>
-                        <th>完整客观视觉性状</th>
-                      </tr>
-                    </thead>
-                    <tbody id="kb-tbody"></tbody>
-                  </table>
-                </div>
-              </div>
-
-              <!-- 可绕书脊真实 3D 开合的硬壳前封面（背面像素级承接左页） -->
-              <div class="codex-front-cover" id="codex-front-cover" onclick="openCodexBook()">
-                <div class="cover-face-front">
-                  <div class="spine-ridge"></div>
-                  <div class="gold-inner">
-                    <div style="font-size:11px;letter-spacing:4px;color:rgba(218,188,128,0.85);">中华人民共和国药典标准典藏本</div>
-                    <div>
-                      <h2 class="book-title-main">本草药典</h2>
-                      <div style="font-size:12.5px;letter-spacing:2.5px;color:rgba(235,214,174,0.88);">饮片纯视觉性状与易混鉴别全录</div>
-                    </div>
-                    <div style="font-size:12px;line-height:1.9;color:rgba(235,221,194,0.82);text-align:justify;padding:12px 4px;border-top:1px solid rgba(210,176,107,0.3);border-bottom:1px solid rgba(210,176,107,0.3);">
-                      本典收录六百四十一味常用及法定毒性中药饮片之客观视觉特征与易混对照目录，按药用部位十部编排，支持双页翻阅与全量检索。
-                    </div>
-                    <div>
-                      <button class="gold-btn" onclick="event.stopPropagation(); openCodexBook();">启封阅典</button>
-                    </div>
-                    <div style="font-size:11px;letter-spacing:2px;color:rgba(210,176,107,0.72);" id="cover-stats">典藏规范 HERBID-STD-00</div>
-                  </div>
-                </div>
-                <div class="cover-face-back">
-                  <div class="cover-back-paper" id="cover-back-page-mirror"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div id="codex-measurer" class="codex-measurer"></div>
-        </div>
-      </section>
-    </main>
+  <div class="header-right">
+    <span class="status-chip opt" id="chip-kb" title="本地中国药典知识库"><span class="dot" id="dot-kb"></span><span id="chip-kb-text">连接中…</span></span>
+    <span class="status-chip opt" id="chip-vlm" title="多模态视觉语言性状核验服务"><span class="dot off" id="dot-vlm"></span><span id="chip-vlm-text">VLM</span></span>
+    <button class="icon-btn" id="theme-btn" aria-label="切换明暗主题" title="切换明暗主题">
+      <svg><use href="#i-moon"/></svg>
+    </button>
   </div>
+</header>
 
-  <!-- 标本对照镜弹窗 -->
-  <div id="compare-modal" class="modal-mask hidden" onclick="closeCompare()">
-    <div class="compare-box" onclick="event.stopPropagation()">
-      <div class="box-head" style="margin-bottom:4px;">
-        <h2>标本对照镜 · 待验饮片与标准图谱并排核验</h2>
-        <button class="btn-classic" onclick="closeCompare()">关闭</button>
-      </div>
-      <div class="compare-grid">
-        <div class="cmp-card">
-          <div style="font-size:12px;font-weight:700;margin-bottom:6px;">当前待验饮片</div>
-          <img id="cmp-query-img" alt="待验饮片" />
+<main class="app-main">
+
+  <!-- ============================================================ IDENTIFY -->
+  <section class="view" id="view-identify" aria-label="饮片鉴别">
+    <div class="bench">
+
+      <!-- ---------------- left: specimen stage ---------------- -->
+      <aside class="card stage-card">
+        <div class="stage-head">
+          <div class="stage-title">
+            <h2 class="h-serif">待检样本</h2>
+            <span class="file-name" id="file-name">未载入图像</span>
+          </div>
+          <span class="eyebrow">Specimen</span>
         </div>
-        <div class="cmp-card">
-          <div id="cmp-ref-title" style="font-size:12px;font-weight:700;margin-bottom:6px;">标准参考图谱</div>
-          <img id="cmp-ref-img" alt="标准参考图谱" />
+
+        <div class="stage" id="stage" tabindex="0" role="button" aria-label="选取或拖放待检饮片图像">
+          <div class="stage-empty" id="stage-empty">
+            <div class="ico"><svg><use href="#i-upload"/></svg></div>
+            <div class="t1">载入待检饮片图像</div>
+            <div class="t2">点击选取 · 拖放文件 · <kbd>⌘</kbd><kbd>V</kbd> 粘贴</div>
+          </div>
+
+          <div class="photo hidden" id="photo">
+            <img id="preview" alt="待检饮片样本" draggable="false" />
+          </div>
+          <div class="loupe" id="loupe"></div>
+          <div class="scan" aria-hidden="true"></div>
+
+          <div class="camera hidden" id="camera">
+            <video id="camera-video" autoplay playsinline muted></video>
+            <div class="reticle" id="reticle"><i></i><i></i><i></i><i></i></div>
+            <div class="cam-hud">
+              <span class="hud"><span class="rec"></span><span id="cam-hud">实时采集</span></span>
+              <span class="hud" id="cam-latency">— ms</span>
+            </div>
+            <div class="cam-result" id="cam-result">
+              <div>
+                <div class="nm" id="cam-name">请将样本置于取景框内</div>
+                <div class="sc" id="cam-score">等待首帧分析</div>
+              </div>
+              <div class="stab-bar" id="stab-bar" title="连续稳定命中帧数"><span></span><span></span><span></span><span></span><span></span></div>
+            </div>
+          </div>
+        </div>
+        <canvas id="camera-canvas" class="hidden"></canvas>
+        <input type="file" id="file-input" accept="image/*" class="hidden" />
+
+        <div class="tools" id="photo-tools">
+          <button class="btn" id="btn-pick"><svg><use href="#i-image"/></svg>选取图像</button>
+          <button class="btn" id="btn-camera"><svg><use href="#i-camera"/></svg>实时采集</button>
+          <button class="btn is-on" id="btn-loupe" title="启用悬停局部细节放大镜" aria-pressed="true"><svg><use href="#i-loupe"/></svg>细节放大</button>
+          <button class="btn" id="btn-rotate" title="顺时针旋转 90°" aria-label="旋转图像" disabled><svg><use href="#i-rotate"/></svg></button>
+          <button class="btn danger" id="btn-clear" title="清除当前样本" aria-label="清除图像" disabled><svg><use href="#i-trash"/></svg></button>
+        </div>
+        <div class="tools hidden" id="camera-tools">
+          <button class="btn is-on" id="btn-live"><svg><use href="#i-pause"/></svg><span>暂停识别</span></button>
+          <button class="btn" id="btn-switch-cam"><svg><use href="#i-flip"/></svg>切换镜头</button>
+          <button class="btn" id="btn-close-cam"><svg><use href="#i-x"/></svg>关闭采集</button>
+        </div>
+
+        <div class="section-sep"></div>
+
+        <div class="settings">
+          <label class="field-label" for="dataset">视觉识别模型包</label>
+          <div class="select-wrap"><select id="dataset"><option>正在加载模型列表…</option></select></div>
+
+          <div class="toggle-row" title="视觉置信度不足或命中药典易混品种时，按需调用多模态模型提取客观可见性状">
+            <div class="toggle-text">
+              <div class="toggle-title">多模态性状核验（VLM）</div>
+              <div class="toggle-desc" id="vlm-desc">低置信或易混时按需调用</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="use-vlm" disabled /><span class="track"></span></label>
+          </div>
+          <div class="toggle-row" title="跳过快速视觉通道，始终执行多模态性状提取与药典规则融合">
+            <div class="toggle-text">
+              <div class="toggle-title">强制执行性状融合</div>
+              <div class="toggle-desc">跳过快通道，全程执行五层核验</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="force-vlm" disabled /><span class="track"></span></label>
+          </div>
+          <div class="toggle-row" title="自动评估样本清晰度与曝光度，未达标时提示重新采集">
+            <div class="toggle-text">
+              <div class="toggle-title">图像质量控制（L0 QC）</div>
+              <div class="toggle-desc">检测模糊与曝光异常，不达标则拦截</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="run-qc" checked /><span class="track"></span></label>
+          </div>
+        </div>
+
+        <div class="run-wrap">
+          <button class="btn-primary" id="run-btn" disabled>
+            <span id="run-label">开始鉴别</span><kbd id="run-kbd">⌘ ↵</kbd>
+          </button>
+          <button class="btn-primary hidden" id="snap-btn">
+            <svg width="16" height="16"><use href="#i-shutter"/></svg><span>定格并执行全流程核验</span>
+          </button>
+        </div>
+
+        <p class="notice">
+          本系统为科研与教学演示原型，输出结果仅供辅助参考，不构成法定药品检验结论；临床调剂须由执业药师结合显微及理化检验完成，法定毒性品种一律强制转交人工复核。
+        </p>
+      </aside>
+
+      <!-- ---------------- right: analysis ---------------- -->
+      <div class="result-col">
+        <div class="card rail-card">
+          <div class="rail-inline">
+            <div class="rail" id="rail">
+              <div class="step" data-step="l0"><div class="node">质</div><div class="step-meta"><div class="lbl">图像质控</div><div class="tm"></div></div></div>
+              <div class="step" data-step="l2"><div class="node">视</div><div class="step-meta"><div class="lbl">视觉检索</div><div class="tm"></div></div></div>
+              <div class="step" data-step="triage"><div class="node">分</div><div class="step-meta"><div class="lbl">分流判定</div><div class="tm"></div></div></div>
+              <div class="step" data-step="vlm"><div class="node">性</div><div class="step-meta"><div class="lbl">性状提取</div><div class="tm"></div></div></div>
+              <div class="step" data-step="l4"><div class="node">裁</div><div class="step-meta"><div class="lbl">药典裁决</div><div class="tm"></div></div></div>
+            </div>
+            <span class="route-tag" id="route-tag"><span class="dot" id="route-dot"></span><span id="route-text">待机</span></span>
+          </div>
+        </div>
+
+        <!-- empty: 工笔本草科学插画（人参五出掌状复叶 · 伞形红果 · 芦头须根） -->
+        <div class="card empty-card" id="result-empty">
+          <div class="empty-medallion" aria-hidden="true">
+            <svg class="empty-ring" viewBox="0 0 240 240" fill="none" stroke="currentColor">
+              <circle cx="120" cy="120" r="108" stroke-width=".75" opacity=".24"/>
+              <circle cx="120" cy="120" r="100" stroke-width=".6" stroke-dasharray="2.2 4.8" opacity=".28"/>
+              <path d="M120 6 V16 M120 224 V234 M6 120 H16 M224 120 H234" stroke-width=".75" opacity=".3"/>
+            </svg>
+            <img class="empty-plate" src="/assets/ginseng-plate.png?v=1" alt="人参工笔本草插画" />
+          </div>
+          <h2>等待载入待检样本</h2>
+          <p>载入单张饮片图像后，系统将依次执行图像质量控制、视觉特征检索、风险分流判定、客观可见性状提取及药典规则融合，输出可解释的候选排序与核验依据。</p>
+          <div class="howto">
+            <div><b>01</b><span>通过本地选取、拖放粘贴或实时采集载入清晰样本图像</span></div>
+            <div><b>02</b><span>点击「开始鉴别」或按 <span class="mono">⌘↵</span>，实时追踪五层鉴别流程</span></div>
+            <div><b>03</b><span>审阅前五候选的四维证据拆解，并与标准图库样本并排核对</span></div>
+          </div>
+        </div>
+
+        <!-- result -->
+        <div id="result" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card verdict" id="verdict" data-mark="">
+            <div class="verdict-grid">
+              <div style="min-width:0">
+                <div class="verdict-kicker">
+                  <span class="eyebrow" id="verdict-kicker">视觉初判 · 首选候选</span>
+                </div>
+                <h1 class="verdict-name" id="verdict-name">—</h1>
+                <div class="verdict-meta" id="verdict-meta"></div>
+              </div>
+              <div class="verdict-side">
+                <div class="ring" id="ring">
+                  <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="7"/><circle class="fg" id="ring-fg" cx="60" cy="60" r="52" fill="none" stroke-width="7" stroke-dasharray="326.73" stroke-dashoffset="326.73"/></svg>
+                  <div class="val"><div><b id="ring-val">0<small>%</small></b><span id="ring-lbl">综合得分</span></div></div>
+                </div>
+                <div class="stamp pending" id="stamp">核验中</div>
+              </div>
+            </div>
+            <div class="reason hidden" id="reason"><svg><use href="#i-info"/></svg><div id="reason-text"></div></div>
+          </div>
+
+          <div class="analysis">
+            <div class="card panel">
+              <div class="panel-title">
+                <h3 id="cand-title">视觉初判候选</h3>
+                <span class="eyebrow">Top 5</span>
+              </div>
+              <div class="cand-list" id="cand-list"></div>
+            </div>
+            <div class="card panel" id="evidence"></div>
+          </div>
+
+          <div class="extras" id="extras">
+            <div class="card panel hidden" id="refs-card">
+              <div class="panel-title"><h3>近邻参考样本</h3><span class="muted" style="font-size:11.5px">点击并排核对</span></div>
+              <div class="refs" id="refs"></div>
+            </div>
+            <div class="card panel hidden" id="traits-card">
+              <div class="panel-title"><h3>客观可见性状</h3><span class="badge info">VLM · 不作药名推断</span></div>
+              <dl class="trait-list" id="traits"></dl>
+            </div>
+          </div>
+
+          <div class="card panel log-panel">
+            <details class="log-wrap" id="log-wrap">
+              <summary>
+                <h3 class="h-serif" style="font-size:14px;letter-spacing:.08em">鉴别流程日志</h3>
+                <span style="display:flex;align-items:center;gap:8px"><span class="mono muted" style="font-size:11.5px" id="log-total"></span><svg class="chev"><use href="#i-chev"/></svg></span>
+              </summary>
+              <ol class="log" id="log"></ol>
+            </details>
+          </div>
+
+          <div class="card feedback hidden" id="feedback">
+            <div class="lead"><svg><use href="#i-pen"/></svg><b>执业药师复核登记</b><span class="muted" style="font-size:11.5px">复核记录将归档至本地反馈日志</span></div>
+            <div id="fb-controls" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+              <button class="btn" id="fb-confirm"><svg><use href="#i-check"/></svg>确认鉴别结果</button>
+              <input class="text-input" id="fb-name" placeholder="如有偏差，请录入复核品名" list="herb-names" />
+              <button class="btn" id="fb-correct">提交纠错</button>
+            </div>
+            <datalist id="herb-names"></datalist>
+          </div>
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- =============================================================== ATLAS -->
+  <section class="view hidden" id="view-atlas" aria-label="药典图录">
+    <div class="atlas-hero">
+      <div>
+        <h1>药典图录</h1>
+        <p id="atlas-sub">正在加载《中国药典》图录数据…</p>
+      </div>
+    </div>
+
+    <div class="atlas-bar">
+      <label class="search">
+        <svg><use href="#i-search"/></svg>
+        <span class="sr-only">检索药典</span>
+        <input type="search" id="atlas-q" placeholder="检索品名、别名、炮制规格、编码或客观性状…" autocomplete="off" />
+        <span class="kbd-hint" id="atlas-kbd">/</span>
+        <button class="clear hidden" id="atlas-clear" aria-label="清除检索"><svg><use href="#i-x"/></svg></button>
+      </label>
+      <div class="seg" id="risk-seg" role="group" aria-label="风险等级">
+        <button data-risk="" aria-pressed="true">全部风险</button>
+        <button data-risk="TOXIC" aria-pressed="false"><span class="dot" style="background:var(--cinnabar)"></span>法定毒性</button>
+        <button data-risk="HIGH" aria-pressed="false"><span class="dot" style="background:var(--amber)"></span>高风险</button>
+      </div>
+      <div class="seg" id="view-seg" role="group" aria-label="展示模式">
+        <button data-view="grid" aria-pressed="true" title="图鉴卡片视图" aria-label="卡片视图"><svg><use href="#i-grid"/></svg></button>
+        <button data-view="table" aria-pressed="false" title="目录表格视图" aria-label="表格视图"><svg><use href="#i-list"/></svg></button>
+      </div>
+      <span class="result-count" id="atlas-count"></span>
+    </div>
+
+    <div class="atlas">
+      <nav class="parts" id="parts" aria-label="药用部位分类"></nav>
+      <div id="atlas-body">
+        <div class="grid">
+          <div class="herb skel" style="height:168px"></div><div class="herb skel" style="height:168px"></div>
+          <div class="herb skel" style="height:168px"></div><div class="herb skel" style="height:168px"></div>
+          <div class="herb skel" style="height:168px"></div><div class="herb skel" style="height:168px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="app-foot">
+  <span>本草验真 HerbID · 中药饮片分层视觉识别与证据融合研究系统</span>
+  <span id="foot-std">科研与教学演示原型 · 本地离线运行</span>
+</footer>
+
+<!-- ============================================================== DRAWER -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="药典条目详情">
+  <div class="drawer-head" id="drawer-head"></div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<!-- ============================================================ COMPARE -->
+<div class="modal" id="cmp-modal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="cmp-title">
+    <div class="modal-head">
+      <h3 id="cmp-title">样本并排核对</h3>
+      <button class="icon-btn" id="cmp-close" aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="cmp">
+      <div class="cmp-pane">
+        <div class="lbl"><b>待检样本</b><span class="muted">当前输入图像</span></div>
+        <div class="cmp-img"><img id="cmp-q" alt="待检样本" /></div>
+      </div>
+      <div class="cmp-pane">
+        <div class="lbl"><b id="cmp-ref-name">标准参考样本</b><span class="mono" id="cmp-ref-sim"></span></div>
+        <div class="cmp-img"><img id="cmp-r" alt="标准参考样本" /></div>
+      </div>
+    </div>
+    <div class="cmp-nav" id="cmp-nav"></div>
   </div>
-
-  <script>
-    const TRAIT_LABELS = {
-      part_category: '药用部位',
-      shape: '外观形态',
-      cut_type: '切制类型',
-      surface_color: '表面色泽',
-      surface_texture: '表面纹理',
-      special_structures: '特殊标志',
-      rhizome_structure: '根茎形态',
-      cross_section_color: '断面色泽',
-      cross_section_pattern: '断面特征',
-      diameter_mm: '直径毫米',
-      length_mm: '长度毫米',
-    };
-
-    const RISK_LABELS = { TOXIC: '法定毒性', HIGH: '高风险', NORMAL: '常规' };
-
-    let currentImageB64 = null;
-    let currentFilename = 'upload.jpg';
-    let previewRotation = 0;
-    let loupeEnabled = true;
-
-    let lastResult = null;
-    let currentCandidates = [];
-    let currentStageMode = 'vision';
-    let selectedCandIdx = 0;
-    let visionRankMap = {};
-    let vlmTimer = null;
-
-    // 药典书籍阅读器状态（一体化零跳动开合 + 预排页 + 魔法连翻定位）
-    let codexIsOpen = false;
-    let codexAnimating = false;
-    let codexTableMode = false;
-    let kbDataReady = false;
-    let kbPart = '';
-    let kbSpread = 1;
-    let kbTotalSpreads = 1;
-    let kbAllItems = [];
-    let kbPages = [];
-    let kbMatches = [];
-    let kbMatchCursor = 0;
-    let kbActiveHighlightId = '';
-    let kbDebounce = null;
-    let isTurning = false;
-
-    let cameraStream = null;
-    let cameraActive = false;
-    let liveLoopRunning = false;
-    let liveInFlight = false;
-    let liveTimer = null;
-    let cameraFacingMode = 'environment';
-    let cameraDevices = [];
-    let cameraDeviceIdx = 0;
-    let liveLastTop1Id = null;
-    let liveStableCount = 0;
-    let liveRefsHerbId = null;
-
-    function switchTab(name) {
-      document.getElementById('tab-identify').classList.toggle('hidden', name !== 'identify');
-      document.getElementById('tab-kb').classList.toggle('hidden', name !== 'kb');
-      document.getElementById('tab-btn-identify').classList.toggle('active', name === 'identify');
-      document.getElementById('tab-btn-kb').classList.toggle('active', name === 'kb');
-      if (name !== 'identify' && liveLoopRunning) {
-        pauseLiveLoop();
-      }
-      if (name === 'kb') {
-        // 切到药典页时静默提前排版，保证掀开封面零卡顿
-        if (!kbDataReady) {
-          loadAndLayoutBook();
-        } else {
-          requestAnimationFrame(() => {
-            paginateByFixedHeight();
-            renderSpreadNow(kbSpread);
-            syncCoverBackMirror();
-          });
-        }
-      }
-    }
-
-    function syncCoverBackMirror() {
-      const mirror = document.getElementById('cover-back-page-mirror');
-      if (!mirror) return;
-      const q = document.getElementById('kb-q').value.trim();
-      const leftIdx = (kbSpread - 1) * 2;
-      mirror.innerHTML = buildPageInnerHTML(leftIdx, q);
-    }
-
-    function openCodexBook() {
-      if (codexIsOpen || codexAnimating) return;
-      codexAnimating = true;
-      const stage = document.getElementById('codex-stage');
-      syncCoverBackMirror();
-
-      requestAnimationFrame(() => {
-        stage.classList.remove('is-closed');
-        stage.classList.add('is-open');
-      });
-
-      setTimeout(() => {
-        codexIsOpen = true;
-        codexAnimating = false;
-        stage.classList.add('is-settled');
-      }, 830);
-    }
-
-    function closeCodexBook() {
-      if (!codexIsOpen || codexAnimating || isTurning) return;
-      codexAnimating = true;
-      if (codexTableMode) toggleCodexMode();
-
-      const stage = document.getElementById('codex-stage');
-      syncCoverBackMirror();
-      // 先让封面在 -180deg 像素级接管左页，再平滑合上
-      stage.classList.remove('is-settled');
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          stage.classList.remove('is-open');
-          stage.classList.add('is-closed');
-        });
-      });
-
-      setTimeout(() => {
-        codexIsOpen = false;
-        codexAnimating = false;
-      }, 840);
-    }
-
-    function toggleCodexMode() {
-      codexTableMode = !codexTableMode;
-      const btn = document.getElementById('btn-view-mode');
-      btn.classList.toggle('active', codexTableMode);
-      btn.textContent = codexTableMode ? '返回双页翻书阅读' : '切换为全量目录表';
-      document.getElementById('codex-table-view').classList.toggle('hidden', !codexTableMode);
-      if (codexTableMode) renderFullTable();
-      else renderSpreadNow(kbSpread);
-    }
-
-    /* 双面真实 3D 单页丝滑翻页（GPU 合成无掉帧） */
-    function turnCodexPage(delta) {
-      if (isTurning || codexTableMode || !codexIsOpen) return;
-      const nextS = kbSpread + delta;
-      if (nextS < 1 || nextS > kbTotalSpreads) return;
-      isTurning = true;
-
-      const oldSpread = kbSpread;
-      const wrap = document.getElementById('codex-pages-wrap');
-      const leaf = createFlipLeaf(oldSpread, nextS, delta > 0, false, 580);
-
-      requestAnimationFrame(() => {
-        wrap.appendChild(leaf);
-        if (delta > 0) renderHalfPage('right', nextS);
-        else renderHalfPage('left', nextS);
-        kbSpread = nextS;
-        updateSpreadChrome(nextS);
-      });
-
-      setTimeout(() => {
-        renderSpreadNow(nextS);
-        leaf.remove();
-        isTurning = false;
-      }, 610);
-    }
-
-    /* 魔法连翻：搜索关键词时如风吹书页般连续 3D 翻到目标页 */
-    function magicFlipToSpread(targetSpread, highlightId) {
-      kbActiveHighlightId = highlightId || '';
-      if (codexTableMode) return;
-      if (targetSpread === kbSpread) {
-        renderSpreadNow(kbSpread);
-        return;
-      }
-      if (isTurning) return;
-      isTurning = true;
-
-      const wrap = document.getElementById('codex-pages-wrap');
-      const startS = kbSpread;
-      const dir = targetSpread > startS ? 1 : -1;
-      const dist = Math.abs(targetSpread - startS);
-      const numLeaves = Math.min(Math.max(dist, 2), 6);
-      const stagger = 88;
-      const leafDur = 480;
-      const leaves = [];
-
-      if (dir > 0) renderHalfPage('right', targetSpread);
-      else renderHalfPage('left', targetSpread);
-
-      for (let i = 0; i < numLeaves; i++) {
-        const sA = Math.round(startS + (targetSpread - startS) * (i / numLeaves));
-        const sB = Math.round(startS + (targetSpread - startS) * ((i + 1) / numLeaves));
-        setTimeout(() => {
-          const leaf = createFlipLeaf(sA, sB, dir > 0, true, leafDur);
-          leaf.style.zIndex = String(42 - i);
-          wrap.appendChild(leaf);
-          leaves.push(leaf);
-          updateSpreadChrome(sB);
-        }, i * stagger);
-      }
-
-      const totalTime = (numLeaves - 1) * stagger + leafDur + 40;
-      setTimeout(() => {
-        leaves.forEach(l => l.remove());
-        kbSpread = targetSpread;
-        renderSpreadNow(targetSpread);
-        isTurning = false;
-      }, totalTime);
-    }
-
-    function createFlipLeaf(fromSpread, toSpread, isNext, isMagic, durMs) {
-      const leaf = document.createElement('div');
-      leaf.className = 'flip-leaf ' + (isNext ? 'turn-next' : 'turn-prev') + (isMagic ? ' magic-leaf' : '');
-      leaf.style.setProperty('--flip-dur', durMs + 'ms');
-
-      const q = document.getElementById('kb-q').value.trim();
-      const fromLeftIdx = (fromSpread - 1) * 2;
-      const fromRightIdx = fromLeftIdx + 1;
-      const toLeftIdx = (toSpread - 1) * 2;
-      const toRightIdx = toLeftIdx + 1;
-
-      if (isNext) {
-        leaf.innerHTML = `
-          <div class="flip-face flip-face-front right-side">${buildPageInnerHTML(fromRightIdx, q)}</div>
-          <div class="flip-face flip-face-back left-side">${buildPageInnerHTML(toLeftIdx, q)}</div>
-        `;
-      } else {
-        leaf.innerHTML = `
-          <div class="flip-face flip-face-front left-side">${buildPageInnerHTML(fromLeftIdx, q)}</div>
-          <div class="flip-face flip-face-back right-side">${buildPageInnerHTML(toRightIdx, q)}</div>
-        `;
-      }
-      return leaf;
-    }
-
-    function renderTraitsInline(traitsObj) {
-      const entries = Object.entries(traitsObj || {}).filter(([_, v]) => {
-        if (v === null || v === undefined || v === 'unknown') return false;
-        if (Array.isArray(v) && v.length === 0) return false;
-        return true;
-      });
-      if (!entries.length) return '<span class="muted">暂无细化视觉性状记录</span>';
-      return entries.map(([k, v]) => {
-        const valStr = Array.isArray(v) ? v.join('、') : String(v);
-        return `<span class="trait-pill"><b>${TRAIT_LABELS[k] || k}</b>：${valStr}</span>`;
-      }).join('');
-    }
-
-    function setLamp(key, mode, timeText = '') {
-      const el = document.getElementById('st-' + key);
-      const tm = document.getElementById('tm-' + key);
-      if (el) el.className = 'lamp-item ' + (mode || '');
-      if (tm) tm.textContent = timeText;
-    }
-
-    function addLog(step, detail, msText = '') {
-      const box = document.getElementById('step-log');
-      const row = document.createElement('div');
-      row.className = 'ticker-row';
-      row.innerHTML = `<span><strong>${step}</strong>：${detail}</span><span class="muted">${msText}</span>`;
-      box.appendChild(row);
-      return row;
-    }
-
-    async function loadHealth() {
-      const res = await fetch('/v1/health');
-      const data = await res.json();
-      const vlmEnabled = data.vlm_enabled === true;
-      const useVlm = document.getElementById('use-vlm');
-      const forceVlm = document.getElementById('force-vlm');
-      useVlm.checked = vlmEnabled;
-      useVlm.disabled = !vlmEnabled;
-      forceVlm.checked = false;
-      forceVlm.disabled = !vlmEnabled;
-      document.getElementById('vlm-disabled-note').classList.toggle('hidden', vlmEnabled);
-      const s = data.kb_stats;
-      document.getElementById('sys-status').textContent =
-        `收录饮片 ${s.total_herbs} 味 · 视觉性状 ${s.total_traits} 条 · 易混对照 ${s.total_confusable_pairs} 组 · 法定毒性 ${s.toxic_herbs} 味`;
-      document.getElementById('cover-stats').textContent =
-        `规范 ${data.schema_standard} · 收录饮片 ${s.total_herbs} 味`;
-      const sel = document.getElementById('dataset');
-      sel.innerHTML = '';
-      (data.available_datasets || []).forEach(d => {
-        const opt = document.createElement('option');
-        opt.value = d.dataset;
-        if (d.dataset === 'v5_1_dinov3_320_r16_lora_wise70') {
-          opt.textContent = '全量融合饮片视觉模型 V5.1 (DINOv3-320 · 423类)';
-        } else if (d.dataset === 'unified_all_base_lora') {
-          opt.textContent = '全量融合饮片视觉模型 V4 (DINOv2 · 379类)';
-        } else if (d.dataset === 'unified_all') {
-          opt.textContent = '全量融合饮片视觉模型';
-        } else {
-          opt.textContent = `饮片模型 · ${d.dataset}`;
-        }
-        sel.appendChild(opt);
-      });
-    }
-
-    function onTrayClick(e) {
-      if (cameraActive) return;
-      if (e.target.closest('#stage-img-box') && currentImageB64) return;
-      document.getElementById('file-input').click();
-    }
-
-    function handleFile(file) {
-      if (!file) return;
-      if (cameraActive && typeof stopCamera === 'function') stopCamera(false);
-      currentFilename = file.name;
-      previewRotation = 0;
-      const reader = new FileReader();
-      reader.onload = () => {
-        currentImageB64 = reader.result;
-        const img = document.getElementById('preview');
-        img.src = currentImageB64;
-        img.style.transform = 'rotate(0deg)';
-        document.getElementById('tray-empty').classList.add('hidden');
-        document.getElementById('stage-img-box').style.display = 'inline-block';
-        document.getElementById('tray-file-label').textContent = file.name;
-        document.getElementById('run-btn').disabled = false;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    document.getElementById('file-input').addEventListener('change', e => handleFile(e.target.files[0]));
-
-    const dz = document.getElementById('dropzone');
-    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
-    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
-    dz.addEventListener('drop', e => {
-      e.preventDefault();
-      dz.classList.remove('dragover');
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-    });
-
-    function toggleLoupe() {
-      loupeEnabled = !loupeEnabled;
-      const btn = document.getElementById('btn-loupe');
-      btn.classList.toggle('active', loupeEnabled);
-      btn.textContent = loupeEnabled ? '光学放大镜已开' : '光学放大镜已关';
-      if (!loupeEnabled) document.getElementById('loupe-lens').style.display = 'none';
-    }
-
-    function rotatePreview() {
-      if (!currentImageB64) return;
-      previewRotation = (previewRotation + 90) % 360;
-      document.getElementById('preview').style.transform = `rotate(${previewRotation}deg)`;
-    }
-
-    const imgBox = document.getElementById('stage-img-box');
-    const previewImg = document.getElementById('preview');
-    const loupe = document.getElementById('loupe-lens');
-    const ZOOM = 2.2;
-
-    imgBox.addEventListener('mousemove', e => {
-      if (!loupeEnabled || !currentImageB64 || previewRotation !== 0) {
-        loupe.style.display = 'none';
-        return;
-      }
-      const rect = previewImg.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
-        loupe.style.display = 'none';
-        return;
-      }
-      const r = 48;
-      loupe.style.display = 'block';
-      loupe.style.left = (x - r + 5) + 'px';
-      loupe.style.top = (y - r + 5) + 'px';
-      loupe.style.backgroundImage = `url(${currentImageB64})`;
-      loupe.style.backgroundSize = `${rect.width * ZOOM}px ${rect.height * ZOOM}px`;
-      loupe.style.backgroundPosition = `${-(x * ZOOM - r)}px ${-(y * ZOOM - r)}px`;
-    });
-
-    imgBox.addEventListener('mouseleave', () => { loupe.style.display = 'none'; });
-
-    function resetUI() {
-      if (vlmTimer) { clearInterval(vlmTimer); vlmTimer = null; }
-      visionRankMap = {};
-      lastResult = null;
-      currentCandidates = [];
-      selectedCandIdx = 0;
-      currentStageMode = 'vision';
-
-      document.getElementById('result-empty').classList.add('hidden');
-      document.getElementById('result-body').classList.remove('hidden');
-      document.getElementById('step-log').innerHTML = '';
-      document.getElementById('verdict-bar').classList.add('hidden');
-      document.getElementById('top1-title').textContent = '—';
-      document.getElementById('top1-code').textContent = '';
-      document.getElementById('top1-code').classList.add('hidden');
-      document.getElementById('top1-part').textContent = '';
-      document.getElementById('latency-info').textContent = '';
-      document.getElementById('reason-line').textContent = '';
-      document.getElementById('reason-line').classList.add('hidden');
-      document.getElementById('slip-section').classList.add('hidden');
-      document.getElementById('slip-deck').innerHTML = '';
-      document.getElementById('evidence-card').innerHTML = '';
-      document.getElementById('vlm-section').classList.add('hidden');
-      document.getElementById('vlm-traits-box').innerHTML = '';
-      document.getElementById('refs-section').classList.add('hidden');
-      document.getElementById('refs-box').innerHTML = '';
-      document.getElementById('fb-wrap').classList.add('hidden');
-      document.getElementById('fb-msg').textContent = '';
-      document.getElementById('route-tag').textContent = '正在执行审方流程';
-
-      setLamp('l0', 'running', '');
-      setLamp('l2', '', '');
-      setLamp('triage', '', '');
-      setLamp('vlm', '', '');
-      setLamp('l4', '', '');
-    }
-
-    function setStamp(cls, text) {
-      const el = document.getElementById('state-seal');
-      el.className = 'stamp ' + cls;
-      el.textContent = text;
-    }
-
-    function renderCandidateDeck(cands, mode) {
-      currentCandidates = cands || [];
-      currentStageMode = mode;
-      if (!currentCandidates.length) return;
-      if (selectedCandIdx >= currentCandidates.length) selectedCandIdx = 0;
-
-      document.getElementById('slip-section').classList.remove('hidden');
-      document.getElementById('cand-table-title').textContent =
-        mode === 'final' ? '最终融合排序前五候选饮片' : '视觉初判前五候选饮片';
-
-      document.getElementById('slip-deck').innerHTML = currentCandidates.map((c, idx) => {
-        const rank = idx + 1;
-        const score = mode === 'final' ? c.fused_score : c.fused_prob;
-        let delta = '';
-        if (mode === 'final') {
-          const oldRank = visionRankMap[c.herb_id];
-          if (oldRank && oldRank > rank) delta = `<span class="up">↑${oldRank - rank}</span>`;
-          else if (oldRank && oldRank < rank) delta = `<span class="down">↓${rank - oldRank}</span>`;
-        }
-        return `
-          <div class="idx-card ${idx === selectedCandIdx ? 'selected' : ''}" onclick="selectCandidate(${idx})">
-            <div class="idx-rank"><span>第${rank}位</span><span>${delta}</span></div>
-            <div class="idx-name">${c.name_zh}</div>
-            <div class="idx-score">${(score * 100).toFixed(1)}%</div>
-          </div>`;
-      }).join('');
-
-      renderEvidenceCard(selectedCandIdx);
-    }
-
-    function selectCandidate(idx) {
-      selectedCandIdx = idx;
-      document.querySelectorAll('.idx-card').forEach((el, i) => el.classList.toggle('selected', i === idx));
-      renderEvidenceCard(idx);
-    }
-
-    function renderEvidenceCard(idx) {
-      const c = currentCandidates[idx];
-      if (!c) return;
-      const isFinal = currentStageMode === 'final';
-      const totalScore = isFinal ? c.fused_score : c.fused_prob;
-      const visProb = isFinal ? c.vision_prob : c.classifier_prob;
-      const retProb = c.retrieval_prob || 0;
-      const traitsScore = isFinal && c.evidence_breakdown ? c.evidence_breakdown.traits : null;
-      const kbScore = isFinal && c.evidence_breakdown ? c.evidence_breakdown.knowledge : null;
-
-      const riskLvl = c.risk_level || 'NORMAL';
-      const riskCls = riskLvl === 'TOXIC' ? 'b-red' : (riskLvl === 'HIGH' ? 'b-amber' : 'b-gray');
-      const riskBadge = isFinal
-        ? `<span class="badge ${riskCls}">${RISK_LABELS[riskLvl] || riskLvl}</span>`
-        : `<span class="badge b-gray">初判候核</span>`;
-
-      const noteHTML = isFinal
-        ? (c.conflicts && c.conflicts.length
-            ? `<div class="detail-note conflict">性状核验冲突：${c.conflicts.join('；')}</div>`
-            : `<div class="detail-note ok-txt">药典性状核验一致，未见明显外观冲突。</div>`)
-        : `<div class="detail-note muted">正在等待导诊分流与药典复核，完成后将补齐性状与药典得分。</div>`;
-
-      document.getElementById('evidence-card').innerHTML = `
-        <div class="detail-top">
-          <div>
-            <strong>第 ${idx + 1} 候选 · ${c.name_zh}</strong>
-            <span class="code-pill" style="margin-left:6px;">${c.herb_id}</span>
-            ${c.part_category ? `<span class="muted" style="margin-left:6px;">${c.part_category}</span>` : ''}
-          </div>
-          <div>${riskBadge} <strong style="margin-left:6px;color:var(--forest);">综合 ${(totalScore * 100).toFixed(1)}%</strong></div>
-        </div>
-        <div class="bars-grid">
-          <div class="bar-row">
-            <div class="bar-meta"><span>视觉分类得分</span><span>${(visProb * 100).toFixed(1)}%</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${(visProb * 100).toFixed(1)}%"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-meta"><span>图库检索得分</span><span>${(retProb * 100).toFixed(1)}%</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${(retProb * 100).toFixed(1)}%"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-meta"><span>性状匹配得分</span><span>${traitsScore !== null ? (traitsScore * 100).toFixed(0) + '%' : '待核验'}</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${traitsScore !== null ? (traitsScore * 100).toFixed(0) : 0}%"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-meta"><span>药典一致得分</span><span>${kbScore !== null ? (kbScore * 100).toFixed(0) + '%' : '待核验'}</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${kbScore !== null ? (kbScore * 100).toFixed(0) : 0}%"></div></div>
-          </div>
-        </div>
-        ${noteHTML}
-      `;
-    }
-
-    function openCompare(label, sim, thumbSrc) {
-      if (!thumbSrc) return;
-      document.getElementById('cmp-query-img').src = currentImageB64 || '';
-      document.getElementById('cmp-ref-img').src = thumbSrc;
-      document.getElementById('cmp-ref-title').textContent = `标准参考图谱：${label}，相似度 ${(sim * 100).toFixed(1)}%`;
-      document.getElementById('compare-modal').classList.remove('hidden');
-    }
-
-    function closeCompare() { document.getElementById('compare-modal').classList.add('hidden'); }
-
-    async function runIdentifyStream() {
-      const btn = document.getElementById('run-btn');
-      const useVlm = document.getElementById('use-vlm');
-      const forceVlm = document.getElementById('force-vlm');
-      btn.disabled = true;
-      btn.textContent = '正在鉴别';
-      resetUI();
-
-      try {
-        const resp = await fetch('/v1/identify_stream', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            image_b64: currentImageB64,
-            filename: currentFilename,
-            dataset: document.getElementById('dataset').value,
-            use_vlm: !useVlm.disabled && useVlm.checked,
-            force_vlm: !forceVlm.disabled && forceVlm.checked,
-            run_qc: document.getElementById('run-qc').checked,
-          }),
-        });
-        if (!resp.ok) {
-          const err = await resp.json().catch(() => ({}));
-          alert(err.error || '鉴别请求失败');
-          return;
-        }
-        const reader = resp.body.getReader();
-        const decoder = new TextDecoder('utf-8');
-        let buf = '';
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buf += decoder.decode(value, { stream: true });
-          let lines = buf.split('\n');
-          buf = lines.pop();
-          for (const line of lines) {
-            if (!line.trim()) continue;
-            handleEvent(JSON.parse(line));
-          }
-        }
-        if (buf.trim()) handleEvent(JSON.parse(buf));
-      } finally {
-        if (vlmTimer) { clearInterval(vlmTimer); vlmTimer = null; }
-        btn.disabled = false;
-        btn.textContent = '开始鉴别';
-      }
-    }
-
-    function handleEvent(ev) {
-      if (ev.event === 'l0_qc') {
-        setLamp('l0', 'done', `${ev.ms}ms`);
-        if (ev.passed) {
-          addLog('图像质控', `影像清晰度与曝光核验通过，清晰度指标为 ${ev.blur_score?.toFixed?.(1) ?? '-'}`, `${ev.ms} ms`);
-          setLamp('l2', 'running', '');
-        } else {
-          addLog('图像质控', `影像质控未通过：${ev.reason}`, `${ev.ms} ms`);
-        }
-      } else if (ev.event === 'l2_vision') {
-        const top1 = ev.candidates && ev.candidates[0];
-        setLamp('l2', 'done', `${ev.ms}ms`);
-        setLamp('triage', 'running', '');
-
-        addLog('视觉初判', `初判首选为「${top1?.name_zh || '-'}」，综合得分 ${(top1?.fused_prob * 100).toFixed(1)}%，图库最近余弦距离 ${ev.min_cosine_dist}`, `${ev.ms} ms`);
-
-        document.getElementById('verdict-bar').classList.remove('hidden');
-        setStamp('st-muted', '视觉初判');
-        document.getElementById('top1-title').textContent = top1 ? top1.name_zh : '无候选结果';
-        if (top1 && top1.herb_id) {
-          document.getElementById('top1-code').textContent = top1.herb_id;
-          document.getElementById('top1-code').classList.remove('hidden');
-        }
-        document.getElementById('top1-part').textContent = '视觉初判首位，正在等待复核';
-        document.getElementById('latency-info').textContent = `视觉耗时 ${ev.ms} 毫秒`;
-
-        visionRankMap = {};
-        (ev.candidates || []).forEach((c, i) => { visionRankMap[c.herb_id] = i + 1; });
-        selectedCandIdx = 0;
-        renderCandidateDeck(ev.candidates || [], 'vision');
-
-        if (ev.nearest_references && ev.nearest_references.length) {
-          document.getElementById('refs-section').classList.remove('hidden');
-          document.getElementById('refs-box').innerHTML = ev.nearest_references.map(r => `
-            <div class="polaroid" onclick="openCompare('${(r.label || '').replace(/'/g, '')}', ${r.similarity}, this.querySelector('img')?.src || '')">
-              ${r.thumbnail ? `<img src="${r.thumbnail}" alt="${r.label}"/>` : '<div class="muted" style="padding:18px 0;">无图</div>'}
-              <div class="p-name">${r.label}</div>
-              <div class="p-sim">${(r.similarity * 100).toFixed(1)}%</div>
-            </div>`).join('');
-        }
-      } else if (ev.event === 'triage') {
-        if (ev.need_vlm) {
-          setLamp('triage', 'done', '慢通道');
-          setLamp('vlm', 'running', '0.0s');
-          const tStart = Date.now();
-          const row = addLog('导诊分流', `已进入慢通道复核，原因：${ev.reason}，正在调用多模态模型提取客观性状`, '0.0 s');
-          vlmTimer = setInterval(() => {
-            const sec = ((Date.now() - tStart) / 1000).toFixed(1);
-            row.lastElementChild.textContent = `${sec} s`;
-            setLamp('vlm', 'running', `${sec}s`);
-          }, 200);
-        } else {
-          setLamp('triage', 'done', '快通道');
-          setLamp('vlm', 'skip', '免检');
-          setLamp('l4', 'running', '');
-          addLog('导诊分流', `命中快通道直出条件，原因：${ev.reason}，无需调用多模态模型`, '0 ms');
-        }
-      } else if (ev.event === 'vlm_done') {
-        if (vlmTimer) { clearInterval(vlmTimer); vlmTimer = null; }
-        setLamp('vlm', 'done', `${ev.ms}ms`);
-        setLamp('l4', 'running', '');
-        if (ev.ok && ev.extracted_traits && ev.extracted_traits.visual_traits) {
-          addLog('性状核验', '已完成饮片客观可见性状结构化记录，全程不作药名猜测', `${ev.ms} ms`);
-          document.getElementById('vlm-section').classList.remove('hidden');
-          const merged = {
-            ...(ev.extracted_traits.visual_traits || {}),
-            ...(ev.extracted_traits.conditional_traits || {}),
-          };
-          document.getElementById('vlm-traits-box').innerHTML = renderTraitsInline(merged);
-        } else {
-          addLog('性状核验', '多模态核验触发安全降级，已自动回退至视觉与药典规则核验', `${ev.ms} ms`);
-        }
-      } else if (ev.event === 'final') {
-        if (vlmTimer) { clearInterval(vlmTimer); vlmTimer = null; }
-        setLamp('l4', 'done', `${ev.total_latency_ms}ms`);
-        lastResult = ev;
-        const stateText = ev.decision_state === 'AUTO_SUGGEST'
-          ? '建议放行'
-          : (ev.decision_state === 'RETAKE_IMAGE' ? '建议重拍' : '转药师人工复核');
-        addLog('药典裁决', `最终审方结论为「${stateText}」，依据：${ev.reason}`, `总计 ${ev.total_latency_ms} ms`);
-
-        document.getElementById('verdict-bar').classList.remove('hidden');
-        if (ev.decision_state === 'AUTO_SUGGEST') setStamp('st-green', '建议放行');
-        else if (ev.decision_state === 'RETAKE_IMAGE') setStamp('st-amber', '建议重拍');
-        else setStamp('st-red', '转药师复核');
-
-        const top1 = ev.candidates && ev.candidates[0];
-        document.getElementById('top1-title').textContent = top1 ? top1.name_zh : '无推荐结果';
-        if (top1 && top1.herb_id) {
-          document.getElementById('top1-code').textContent = top1.herb_id;
-          document.getElementById('top1-code').classList.remove('hidden');
-          document.getElementById('top1-part').textContent = top1.part_category || '';
-        } else {
-          document.getElementById('top1-code').classList.add('hidden');
-          document.getElementById('top1-part').textContent = '';
-        }
-        document.getElementById('latency-info').textContent = `视觉耗时 ${ev.vision_latency_ms} 毫秒 · 总计 ${ev.total_latency_ms} 毫秒`;
-        document.getElementById('route-tag').textContent = ev.vlm_called ? '审方完成 · 慢通道核验' : '审方完成 · 快通道直出';
-
-        const rLine = document.getElementById('reason-line');
-        rLine.textContent = `审方依据：${ev.reason}`;
-        rLine.classList.remove('hidden');
-
-        if (ev.candidates && ev.candidates.length) {
-          selectedCandIdx = 0;
-          renderCandidateDeck(ev.candidates, 'final');
-        }
-        document.getElementById('fb-wrap').classList.remove('hidden');
-      }
-    }
-
-    async function sendFeedback(verdict) {
-      if (!lastResult) return;
-      const top1 = (lastResult.candidates && lastResult.candidates[0]) || {};
-      const resp = await fetch('/v1/feedback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          dataset: lastResult.dataset,
-          predicted_herb_id: top1.herb_id || '',
-          predicted_name: top1.name_zh || '',
-          verdict,
-          corrected_name: document.getElementById('corr-name').value.trim(),
-        }),
-      });
-      if (resp.ok) document.getElementById('fb-msg').textContent = '已登记执业药师复核记录';
-    }
-
-    /* 药典全录：固定尺寸自动排页 + 魔法连翻定位 + 全量目录表 */
-    function selectPart(code) {
-      kbPart = code;
-      kbSpread = 1;
-      document.querySelectorAll('#drawer-tabs button').forEach(b => {
-        b.classList.toggle('active', b.getAttribute('data-part') === code);
-      });
-      loadAndLayoutBook();
-    }
-
-    function onKBFilterChange() {
-      kbSpread = 1;
-      loadAndLayoutBook();
-    }
-
-    function onKBSearchInput() {
-      clearTimeout(kbDebounce);
-      kbDebounce = setTimeout(() => runMagicSearch(true), 280);
-    }
-
-    function onKBSearchImmediate() {
-      clearTimeout(kbDebounce);
-      runMagicSearch(true);
-    }
-
-    function escapeHTML(str) {
-      return String(str || '').replace(/[&<>"']/g, ch => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[ch]));
-    }
-
-    function highlightText(rawText, q) {
-      const safe = escapeHTML(rawText);
-      if (!q) return safe;
-      const escQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return safe.replace(new RegExp(escQ, 'gi'), m => `<mark class="magic-mark">${m}</mark>`);
-    }
-
-    function renderBookEntry(it, q) {
-      const riskCls = it.risk_level === 'TOXIC' ? 'b-red' : (it.risk_level === 'HIGH' ? 'b-amber' : 'b-gray');
-      const riskTxt = RISK_LABELS[it.risk_level] || it.risk_level;
-      const traitsStr = Object.entries(it.traits || {})
-        .filter(([_, v]) => v && v !== 'unknown' && (!Array.isArray(v) || v.length))
-        .map(([k, v]) => `<b>${TRAIT_LABELS[k] || k}</b>：${highlightText(Array.isArray(v) ? v.join('、') : String(v), q)}`)
-        .join('；');
-      const confStr = (it.confusable_with && it.confusable_with.length)
-        ? `<div style="margin-top:2px;font-size:11px;color:var(--ochre);">易混对照：${highlightText(it.confusable_with.join('、'), q)}</div>`
-        : '';
-      const isHit = q && kbActiveHighlightId === it.herb_id;
-      return `
-        <div class="herb-entry ${isHit ? 'magic-hit' : ''}" data-herb-id="${escapeHTML(it.herb_id)}">
-          <div class="entry-top">
-            <div><span class="entry-name">${highlightText(it.name_zh, q)}</span> <span class="code-pill" style="margin-left:5px;">${highlightText(it.herb_id, q)}</span></div>
-            <span class="badge ${riskCls}">${riskTxt}</span>
-          </div>
-          <div class="entry-meta">${highlightText(it.part_category, q)} · 炮制：${highlightText(it.processing_method, q)}</div>
-          <div class="entry-traits">${traitsStr || '暂无细化视觉性状记录'}</div>
-          ${confStr}
-        </div>`;
-    }
-
-    function paginateByFixedHeight() {
-      const slot = document.getElementById('codex-left-list');
-      const measurer = document.getElementById('codex-measurer');
-      const slotWidth = (slot && slot.clientWidth > 120) ? slot.clientWidth : 400;
-      const maxH = (slot && slot.clientHeight > 120) ? (slot.clientHeight - 2) : 426;
-
-      measurer.style.width = slotWidth + 'px';
-      measurer.innerHTML = kbAllItems.map(it => renderBookEntry(it, '')).join('');
-
-      const nodes = Array.from(measurer.children);
-      kbPages = [];
-      let curPage = [];
-      let curH = 0;
-
-      for (let i = 0; i < kbAllItems.length; i++) {
-        const h = nodes[i] ? nodes[i].offsetHeight : 90;
-        if (curPage.length > 0 && curH + h > maxH) {
-          kbPages.push(curPage);
-          curPage = [kbAllItems[i]];
-          curH = h;
-        } else {
-          curPage.push(kbAllItems[i]);
-          curH += h;
-        }
-      }
-      if (curPage.length > 0 || kbPages.length === 0) {
-        kbPages.push(curPage);
-      }
-
-      measurer.innerHTML = '';
-      kbTotalSpreads = Math.max(1, Math.ceil(kbPages.length / 2));
-      if (kbSpread > kbTotalSpreads) kbSpread = kbTotalSpreads;
-    }
-
-    function buildPageInnerHTML(pageIdx, q) {
-      const isLeft = (pageIdx % 2) === 0;
-      const pageNum = pageIdx + 1;
-      const items = kbPages[pageIdx] || [];
-      const spreadNum = Math.floor(pageIdx / 2) + 1;
-      const bodyHTML = items.length
-        ? items.map(it => renderBookEntry(it, q)).join('')
-        : (pageIdx === 0
-            ? '<div class="muted" style="padding:40px 0;text-align:center;">未检得符合条件的药典记录</div>'
-            : '<div class="muted" style="padding:40px 0;text-align:center;">本页后续无更多条目</div>');
-
-      if (isLeft) {
-        return `
-          <div class="page-folio-head">
-            <span>中华人民共和国药典 · 纯视觉全录</span>
-            <span>第 ${pageNum} 页</span>
-          </div>
-          <div class="page-body-slot">${bodyHTML}</div>
-          <div class="page-folio-foot">
-            <button class="btn-classic" ${spreadNum <= 1 ? 'disabled' : ''}>← 翻至上一跨页</button>
-            <span>第 ${spreadNum} / ${kbTotalSpreads} 跨页</span>
-          </div>`;
-      }
-      const catLabel = items[0] ? items[0].part_category : '十大药用部位总录';
-      return `
-        <div class="page-folio-head">
-          <span>${escapeHTML(catLabel)}</span>
-          <span>第 ${pageNum} 页</span>
-        </div>
-        <div class="page-body-slot">${bodyHTML}</div>
-        <div class="page-folio-foot">
-          <span>固定书幅 · 自动排页</span>
-          <button class="btn-classic" ${spreadNum >= kbTotalSpreads ? 'disabled' : ''}>翻至下一跨页 →</button>
-        </div>`;
-    }
-
-    function renderHalfPage(side, spreadNum) {
-      const q = document.getElementById('kb-q').value.trim();
-      const idx = (spreadNum - 1) * 2 + (side === 'right' ? 1 : 0);
-      const items = kbPages[idx] || [];
-      const slotId = side === 'left' ? 'codex-left-list' : 'codex-right-list';
-      document.getElementById(slotId).innerHTML = items.length
-        ? items.map(it => renderBookEntry(it, q)).join('')
-        : (idx === 0
-            ? '<div class="muted" style="padding:40px 0;text-align:center;">未检得符合条件的药典记录</div>'
-            : '<div class="muted" style="padding:40px 0;text-align:center;">本页后续无更多条目</div>');
-      if (side === 'right') {
-        document.getElementById('right-page-cat').textContent = items[0] ? items[0].part_category : '十大药用部位总录';
-      }
-    }
-
-    function updateSpreadChrome(spreadNum) {
-      const leftPageNo = spreadNum * 2 - 1;
-      const rightPageNo = spreadNum * 2;
-      document.getElementById('left-page-num').textContent = `第 ${leftPageNo} 页`;
-      document.getElementById('right-page-num').textContent = `第 ${rightPageNo} 页`;
-      document.getElementById('spread-indicator-left').textContent = `第 ${spreadNum} / ${kbTotalSpreads} 跨页`;
-      document.getElementById('spread-indicator-right').textContent = `共 ${kbPages.length} 页 · 自动排页`;
-      document.getElementById('btn-prev-spread').disabled = spreadNum <= 1;
-      document.getElementById('btn-next-spread').disabled = spreadNum >= kbTotalSpreads;
-
-      const leftItems = kbPages[leftPageNo - 1] || [];
-      const rightItems = kbPages[rightPageNo - 1] || [];
-      const count = leftItems.length + rightItems.length;
-      document.getElementById('kb-summary-top').innerHTML =
-        `共 <strong>${kbAllItems.length}</strong> 味 · 分 <strong>${kbPages.length}</strong> 页 · 本跨页收录 <strong>${count}</strong> 味`;
-    }
-
-    function renderSpreadNow(spreadNum) {
-      renderHalfPage('left', spreadNum);
-      renderHalfPage('right', spreadNum);
-      updateSpreadChrome(spreadNum);
-    }
-
-    function matchesHerb(it, qLower) {
-      if (!qLower) return false;
-      if ((it.herb_id || '').toLowerCase().includes(qLower)) return true;
-      if ((it.name_zh || '').toLowerCase().includes(qLower)) return true;
-      if ((it.part_category || '').toLowerCase().includes(qLower)) return true;
-      if ((it.processing_method || '').toLowerCase().includes(qLower)) return true;
-      if ((it.confusable_with || []).some(n => String(n).toLowerCase().includes(qLower))) return true;
-      return Object.values(it.traits || {}).some(v => {
-        if (!v || v === 'unknown') return false;
-        const s = Array.isArray(v) ? v.join(' ') : String(v);
-        return s.toLowerCase().includes(qLower);
-      });
-    }
-
-    function findSpreadForHerb(herbId) {
-      for (let p = 0; p < kbPages.length; p++) {
-        if (kbPages[p].some(it => it.herb_id === herbId)) {
-          return Math.floor(p / 2) + 1;
-        }
-      }
-      return 1;
-    }
-
-    function runMagicSearch(autoFlip) {
-      const q = document.getElementById('kb-q').value.trim();
-      const nav = document.getElementById('magic-nav');
-      if (codexTableMode) {
-        renderFullTable();
-      }
-      if (!q) {
-        kbMatches = [];
-        kbMatchCursor = 0;
-        kbActiveHighlightId = '';
-        nav.classList.add('hidden');
-        if (!codexTableMode) renderSpreadNow(kbSpread);
-        return;
-      }
-
-      const qLower = q.toLowerCase();
-      kbMatches = kbAllItems.filter(it => matchesHerb(it, qLower));
-      kbMatchCursor = 0;
-
-      if (!kbMatches.length) {
-        kbActiveHighlightId = '';
-        nav.classList.remove('hidden');
-        document.getElementById('magic-match-info').textContent = '未检得匹配条目';
-        if (!codexTableMode) renderSpreadNow(kbSpread);
-        return;
-      }
-
-      const target = kbMatches[0];
-      const targetSpread = findSpreadForHerb(target.herb_id);
-      nav.classList.remove('hidden');
-      document.getElementById('magic-match-info').textContent = `命中 ${kbMatches.length} 味，当前第 1 / ${kbMatches.length}`;
-      if (autoFlip && !codexTableMode) {
-        magicFlipToSpread(targetSpread, target.herb_id);
-      } else {
-        kbActiveHighlightId = target.herb_id;
-        if (!codexTableMode) renderSpreadNow(kbSpread);
-      }
-    }
-
-    function jumpMatch(delta) {
-      if (!kbMatches.length) return;
-      kbMatchCursor = (kbMatchCursor + delta + kbMatches.length) % kbMatches.length;
-      const target = kbMatches[kbMatchCursor];
-      const targetSpread = findSpreadForHerb(target.herb_id);
-      document.getElementById('magic-match-info').textContent = `命中 ${kbMatches.length} 味，当前第 ${kbMatchCursor + 1} / ${kbMatches.length}`;
-      if (!codexTableMode) magicFlipToSpread(targetSpread, target.herb_id);
-    }
-
-    function renderFullTable() {
-      const q = document.getElementById('kb-q').value.trim();
-      const qLower = q.toLowerCase();
-      const list = qLower ? kbAllItems.filter(it => matchesHerb(it, qLower)) : kbAllItems;
-      document.getElementById('kb-summary-top').innerHTML = `全量目录共 <strong>${list.length}</strong> 味饮片`;
-      if (!list.length) {
-        document.getElementById('kb-tbody').innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center;padding:20px;">未检得符合条件的药典饮片记录</td></tr>';
-        return;
-      }
-      document.getElementById('kb-tbody').innerHTML = list.map(it => {
-        const riskCls = it.risk_level === 'TOXIC' ? 'b-red' : (it.risk_level === 'HIGH' ? 'b-amber' : 'b-gray');
-        const riskTxt = RISK_LABELS[it.risk_level] || it.risk_level;
-        const confHTML = (it.confusable_with && it.confusable_with.length)
-          ? it.confusable_with.map(n => `<span class="conf-pill">${highlightText(n, q)}</span>`).join('')
-          : '<span class="muted">—</span>';
-        return `<tr>
-          <td><span class="code-pill">${highlightText(it.herb_id, q)}</span></td>
-          <td><strong>${highlightText(it.name_zh, q)}</strong></td>
-          <td>${highlightText(it.part_category, q)}</td>
-          <td>${highlightText(it.processing_method, q)}</td>
-          <td><span class="badge ${riskCls}">${riskTxt}</span></td>
-          <td>${confHTML}</td>
-          <td>${renderTraitsInline(it.traits)}</td>
-        </tr>`;
-      }).join('');
-    }
-
-    async function loadAndLayoutBook() {
-      const risk = document.getElementById('kb-risk').value;
-      const url = `/v1/kb/search?q=&part_code=${encodeURIComponent(kbPart)}&risk_level=${encodeURIComponent(risk)}&all=1`;
-      const res = await fetch(url);
-      const data = await res.json();
-      kbAllItems = data.items || [];
-      kbDataReady = true;
-      paginateByFixedHeight();
-      if (codexTableMode) {
-        renderFullTable();
-      } else {
-        renderSpreadNow(kbSpread);
-        syncCoverBackMirror();
-      }
-      if (document.getElementById('kb-q').value.trim()) {
-        runMagicSearch(true);
-      } else {
-        document.getElementById('magic-nav').classList.add('hidden');
-      }
-    }
-
-    loadHealth().then(() => {
-      // 页面空闲时后台静默预载药典数据，点开书封即刻丝滑展卷
-      setTimeout(() => { if (!kbDataReady) loadAndLayoutBook(); }, 400);
-    });
-    function stopCamera(restoreEmpty = true) {
-      pauseLiveLoop();
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(t => t.stop());
-        cameraStream = null;
-      }
-      const video = document.getElementById('camera-video');
-      if (video) video.srcObject = null;
-      cameraActive = false;
-      document.getElementById('camera-stage').classList.add('hidden');
-      document.getElementById('camera-bar').classList.add('hidden');
-      const camBtn = document.getElementById('btn-camera-toggle');
-      if (camBtn) {
-        camBtn.classList.remove('active');
-        camBtn.textContent = '开启摄像头';
-      }
-      if (restoreEmpty) {
-        if (currentImageB64) {
-          document.getElementById('stage-img-box').style.display = 'inline-block';
-          document.getElementById('tray-file-label').textContent = currentFilename;
-          document.getElementById('run-btn').disabled = false;
-        } else {
-          document.getElementById('tray-empty').classList.remove('hidden');
-          document.getElementById('tray-file-label').textContent = '尚未置入';
-        }
-      }
-    }
-
-    async function switchCamera() {
-      if (!cameraActive) return;
-      if (cameraDevices.length > 1) {
-        cameraDeviceIdx = (cameraDeviceIdx + 1) % cameraDevices.length;
-        await startCamera(cameraDevices[cameraDeviceIdx].deviceId);
-      } else {
-        cameraFacingMode = cameraFacingMode === 'environment' ? 'user' : 'environment';
-        await startCamera(null);
-      }
-    }
-
-    function captureVideoFrame(maxSide = 640, quality = 0.86) {
-      const video = document.getElementById('camera-video');
-      if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return null;
-      const vw = video.videoWidth;
-      const vh = video.videoHeight;
-      const scale = Math.min(1, maxSide / Math.max(vw, vh));
-      const w = Math.max(1, Math.round(vw * scale));
-      const h = Math.max(1, Math.round(vh * scale));
-      const canvas = document.getElementById('camera-canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(video, 0, 0, w, h);
-      return canvas.toDataURL('image/jpeg', quality);
-    }
-    function startLiveLoop() {
-      if (!cameraActive || liveLoopRunning) return;
-      liveLoopRunning = true;
-      const btn = document.getElementById('btn-live-toggle');
-      if (btn) { btn.classList.add('active'); btn.textContent = '实时识别中'; }
-      scheduleNextLiveTick(60);
-    }
-
-    function pauseLiveLoop() {
-      liveLoopRunning = false;
-      if (liveTimer) { clearTimeout(liveTimer); liveTimer = null; }
-      const btn = document.getElementById('btn-live-toggle');
-      if (btn) { btn.classList.remove('active'); btn.textContent = '已暂停实时'; }
-      if (cameraActive) document.getElementById('camera-hud').textContent = '实时识别已暂停';
-    }
-
-    function toggleLiveLoop() {
-      if (!cameraActive) return;
-      if (liveLoopRunning) pauseLiveLoop();
-      else startLiveLoop();
-    }
-
-    function scheduleNextLiveTick(delayMs = 220) {
-      if (!liveLoopRunning || !cameraActive) return;
-      if (liveTimer) clearTimeout(liveTimer);
-      liveTimer = setTimeout(liveIdentifyTick, delayMs);
-    }
-
-    async function liveIdentifyTick() {
-      if (!liveLoopRunning || !cameraActive) return;
-      if (liveInFlight) { scheduleNextLiveTick(120); return; }
-      const frameB64 = captureVideoFrame(640, 0.86);
-      if (!frameB64) { scheduleNextLiveTick(180); return; }
-
-      liveInFlight = true;
-      setLamp('l0', 'running', '');
-      setLamp('l2', 'running', '');
-      try {
-        const resp = await fetch('/v1/identify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            image_b64: frameB64,
-            filename: 'camera_live.jpg',
-            dataset: document.getElementById('dataset').value,
-            use_vlm: false,
-            force_vlm: false,
-            run_qc: document.getElementById('run-qc').checked,
-            include_refs: true,
-          }),
-        });
-        if (!resp.ok || !cameraActive) return;
-        const data = await resp.json();
-        if (!cameraActive) return;
-        renderLiveResult(data, frameB64);
-      } catch (e) {
-        if (cameraActive) document.getElementById('camera-hud').textContent = '实时帧请求异常';
-      } finally {
-        liveInFlight = false;
-        if (liveLoopRunning && cameraActive) scheduleNextLiveTick(220);
-      }
-    }
-
-    async function snapshotAndVerify() {
-      if (!cameraActive) return;
-      const snapB64 = captureVideoFrame(1024, 0.92);
-      if (!snapB64) { alert('尚未获取到有效摄像头画面，请稍候重试'); return; }
-      currentImageB64 = snapB64;
-      currentFilename = 'camera_snapshot.jpg';
-      previewRotation = 0;
-      stopCamera(false);
-      const img = document.getElementById('preview');
-      img.src = currentImageB64;
-      img.style.transform = 'rotate(0deg)';
-      document.getElementById('tray-empty').classList.add('hidden');
-      document.getElementById('stage-img-box').style.display = 'inline-block';
-      document.getElementById('tray-file-label').textContent = '摄像头抓拍定格';
-      document.getElementById('run-btn').disabled = false;
-      await runIdentifyStream();
-    }
-    function renderLiveResult(data, frameB64) {
-      document.getElementById('result-empty').classList.add('hidden');
-      document.getElementById('result-body').classList.remove('hidden');
-      document.getElementById('vlm-section').classList.add('hidden');
-      document.getElementById('fb-wrap').classList.add('hidden');
-
-      if (data.decision_state === 'RETAKE_IMAGE') {
-        liveLastTop1Id = null;
-        liveStableCount = 0;
-        setLamp('l0', 'done', '未过');
-        setLamp('l2', '', '');
-        setLamp('triage', '', '');
-        setLamp('vlm', 'skip', '实时');
-        setLamp('l4', 'done', `${data.total_latency_ms}ms`);
-        document.getElementById('camera-hud').textContent = `质控拦截 · ${data.total_latency_ms}ms`;
-        document.getElementById('camera-stability').textContent = '请调整对焦/光线';
-        document.getElementById('verdict-bar').classList.remove('hidden');
-        setStamp('st-amber', '建议调整');
-        document.getElementById('top1-title').textContent = '画面待对焦 / 曝光调整';
-        document.getElementById('top1-code').classList.add('hidden');
-        document.getElementById('top1-part').textContent = '图像质控未通过';
-        document.getElementById('latency-info').textContent = `总计 ${data.total_latency_ms} 毫秒`;
-        document.getElementById('route-tag').textContent = '实时取流 · 质控拦截';
-        const rLine = document.getElementById('reason-line');
-        rLine.textContent = `审方依据：${data.reason}`;
-        rLine.classList.remove('hidden');
-        document.getElementById('step-log').innerHTML = `<div class="ticker-row"><span><strong>实时流</strong>：${data.reason}</span><span class="muted">${data.total_latency_ms} ms</span></div>`;
-        return;
-      }
-
-      const top1 = data.candidates && data.candidates[0];
-      if (top1 && top1.herb_id === liveLastTop1Id) {
-        liveStableCount += 1;
-      } else {
-        liveLastTop1Id = top1 ? top1.herb_id : null;
-        liveStableCount = top1 ? 1 : 0;
-      }
-
-      setLamp('l0', 'done', '通过');
-      setLamp('l2', 'done', `${data.vision_latency_ms}ms`);
-      setLamp('triage', 'done', '实时');
-      setLamp('vlm', 'skip', '免检');
-      setLamp('l4', 'done', `${data.total_latency_ms}ms`);
-
-      document.getElementById('camera-hud').textContent = `实时识别 · ${data.total_latency_ms}ms`;
-      document.getElementById('camera-stability').textContent = liveStableCount >= 3
-        ? `稳定锁定 ${liveStableCount} 帧`
-        : `连续命中 ${liveStableCount} 帧`;
-
-      document.getElementById('verdict-bar').classList.remove('hidden');
-      if (data.decision_state === 'AUTO_SUGGEST') setStamp('st-green', '建议放行');
-      else if (data.decision_state === 'RETAKE_IMAGE') setStamp('st-amber', '建议重拍');
-      else setStamp('st-red', '转药师复核');
-
-      document.getElementById('top1-title').textContent = top1 ? top1.name_zh : '无推荐结果';
-      if (top1 && top1.herb_id) {
-        document.getElementById('top1-code').textContent = top1.herb_id;
-        document.getElementById('top1-code').classList.remove('hidden');
-        document.getElementById('top1-part').textContent = top1.part_category || '';
-      } else {
-        document.getElementById('top1-code').classList.add('hidden');
-        document.getElementById('top1-part').textContent = '';
-      }
-      document.getElementById('latency-info').textContent = `视觉 ${data.vision_latency_ms}ms · 总计 ${data.total_latency_ms}ms`;
-      document.getElementById('route-tag').textContent = '实时摄像头 · 连续纯视觉鉴别';
-
-      const rLine = document.getElementById('reason-line');
-      rLine.textContent = `审方依据：${data.reason}`;
-      rLine.classList.remove('hidden');
-
-      currentImageB64 = frameB64;
-      if (data.candidates && data.candidates.length) {
-        visionRankMap = {};
-        renderCandidateDeck(data.candidates, 'final');
-      }
-      if (data.nearest_references && data.nearest_references.length && (!liveRefsHerbId || liveRefsHerbId !== (top1 && top1.herb_id))) {
-        liveRefsHerbId = top1 ? top1.herb_id : null;
-        document.getElementById('refs-section').classList.remove('hidden');
-        document.getElementById('refs-box').innerHTML = data.nearest_references.map(r => `
-          <div class="polaroid" onclick="openCompare('${(r.label || '').replace(/'/g, '')}', ${r.similarity}, this.querySelector('img')?.src || '')">
-            ${r.thumbnail ? `<img src="${r.thumbnail}" alt="${r.label}"/>` : '<div class="muted" style="padding:18px 0;">无图</div>'}
-            <div class="p-name">${r.label}</div>
-            <div class="p-sim">${(r.similarity * 100).toFixed(1)}%</div>
-          </div>`).join('');
-      }
-      const top1Name = top1 && top1.name_zh ? top1.name_zh : '-';
-      document.getElementById('step-log').innerHTML = `<div class="ticker-row"><span><strong>实时鉴别</strong>：首选「${top1Name}」，最近余弦距离 ${data.min_cosine_dist ?? '-'}，连续稳定 ${liveStableCount} 帧（可点「抓拍定格核验」触发完整五层复核）</span><span class="muted">${data.total_latency_ms} ms</span></div>`;
-    }
-    async function toggleCamera() {
-      if (cameraActive) stopCamera(true);
-      else await startCamera();
-    }
-
-    async function startCamera(deviceId = null) {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        alert('当前浏览器环境不支持摄像头调用，请通过 localhost 或 HTTPS 访问本页面。');
-        return;
-      }
-      stopCamera(false);
-      try {
-        const videoConstraints = deviceId
-          ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
-          : { facingMode: { ideal: cameraFacingMode }, width: { ideal: 1280 }, height: { ideal: 720 } };
-        cameraStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
-        const video = document.getElementById('camera-video');
-        video.srcObject = cameraStream;
-        await video.play().catch(() => {});
-
-        const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
-        cameraDevices = devices.filter(d => d.kind === 'videoinput');
-        const activeTrack = cameraStream.getVideoTracks()[0];
-        const activeId = activeTrack && activeTrack.getSettings ? activeTrack.getSettings().deviceId : null;
-        if (activeId && cameraDevices.length) {
-          const idx = cameraDevices.findIndex(d => d.deviceId === activeId);
-          if (idx >= 0) cameraDeviceIdx = idx;
-        }
-
-        cameraActive = true;
-        liveLastTop1Id = null;
-        liveStableCount = 0;
-        liveRefsHerbId = null;
-        document.getElementById('tray-empty').classList.add('hidden');
-        document.getElementById('stage-img-box').style.display = 'none';
-        document.getElementById('loupe-lens').style.display = 'none';
-        document.getElementById('camera-stage').classList.remove('hidden');
-        document.getElementById('camera-bar').classList.remove('hidden');
-        document.getElementById('tray-file-label').textContent = '实时摄像头';
-        document.getElementById('run-btn').disabled = true;
-
-        const camBtn = document.getElementById('btn-camera-toggle');
-        camBtn.classList.add('active');
-        camBtn.textContent = '关闭摄像头';
-        document.getElementById('camera-hud').textContent = '实时识别已启动';
-        document.getElementById('camera-stability').textContent = '正在采帧';
-
-        startLiveLoop();
-      } catch (err) {
-        alert('无法开启摄像头：' + (err.message || err.name || '请检查系统与浏览器相机权限'));
-        stopCamera(true);
-      }
-    }
-  </script>
+</div>
+
+<div class="modal" id="img-lightbox" aria-hidden="true">
+  <div class="lightbox-box" role="dialog" aria-modal="true" aria-label="图鉴高清预览">
+    <img id="lb-img" alt="图鉴高清预览" />
+    <div class="lightbox-cap">
+      <span id="lb-cap"></span>
+      <button class="btn sm" id="lb-close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="/assets/app.js?v=7.8"></script>
 </body>
 </html>
