@@ -8,8 +8,6 @@ import datetime
 import io
 import json
 import os
-import re
-import subprocess
 import tempfile
 import time
 from http import HTTPStatus
@@ -128,9 +126,9 @@ class HerbIDService:
         self.vlm_model = vlm_model
         self.vlm_key = vlm_key
         self.kb_path = PROJECT_ROOT / "data" / "herbid_kb.sqlite3"
-        self.atlas_index_path = PROJECT_ROOT / "data" / "atlas_oxr" / "atlas_index.json"
-        self.atlas_extras_path = PROJECT_ROOT / "data" / "atlas_oxr" / "atlas_extras.json"
-        self.atlas_img_dir = PROJECT_ROOT / "data" / "atlas_oxr" / "images"
+        self.atlas_index_path = PROJECT_ROOT / "data" / "atlas" / "atlas_index.json"
+        self.atlas_extras_path = PROJECT_ROOT / "data" / "atlas" / "atlas_extras.json"
+        self.atlas_img_dir = PROJECT_ROOT / "data" / "atlas" / "images"
         self._atlas_cache: Dict[str, Any] = {}
         self._atlas_mtime: float = -1.0
         self._extras_cache: List[Dict[str, Any]] = []
@@ -793,365 +791,6 @@ class HerbIDService:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
         return {"status": "saved"}
 
-    @property
-    def review_state_path(self) -> Path:
-        return PROJECT_ROOT / "data" / "atlas_oxr" / "review_state.json"
-
-    def _load_review_state(self) -> Dict[str, Dict[str, Any]]:
-        if not self.review_state_path.is_file():
-            return {}
-        try:
-            return json.loads(self.review_state_path.read_text(encoding="utf-8"))
-        except Exception:
-            return {}
-
-    def _save_review_state(self, state: Dict[str, Dict[str, Any]]) -> None:
-        self.review_state_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.review_state_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-        tmp.replace(self.review_state_path)
-
-    def review_list(self) -> Dict[str, Any]:
-        kb = PharmacopoeiaKB(self.kb_path)
-        rows = kb.conn.execute(
-            """SELECT book_id, name_zh, group_code, group_name, origin_species,
-                      vol, text_page, plate_page, plate_img, plate_label,
-                      decoction_img, decoction_label, extra_images_json
-               FROM book_monographs ORDER BY vol, text_page, book_id"""
-        ).fetchall()
-        kb.close()
-        state = self._load_review_state()
-        ver = int(self.kb_path.stat().st_mtime) if self.kb_path.is_file() else 0
-        all_images = sorted(p.name for p in self.atlas_img_dir.glob("*.jpg")) if self.atlas_img_dir.is_dir() else []
-        items = []
-        for r in rows:
-            bid = r["book_id"]
-            st = state.get(bid) or {}
-            plt = r["plate_img"]
-            dec = r["decoction_img"]
-            items.append({
-                "book_id": bid,
-                "name_zh": r["name_zh"],
-                "group_code": r["group_code"],
-                "group_name": r["group_name"],
-                "origin_species": r["origin_species"] or "",
-                "vol": r["vol"],
-                "text_page": r["text_page"],
-                "plate_page": r["plate_page"],
-                "plate_img": plt,
-                "plate_url": f"/atlas-img/{quote(plt)}?v={ver}" if plt else None,
-                "plate_label": r["plate_label"] or "",
-                "decoction_img": dec,
-                "decoction_url": f"/atlas-img/{quote(dec)}?v={ver}" if dec else None,
-                "decoction_label": r["decoction_label"] or "",
-                "status": st.get("status", "pending"),
-                "note": st.get("note", ""),
-            })
-        return {"total": len(items), "items": items, "all_images": all_images, "ver": ver}
-
-    def review_action(self, body: Dict[str, Any]) -> Dict[str, Any]:
-        action = str(body.get("action") or "")
-        bid = str(body.get("book_id") or "")
-        if not bid:
-            raise ValueError("Missing book_id")
-
-        if action == "status":
-            state = self._load_review_state()
-            st = str(body.get("status") or "pending")
-            note = str(body.get("note") or "").strip()
-            if st == "pending" and not note:
-                state.pop(bid, None)
-            else:
-                state[bid] = {"status": st, "note": note, "updated_at": datetime.datetime.now().isoformat()}
-            self._save_review_state(state)
-            return {"ok": True, "book_id": bid, "status": st, "note": note}
-
-        kb = PharmacopoeiaKB(self.kb_path)
-        try:
-            row = kb.conn.execute("SELECT * FROM book_monographs WHERE book_id = ?", (bid,)).fetchone()
-            if not row:
-                raise ValueError(f"Unknown book_id: {bid}")
-
-            if action == "clear":
-                slot = str(body.get("slot") or "")
-                extra_idx = body.get("extra_idx")
-                if extra_idx is not None:
-                    extras = json.loads(row["extra_images_json"] or "[]")
-                    ei = int(extra_idx)
-                    if 0 <= ei < len(extras):
-                        extras.pop(ei)
-                        kb.conn.execute("UPDATE book_monographs SET extra_images_json = ? WHERE book_id = ?", (json.dumps(extras, ensure_ascii=False), bid))
-                elif slot == "plate":
-                    kb.conn.execute("UPDATE book_monographs SET plate_img = NULL, plate_label = '' WHERE book_id = ?", (bid,))
-                elif slot == "decoction":
-                    kb.conn.execute("UPDATE book_monographs SET decoction_img = NULL, decoction_label = '' WHERE book_id = ?", (bid,))
-                else:
-                    raise ValueError(f"Invalid slot: {slot}")
-            elif action == "swap":
-                kb.conn.execute(
-                    """UPDATE book_monographs
-                       SET plate_img = ?, plate_label = ?, decoction_img = ?, decoction_label = ?
-                       WHERE book_id = ?""",
-                    (row["decoction_img"], row["decoction_label"], row["plate_img"], row["plate_label"], bid),
-                )
-            elif action == "assign":
-                slot = str(body.get("slot") or "")
-                fn = Path(str(body.get("filename") or "")).name
-                if not fn or not (self.atlas_img_dir / fn).is_file():
-                    raise ValueError(f"Image not found: {fn}")
-                lbl = Path(fn).stem
-                if slot == "plate":
-                    kb.conn.execute("UPDATE book_monographs SET plate_img = ?, plate_label = ? WHERE book_id = ?", (fn, lbl, bid))
-                elif slot == "decoction":
-                    kb.conn.execute("UPDATE book_monographs SET decoction_img = ?, decoction_label = ? WHERE book_id = ?", (fn, lbl, bid))
-                else:
-                    raise ValueError(f"Invalid slot: {slot}")
-            elif action == "rename":
-                slot = str(body.get("slot") or "")
-                extra_idx = body.get("extra_idx")
-                raw_lbl = str(body.get("new_label") or "").strip()
-                clean_lbl = "".join(ch for ch in raw_lbl if ch not in '/\\:*?"<>|【】[]').strip()
-                if not clean_lbl:
-                    raise ValueError("名称不能为空")
-                extras = json.loads(row["extra_images_json"] or "[]")
-                if extra_idx is not None:
-                    ei = int(extra_idx)
-                    if not (0 <= ei < len(extras)):
-                        raise ValueError("无效的附加图索引")
-                    old_fn = extras[ei].get("img")
-                else:
-                    old_fn = row["plate_img"] if slot == "plate" else row["decoction_img"]
-                if not old_fn:
-                    raise ValueError("当前槽位无图片")
-                old_path = self.atlas_img_dir / old_fn
-                new_fn = f"{clean_lbl}.jpg"
-                new_path = self.atlas_img_dir / new_fn
-                if new_fn != old_fn:
-                    if new_path.exists():
-                        raise ValueError(f"目标文件名已存在：{new_fn}")
-                    if old_path.is_file():
-                        old_path.rename(new_path)
-                    kb.conn.execute("UPDATE book_monographs SET plate_img = ?, plate_label = ? WHERE plate_img = ?", (new_fn, clean_lbl, old_fn))
-                    kb.conn.execute("UPDATE book_monographs SET decoction_img = ?, decoction_label = ? WHERE decoction_img = ?", (new_fn, clean_lbl, old_fn))
-                    if extra_idx is not None:
-                        extras[int(extra_idx)]["img"] = new_fn
-                        extras[int(extra_idx)]["label"] = clean_lbl
-                        kb.conn.execute("UPDATE book_monographs SET extra_images_json = ? WHERE book_id = ?", (json.dumps(extras, ensure_ascii=False), bid))
-                else:
-                    if extra_idx is not None:
-                        extras[int(extra_idx)]["label"] = clean_lbl
-                        kb.conn.execute("UPDATE book_monographs SET extra_images_json = ? WHERE book_id = ?", (json.dumps(extras, ensure_ascii=False), bid))
-                    elif slot == "plate":
-                        kb.conn.execute("UPDATE book_monographs SET plate_label = ? WHERE book_id = ?", (clean_lbl, bid))
-                    else:
-                        kb.conn.execute("UPDATE book_monographs SET decoction_label = ? WHERE book_id = ?", (clean_lbl, bid))
-            elif action == "add_image":
-                slot = str(body.get("slot") or "decoction")
-                mode = str(body.get("mode") or "append")
-                raw_lbl = str(body.get("new_label") or "").strip()
-                clean_lbl = "".join(ch for ch in raw_lbl if ch not in '/\\:*?"<>|【】[]').strip()
-                if not clean_lbl:
-                    raise ValueError("图片名称不能为空")
-                self.atlas_img_dir.mkdir(parents=True, exist_ok=True)
-                cur_fn = row["plate_img"] if slot == "plate" else row["decoction_img"]
-                new_fn = f"{clean_lbl}.jpg"
-                out_path = self.atlas_img_dir / new_fn
-                # Avoid clobbering existing files (unless explicitly replacing same filename)
-                if out_path.exists() and not (mode == "replace" and new_fn == cur_fn):
-                    seq = 2
-                    while (self.atlas_img_dir / f"{clean_lbl}_{seq}.jpg").exists():
-                        seq += 1
-                    new_fn = f"{clean_lbl}_{seq}.jpg"
-                    out_path = self.atlas_img_dir / new_fn
-
-                if body.get("pdf_crop"):
-                    pc = body["pdf_crop"]
-                    vol = int(pc["vol"])
-                    page = int(pc["page"])
-                    bb = [float(x) for x in pc["bbox"]]
-                    raw_jpg = self.render_pdf_page(vol, page)
-                    with Image.open(io.BytesIO(raw_jpg)) as im:
-                        w, h = im.size
-                        x1 = max(0, min(w - 2, int(round(bb[0] * w))))
-                        y1 = max(0, min(h - 2, int(round(bb[1] * h))))
-                        x2 = max(x1 + 4, min(w, int(round(bb[2] * w))))
-                        y2 = max(y1 + 4, min(h, int(round(bb[3] * h))))
-                        im.crop((x1, y1, x2, y2)).convert("RGB").save(out_path, format="JPEG", quality=90)
-                elif body.get("image_b64"):
-                    b64 = str(body["image_b64"])
-                    if "," in b64:
-                        b64 = b64.split(",", 1)[1]
-                    raw_bytes = base64.b64decode(b64)
-                    with Image.open(io.BytesIO(raw_bytes)) as im:
-                        im.convert("RGB").save(out_path, format="JPEG", quality=90)
-                else:
-                    raise ValueError("请提供原书框选区域或本地图片")
-
-                if mode == "append" and cur_fn:
-                    extras = json.loads(row["extra_images_json"] or "[]")
-                    extras.append({"slot": slot, "img": new_fn, "label": clean_lbl})
-                    kb.conn.execute("UPDATE book_monographs SET extra_images_json = ? WHERE book_id = ?", (json.dumps(extras, ensure_ascii=False), bid))
-                elif slot == "plate":
-                    kb.conn.execute("UPDATE book_monographs SET plate_img = ?, plate_label = ? WHERE book_id = ?", (new_fn, clean_lbl, bid))
-                elif slot == "decoction":
-                    kb.conn.execute("UPDATE book_monographs SET decoction_img = ?, decoction_label = ? WHERE book_id = ?", (new_fn, clean_lbl, bid))
-                else:
-                    raise ValueError(f"Invalid slot: {slot}")
-            else:
-                raise ValueError(f"Unknown action: {action}")
-
-            kb.conn.commit()
-            updated = dict(kb.conn.execute(
-                "SELECT book_id, plate_img, plate_label, decoction_img, decoction_label FROM book_monographs WHERE book_id = ?",
-                (bid,),
-            ).fetchone())
-            ver = int(self.kb_path.stat().st_mtime)
-            updated["plate_url"] = f"/atlas-img/{quote(updated['plate_img'])}?v={ver}" if updated["plate_img"] else None
-            updated["decoction_url"] = f"/atlas-img/{quote(updated['decoction_img'])}?v={ver}" if updated["decoction_img"] else None
-            return {"ok": True, "item": updated}
-        finally:
-            kb.close()
-
-    def _pdf_volume_map(self) -> Dict[int, Path]:
-        pdf_dir = PROJECT_ROOT / "中国药典中药材及饮片彩色图鉴共6卷"
-        out: Dict[int, Path] = {}
-        if not pdf_dir.is_dir():
-            return out
-        for idx, p in enumerate(sorted(x for x in pdf_dir.iterdir() if x.suffix.lower() == ".pdf"), start=1):
-            m = re.search(r"第(\d+)卷", p.name)
-            vol = int(m.group(1)) if m else idx
-            out[vol] = p
-        return out
-
-    def render_pdf_page(self, vol: int, page: int) -> bytes:
-        vols = self._pdf_volume_map()
-        pdf_path = vols.get(vol)
-        if not pdf_path or not pdf_path.is_file():
-            raise FileNotFoundError(f"PDF Volume {vol} not found")
-        if page < 1:
-            raise ValueError("Page must be >= 1")
-        cache_dir = Path("/tmp/herbid_pdf_cache")
-        cache_dir.mkdir(parents=True, exist_ok=True)
-        out_jpg = cache_dir / f"v{vol}_p{page}.jpg"
-        if out_jpg.is_file() and out_jpg.stat().st_size > 1000:
-            return out_jpg.read_bytes()
-        bin_path = Path("/tmp/herbid_pdf_page")
-        if not bin_path.is_file():
-            swift_src = PROJECT_ROOT / "scripts" / "render_pdf_page.swift"
-            Path("/tmp/swift-cache").mkdir(parents=True, exist_ok=True)
-            subprocess.run(
-                ["swiftc", "-O", "-module-cache-path", "/tmp/swift-cache", str(swift_src), "-o", str(bin_path)],
-                check=True,
-            )
-        subprocess.run([str(bin_path), str(pdf_path), str(page), str(out_jpg), "1150"], check=True)
-        return out_jpg.read_bytes()
-
-    def rename_items(self) -> Dict[str, Any]:
-        kb = PharmacopoeiaKB(self.kb_path)
-        rows = kb.conn.execute(
-            """SELECT book_id, name_zh, group_code, group_name, origin_species,
-                      vol, text_page, plate_page, plate_img, plate_label,
-                      decoction_img, decoction_label, extra_images_json
-               FROM book_monographs ORDER BY vol, text_page, book_id"""
-        ).fetchall()
-        kb.close()
-        state = self._load_review_state()
-        ver = int(self.kb_path.stat().st_mtime) if self.kb_path.is_file() else 0
-        # Build flat list of (plate + decoction) image tasks ordered by (vol, target_page, slot)
-        items: List[Dict[str, Any]] = []
-        for r in rows:
-            bid = r["book_id"]
-            vol = r["vol"] or 1
-            tp = r["text_page"]
-            pp = r["plate_page"]
-            if r["plate_img"]:
-                tpage = pp or tp or 1
-                key = f"{bid}:plate"
-                st = state.get(key) or {}
-                fn = r["plate_img"]
-                items.append({
-                    "key": key,
-                    "book_id": bid,
-                    "name_zh": r["name_zh"],
-                    "group_name": r["group_name"],
-                    "origin_species": r["origin_species"] or "",
-                    "slot": "plate",
-                    "slot_zh": "来源图",
-                    "filename": fn,
-                    "label": r["plate_label"] or Path(fn).stem,
-                    "img_url": f"/atlas-img/{quote(fn)}?v={ver}",
-                    "vol": vol,
-                    "target_page": tpage,
-                    "text_page": tp,
-                    "plate_page": pp,
-                    "done": st.get("status") == "ok",
-                })
-            if r["decoction_img"]:
-                # Decoction photos live on text_page when text_page exists, otherwise plate_page
-                tpage = tp or pp or 1
-                key = f"{bid}:decoction"
-                st = state.get(key) or {}
-                fn = r["decoction_img"]
-                items.append({
-                    "key": key,
-                    "book_id": bid,
-                    "name_zh": r["name_zh"],
-                    "group_name": r["group_name"],
-                    "origin_species": r["origin_species"] or "",
-                    "slot": "decoction",
-                    "slot_zh": "饮片图",
-                    "extra_idx": None,
-                    "filename": fn,
-                    "label": r["decoction_label"] or Path(fn).stem,
-                    "img_url": f"/atlas-img/{quote(fn)}?v={ver}",
-                    "vol": vol,
-                    "target_page": tpage,
-                    "text_page": tp,
-                    "plate_page": pp,
-                    "done": st.get("status") == "ok",
-                })
-            extras = json.loads(r["extra_images_json"] or "[]") if r["extra_images_json"] else []
-            for eidx, ex in enumerate(extras):
-                fn = ex.get("img")
-                if not fn:
-                    continue
-                eslot = ex.get("slot", "decoction")
-                tpage = (pp or tp or 1) if eslot == "plate" else (tp or pp or 1)
-                key = f"{bid}:extra:{eidx}"
-                st = state.get(key) or {}
-                items.append({
-                    "key": key,
-                    "book_id": bid,
-                    "name_zh": r["name_zh"],
-                    "group_name": r["group_name"],
-                    "origin_species": r["origin_species"] or "",
-                    "slot": eslot,
-                    "slot_zh": ("来源图" if eslot == "plate" else "饮片图") + f" #{eidx + 2}",
-                    "extra_idx": eidx,
-                    "filename": fn,
-                    "label": ex.get("label") or Path(fn).stem,
-                    "img_url": f"/atlas-img/{quote(fn)}?v={ver}",
-                    "vol": vol,
-                    "target_page": tpage,
-                    "text_page": tp,
-                    "plate_page": pp,
-                    "done": st.get("status") == "ok",
-                })
-        all_herbs = [
-            {
-                "book_id": r["book_id"],
-                "name_zh": r["name_zh"],
-                "vol": r["vol"] or 1,
-                "text_page": r["text_page"],
-                "plate_page": r["plate_page"],
-                "has_plate": bool(r["plate_img"]),
-                "has_dec": bool(r["decoction_img"]),
-            }
-            for r in rows
-        ]
-        items.sort(key=lambda x: (x["vol"], x["target_page"], 0 if x["slot"] == "decoction" else 1, x["book_id"]))
-        return {"total": len(items), "items": items, "all_herbs": all_herbs}
-
 
 def make_handler(svc: HerbIDService):
     class Handler(BaseHTTPRequestHandler):
@@ -1175,20 +814,6 @@ def make_handler(svc: HerbIDService):
             p = urlparse(self.path)
             if p.path in {"/", "/index.html"}:
                 raw = (STATIC_DIR / "index.html").read_bytes()
-                self.send_response(HTTPStatus.OK)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(raw)))
-                self.end_headers()
-                self.wfile.write(raw)
-            elif p.path in {"/review", "/review.html"}:
-                raw = (STATIC_DIR / "review.html").read_bytes()
-                self.send_response(HTTPStatus.OK)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(raw)))
-                self.end_headers()
-                self.wfile.write(raw)
-            elif p.path in {"/rename", "/rename.html"}:
-                raw = (STATIC_DIR / "rename.html").read_bytes()
                 self.send_response(HTTPStatus.OK)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(raw)))
@@ -1236,24 +861,6 @@ def make_handler(svc: HerbIDService):
                 self.wfile.write(raw)
             elif p.path == "/v1/health":
                 self._json(200, {**svc.health(), "vlm_enabled": self._vlm_enabled()})
-            elif p.path == "/v1/review/list":
-                self._json(200, svc.review_list())
-            elif p.path == "/v1/rename/items":
-                self._json(200, svc.rename_items())
-            elif p.path == "/v1/pdf/page":
-                qs = parse_qs(p.query)
-                try:
-                    vol = int(qs.get("vol", ["1"])[0])
-                    pg = int(qs.get("page", ["1"])[0])
-                    raw = svc.render_pdf_page(vol, pg)
-                    self.send_response(HTTPStatus.OK)
-                    self.send_header("Content-Type", "image/jpeg")
-                    self.send_header("Cache-Control", "public, max-age=86400")
-                    self.send_header("Content-Length", str(len(raw)))
-                    self.end_headers()
-                    self.wfile.write(raw)
-                except Exception as exc:
-                    self._json(404, {"error": f"{type(exc).__name__}: {exc}"})
             elif p.path == "/v1/kb/search":
                 qs = parse_qs(p.query)
                 show_all = qs.get("all", ["0"])[0] in {"1", "true", "yes"}
@@ -1304,8 +911,6 @@ def make_handler(svc: HerbIDService):
                     self._json(200, svc.identify(body))
                 elif p.path == "/v1/feedback":
                     self._json(200, svc.feedback(body))
-                elif p.path == "/v1/review/action":
-                    self._json(200, svc.review_action(body))
                 else:
                     self._json(404, {"error": "Not found"})
             except Exception as exc:
