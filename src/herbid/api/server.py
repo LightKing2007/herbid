@@ -8,99 +8,36 @@ import datetime
 import io
 import json
 import os
-import tempfile
+import threading
 import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Dict, List, Optional
-from urllib.parse import parse_qs, quote, unquote, urlparse
+from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import parse_qs, unquote, urlparse
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageOps
 
 from herbid.config import PROJECT_ROOT
 from herbid.decision.fusion import R0FusionEngine, VisionCandidate
 from herbid.knowledge.kb import PharmacopoeiaKB
+from herbid.knowledge.unified import search_catalog
+from herbid.vision.bundle_io import discover_safe_bundles, resolve_bundle_path
 from herbid.vision.single_image import DEFAULT_BUNDLE_DIR, SingleImageHerbIdentifier
 from herbid.vlm.client import OpenAICompatibleVLMClient
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-DEFAULT_DATASET_KEY = "v5_1_dinov3_320_r16_lora_wise70"
-
-_CANONICAL_EXACT = {
-    "虫草": "冬虫夏草",
-    "人参切片": "人参",
-    "北沙参块": "北沙参",
-    "天麻块": "天麻",
-    "当归尾": "当归",
-    "黑顺片": "附子",
-    "白附片": "附子",
-    "生附子": "附子",
-    "生半夏": "半夏",
-    "姜半夏": "半夏",
-    "法半夏": "半夏",
-    "清半夏": "半夏",
-    "生天南星": "天南星",
-    "制天南星": "天南星",
-    "生川乌": "川乌",
-    "制川乌": "川乌",
-    "生草乌": "草乌",
-    "制草乌": "草乌",
-    "生白附子": "白附子",
-    "制白附子": "白附子",
-    "生狼毒": "狼毒",
-    "生甘遂": "甘遂",
-    "醋甘遂": "甘遂",
-    "炮姜": "干姜",
-    "生地黄": "地黄",
-    "熟地黄": "地黄",
-    "酒苁蓉": "肉苁蓉",
-    "山萸肉": "山茱萸",
-    "白蔻": "豆蔻",
-    "枯矾": "白矾",
-    "侧柏炭": "侧柏叶",
-    "槐米": "槐花",
-    "盐益智仁": "益智仁",
-    "蕤仁rui": "蕤仁",
-    "生藤黄": "藤黄",
-    "炒白芥子": "白芥子",
-    "炒莱菔子": "莱菔子",
-    "炒六神曲": "六神曲",
-    "焦六神曲": "六神曲",
-    "千金子霜": "千金子",
-    "巴豆霜": "巴豆",
-    "燀桃仁": "桃仁",
-    "燀苦杏仁": "苦杏仁",
-    "煅牡蛎": "牡蛎",
-    "煅龙骨": "龙骨",
-    "烫水蛭": "水蛭",
-    "蜜麻黄": "麻黄",
-}
-_CANONICAL_PREFIXES = ("麸炒", "土炒", "米炒", "清炒", "炒焦", "炒黄", "熟", "炒", "炙", "酒", "醋", "盐", "姜", "蜜", "制", "煅", "烫", "燀", "焦")
-_CANONICAL_PROTECTED = {
-    "生姜", "姜黄", "青皮", "清风藤", "白附子", "甜杏仁", "苦杏仁", "桃仁",
-    "郁李仁", "酸枣仁", "柏子仁", "薏苡仁", "砂仁", "益智仁", "麻黄根",
-    "桑白皮", "地骨皮", "牡丹皮", "五加皮", "陈皮", "厚朴", "黄柏", "杜仲", "肉桂", "桂枝",
-}
-_PURE_TYPO_ALIASES = {"蕤仁rui", "虫草"}
-_RISK_RANK = {"TOXIC": 3, "HIGH": 2, "NORMAL": 1}
+DEFAULT_DATASET_KEY = "herbid_v5.2_dinov3b_320_439cls"
 
 
-def _canonical_name(name_zh: str, all_names: set) -> str:
-    if name_zh in _CANONICAL_EXACT:
-        return _CANONICAL_EXACT[name_zh]
-    if name_zh in _CANONICAL_PROTECTED:
-        return name_zh
-    for pre in _CANONICAL_PREFIXES:
-        if name_zh.startswith(pre) and len(name_zh) > len(pre) + 1:
-            cand = name_zh[len(pre):]
-            if cand in all_names:
-                return cand
-    if name_zh.endswith("炭") and len(name_zh) > 2:
-        cand = name_zh[:-1]
-        if cand in all_names:
-            return cand
-    return name_zh
+def _decode_b64_image(body: Dict[str, Any]) -> Image.Image:
+    b64 = str(body.get("image_b64", ""))
+    if "," in b64 and b64.startswith("data:"):
+        b64 = b64.split(",", 1)[1]
+    raw = base64.b64decode(b64)
+    with Image.open(io.BytesIO(raw)) as im:
+        return ImageOps.exif_transpose(im).convert("RGB").copy()
 
 
 def _thumb_data_url(path: Path, max_side: int = 240) -> Optional[str]:
@@ -126,98 +63,76 @@ class HerbIDService:
         self.vlm_model = vlm_model
         self.vlm_key = vlm_key
         self.kb_path = PROJECT_ROOT / "data" / "herbid_kb.sqlite3"
-        self.atlas_index_path = PROJECT_ROOT / "data" / "atlas" / "atlas_index.json"
-        self.atlas_extras_path = PROJECT_ROOT / "data" / "atlas" / "atlas_extras.json"
         self.atlas_img_dir = PROJECT_ROOT / "data" / "atlas" / "images"
-        self._atlas_cache: Dict[str, Any] = {}
-        self._atlas_mtime: float = -1.0
-        self._extras_cache: List[Dict[str, Any]] = []
-        self._extras_mtime: float = -1.0
         self.feedback_log = PROJECT_ROOT / "experiments" / "feedback_log.jsonl"
         self._idents: Dict[str, SingleImageHerbIdentifier] = {}
+        self._kb_lock = threading.Lock()
+        self._kb: Optional[PharmacopoeiaKB] = None
+        self._kb_mtime: float = -1.0
 
-        kb = PharmacopoeiaKB(self.kb_path)
+        kb = self._get_kb()
         if kb.conn.execute("SELECT COUNT(*) FROM herbs").fetchone()[0] == 0:
             kb.seed_all()
-        kb.close()
+
+    def _get_kb(self) -> PharmacopoeiaKB:
+        mtime = self.kb_path.stat().st_mtime if self.kb_path.is_file() else -1.0
+        with self._kb_lock:
+            if self._kb is None or mtime != self._kb_mtime:
+                if self._kb is not None:
+                    try:
+                        self._kb.close()
+                    except Exception:
+                        pass
+                self._kb = PharmacopoeiaKB(self.kb_path)
+                self._kb_mtime = mtime
+            return self._kb
 
     def list_bundles(self) -> List[Dict[str, Any]]:
-        items = []
-        if DEFAULT_BUNDLE_DIR.is_dir():
-            for p in sorted(DEFAULT_BUNDLE_DIR.glob("*_dinov2_single_image.pkl")):
-                ds = p.name.replace("_dinov2_single_image.pkl", "")
-                items.append({"dataset": ds, "filename": p.name, "size_mb": round(p.stat().st_size / 1048576, 2)})
-        # 优先把最强的 V5.1 主力模型排在最前面
-        priority = {
-            DEFAULT_DATASET_KEY: 0,
-            "v5_dinov3_base_lora_wise100": 1,
-            "unified_all_base_lora": 2,
-            "unified_all_base": 3,
-            "unified_all": 4,
-        }
-        items.sort(key=lambda x: (priority.get(x["dataset"], 5), x["dataset"]))
+        items = [
+            {k: v for k, v in item.items() if k != "path"}
+            for item in discover_safe_bundles(DEFAULT_BUNDLE_DIR)
+        ]
+        # 默认主力模型置顶，其余按版本号倒序（v5.2 > v5.1 > v5.0 > v4.0）
+        items = [x for x in items if x["dataset"] == DEFAULT_DATASET_KEY] + sorted(
+            [x for x in items if x["dataset"] != DEFAULT_DATASET_KEY],
+            key=lambda x: x["dataset"],
+            reverse=True,
+        )
         return items
 
     def _get_ident(self, dataset: str) -> SingleImageHerbIdentifier:
         if dataset not in self._idents:
-            p = DEFAULT_BUNDLE_DIR / f"{dataset}_dinov2_single_image.pkl"
-            if not p.is_file():
-                raise FileNotFoundError(f"未找到模型包：{p.name}")
+            p = resolve_bundle_path(DEFAULT_BUNDLE_DIR / dataset)
+            if not p.is_dir() and not p.is_file():
+                p_legacy = DEFAULT_BUNDLE_DIR / f"{dataset}.pkl"
+                if p_legacy.is_file():
+                    p = p_legacy
+                else:
+                    raise FileNotFoundError(f"未找到模型包：{dataset}")
             self._idents[dataset] = SingleImageHerbIdentifier(p)
         return self._idents[dataset]
 
-    def _get_atlas_index(self) -> Dict[str, Any]:
-        if not self.atlas_index_path.is_file():
-            return {}
-        try:
-            mtime = self.atlas_index_path.stat().st_mtime
-            if mtime != self._atlas_mtime:
-                self._atlas_cache = json.loads(self.atlas_index_path.read_text(encoding="utf-8"))
-                self._atlas_mtime = mtime
-            return self._atlas_cache
-        except Exception:
-            return self._atlas_cache
-
-    def _get_atlas_extras(self) -> List[Dict[str, Any]]:
-        if not self.atlas_extras_path.is_file():
-            return []
-        try:
-            mtime = self.atlas_extras_path.stat().st_mtime
-            if mtime != self._extras_mtime:
-                self._extras_cache = json.loads(self.atlas_extras_path.read_text(encoding="utf-8"))
-                self._extras_mtime = mtime
-            return self._extras_cache
-        except Exception:
-            return self._extras_cache
-
     def health(self) -> Dict[str, Any]:
-        kb = PharmacopoeiaKB(self.kb_path)
+        kb = self._get_kb()
         c = kb.conn.cursor()
-        has_book = c.execute(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='book_monographs'"
-        ).fetchone() is not None
-        if has_book:
-            total_herbs = c.execute("SELECT COUNT(*) FROM book_monographs").fetchone()[0]
-            toxic_herbs = c.execute("SELECT COUNT(*) FROM book_monographs WHERE risk_level = 'TOXIC'").fetchone()[0]
-            atlas_with_img = c.execute(
-                "SELECT COUNT(*) FROM book_monographs WHERE plate_img IS NOT NULL OR decoction_img IS NOT NULL"
-            ).fetchone()[0]
-        else:
-            atlas = self._get_atlas_index()
-            total_herbs = c.execute("SELECT COUNT(*) FROM herbs").fetchone()[0]
-            toxic_herbs = c.execute("SELECT COUNT(*) FROM herbs WHERE risk_level = 'TOXIC'").fetchone()[0]
-            atlas_with_img = sum(1 for v in atlas.values() if v.get("decoction_img") or v.get("plate_img"))
+        total_herbs, toxic_herbs, atlas_with_img, articles = c.execute(
+            """SELECT count(*), sum(risk_level='TOXIC'),
+               sum(plate_img IS NOT NULL OR decoction_img IS NOT NULL
+                   OR json_extract(provenance_json,'$.diagram') IS NOT NULL), sum(has_monograph)
+               FROM herb_catalog"""
+        ).fetchone()
         stats = {
             "total_herbs": total_herbs,
+            "total_specs": c.execute("SELECT count(*) FROM herbs").fetchone()[0],
+            "monographs": articles,
             "total_traits": c.execute("SELECT COUNT(*) FROM herb_traits").fetchone()[0],
             "total_confusable_pairs": c.execute("SELECT COUNT(*) FROM confusable_pairs").fetchone()[0],
             "toxic_herbs": toxic_herbs,
             "atlas_with_images": atlas_with_img,
         }
-        kb.close()
         return {
             "status": "ok",
-            "schema_standard": "HerbID-STD-00 v1.0",
+            "schema_standard": "HerbID-HB v3",
             "kb_stats": stats,
             "available_datasets": self.list_bundles(),
             "vlm_model": self.vlm_model,
@@ -233,458 +148,38 @@ class HerbIDService:
         show_all: bool = False,
         dedup: bool = False,
     ) -> Dict[str, Any]:
-        kb = PharmacopoeiaKB(self.kb_path)
-        where = " WHERE 1=1"
-        params: List[Any] = []
-        if q.strip():
-            like = f"%{q.strip()}%"
-            where += (
-                " AND (name_zh LIKE ? OR herb_id LIKE ? OR processing_method LIKE ?"
-                " OR herb_id IN (SELECT herb_id FROM herb_traits WHERE expected_values LIKE ?))"
-            )
-            params.extend([like, like, like, like])
-        if part_code.strip():
-            where += " AND part_code = ?"
-            params.append(part_code.strip())
-        if risk_level.strip():
-            where += " AND risk_level = ?"
-            params.append(risk_level.strip())
+        kb = self._get_kb()
+        return search_catalog(kb.conn, self.kb_path.stat().st_mtime_ns, q, part_code,
+                              risk_level, page, page_size, show_all, dedup)
 
-        total = kb.conn.execute("SELECT COUNT(*) FROM herbs" + where, params).fetchone()[0]
-        page = max(1, page)
-        page_size = max(1, min(page_size, 1000))
-
-        if show_all:
-            rows = kb.conn.execute("SELECT * FROM herbs" + where + " ORDER BY herb_id", params).fetchall()
-            total_pages = 1
-            page = 1
-        else:
-            total_pages = max(1, (total + page_size - 1) // page_size)
-            page = min(page, total_pages)
-            offset = (page - 1) * page_size
-            rows = kb.conn.execute(
-                "SELECT * FROM herbs" + where + " ORDER BY herb_id LIMIT ? OFFSET ?",
-                params + [page_size, offset],
-            ).fetchall()
-
-        id_set = [r["herb_id"] for r in rows]
-        traits_map: Dict[str, Dict[str, List[str]]] = {hid: {} for hid in id_set}
-        conf_map: Dict[str, List[str]] = {hid: [] for hid in id_set}
-        if id_set:
-            placeholders = ",".join("?" for _ in id_set)
-            for tr in kb.conn.execute(
-                f"SELECT herb_id, trait_key, expected_values FROM herb_traits WHERE herb_id IN ({placeholders})",
-                id_set,
-            ).fetchall():
-                if tr["trait_key"] == "part_category":
-                    continue
-                vals = json.loads(tr["expected_values"]) if tr["expected_values"] else []
-                traits_map[tr["herb_id"]][tr["trait_key"]] = vals
-
-            name_by_id = {
-                r["herb_id"]: r["name_zh"]
-                for r in kb.conn.execute("SELECT herb_id, name_zh FROM herbs").fetchall()
-            }
-            for cp in kb.conn.execute("SELECT herb_a, herb_b FROM confusable_pairs").fetchall():
-                a, b = cp["herb_a"], cp["herb_b"]
-                if a in conf_map:
-                    conf_map[a].append(name_by_id.get(b, b))
-                if b in conf_map:
-                    conf_map[b].append(name_by_id.get(a, a))
-
-        all_names = {r["name_zh"] for r in kb.conn.execute("SELECT name_zh FROM herbs").fetchall()}
-        atlas_map = self._get_atlas_index()
-        atlas_ver = int(self._atlas_mtime) if self._atlas_mtime > 0 else 0
-
-        def build_atlas_info(hid: str) -> Optional[Dict[str, Any]]:
-            a_raw = atlas_map.get(hid)
-            if not a_raw:
-                return None
-            dec = a_raw.get("decoction_img")
-            plt = a_raw.get("plate_img")
-            return {
-                "atlas_name": a_raw.get("atlas_name", ""),
-                "match_mode": a_raw.get("match_mode", ""),
-                "latin_name": a_raw.get("latin_name", ""),
-                "vol": a_raw.get("vol"),
-                "text_page": a_raw.get("text_page"),
-                "plate_page": a_raw.get("plate_page"),
-                "decoction_img": f"/atlas-img/{quote(dec)}?v={atlas_ver}" if dec else None,
-                "decoction_label": a_raw.get("decoction_label") or "",
-                "plate_img": f"/atlas-img/{quote(plt)}?v={atlas_ver}" if plt else None,
-                "plate_label": a_raw.get("plate_label") or "",
-                "sections": a_raw.get("sections") or {},
-            }
-
-        raw_items = []
-        for r in rows:
-            hid = r["herb_id"]
-            raw_items.append({
-                "herb_id": hid,
-                "name_zh": r["name_zh"],
-                "part_code": r["part_code"],
-                "part_category": r["part_category"],
-                "processing_method": r["processing_method"],
-                "risk_level": r["risk_level"],
-                "traits": traits_map.get(hid, {}),
-                "confusable_with": conf_map.get(hid, []),
-                "atlas": build_atlas_info(hid),
+    def _build_candidates_and_refs(
+        self,
+        ident: SingleImageHerbIdentifier,
+        vpred: Any,
+        kb: PharmacopoeiaKB,
+        include_refs: bool = True,
+    ) -> Tuple[List[Dict[str, Any]], List[VisionCandidate], List[Dict[str, Any]]]:
+        vis_cands_ui: List[Dict[str, Any]] = []
+        vcands: List[VisionCandidate] = []
+        for c in vpred.candidates:
+            h = kb.get_herb_by_latin_or_name(c["name"])
+            hid = h.herb_id if h else c["name"]
+            nzh = h.name_zh if h else c["name"]
+            vis_cands_ui.append({
+                "herb_id": hid, "name_zh": nzh,
+                "fused_prob": c["fused_prob"],
+                "classifier_prob": c["classifier_prob"],
+                "retrieval_prob": c["retrieval_prob"],
             })
-
-        if dedup and show_all:
-            has_book = kb.conn.execute(
-                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='book_monographs'"
-            ).fetchone() is not None
-            if has_book:
-                brows = kb.conn.execute(
-                    "SELECT * FROM book_monographs ORDER BY group_code, book_id"
-                ).fetchall()
-                kb_ver = int(self.kb_path.stat().st_mtime) if self.kb_path.is_file() else atlas_ver
-                items = []
-                for br in brows:
-                    dec = br["decoction_img"]
-                    plt = br["plate_img"]
-                    traits = json.loads(br["traits_json"] or "{}")
-                    sections = json.loads(br["sections_json"] or "{}")
-                    kb_ids = json.loads(br["kb_herb_ids_json"] or "[]")
-                    aliases = json.loads(br["aliases_json"] or "[]")
-                    confs = json.loads(br["confusable_json"] or "[]")
-                    extras_raw = json.loads(br["extra_images_json"] or "[]") if "extra_images_json" in br.keys() else []
-                    extra_images = [
-                        {
-                            "slot": e.get("slot", "decoction"),
-                            "label": e.get("label") or Path(e["img"]).stem,
-                            "url": f"/atlas-img/{quote(e['img'])}?v={kb_ver}",
-                        }
-                        for e in extras_raw
-                        if e.get("img")
-                    ]
-                    bid = br["book_id"]
-                    items.append({
-                        "herb_id": bid,
-                        "alias_ids": [bid, *kb_ids],
-                        "name_zh": br["name_zh"],
-                        "aliases": aliases,
-                        "part_code": br["part_code"],
-                        "part_category": br["part_category"],
-                        "medicinal_part": br["medicinal_part"] or br["part_category"],
-                        "dimensions_text": br["dimensions_text"] or "",
-                        "toxicity_note": br["toxicity_note"] or "",
-                        "processing_method": br["processing_method"],
-                        "processing_summary": br["processing_method"],
-                        "risk_level": br["risk_level"],
-                        "traits": traits,
-                        "specs": [{
-                            "herb_id": bid,
-                            "name_zh": br["name_zh"],
-                            "processing_method": br["processing_method"],
-                            "risk_level": br["risk_level"],
-                            "traits": traits,
-                        }],
-                        "confusable_with": confs,
-                        "atlas": {
-                            "atlas_name": br["name_zh"],
-                            "match_mode": "book_synced",
-                            "latin_name": br["latin_name"],
-                            "vol": br["vol"],
-                            "text_page": br["text_page"],
-                            "plate_page": br["plate_page"],
-                            "decoction_img": f"/atlas-img/{quote(dec)}?v={kb_ver}" if dec else None,
-                            "decoction_label": br["decoction_label"] or "",
-                            "plate_img": f"/atlas-img/{quote(plt)}?v={kb_ver}" if plt else None,
-                            "plate_label": br["plate_label"] or "",
-                            "extra_images": extra_images,
-                            "sections": sections,
-                        },
-                    })
-                kb.close()
-                return {
-                    "total": len(items),
-                    "raw_total": len(items),
-                    "page": 1,
-                    "page_size": len(items),
-                    "total_pages": 1,
-                    "count": len(items),
-                    "items": items,
-                }
-            grouped: Dict[str, List[Dict[str, Any]]] = {}
-            for it in raw_items:
-                cname = _canonical_name(it["name_zh"], all_names)
-                grouped.setdefault(cname, []).append(it)
-
-            items = []
-            for cname, members in grouped.items():
-                # Choose primary member: prefer exact canonical name, then mid=0, then has atlas, then herb_id
-                def _pri(m: Dict[str, Any]) -> tuple:
-                    mid = m["herb_id"].split("-")[2] if len(m["herb_id"].split("-")) >= 4 else "9"
-                    return (
-                        0 if m["name_zh"] == cname else 1,
-                        0 if mid == "0" else 1,
-                        0 if m["atlas"] else 1,
-                        m["herb_id"],
-                    )
-                members.sort(key=_pri)
-                primary = members[0]
-                best_risk = max((m["risk_level"] for m in members), key=lambda rl: _RISK_RANK.get(rl, 0))
-                best_atlas = next((m["atlas"] for m in members if m["atlas"] and (m["atlas"].get("plate_img") or m["atlas"].get("decoction_img"))), None) or next((m["atlas"] for m in members if m["atlas"]), None)
-
-                # Merge confusable names (canonicalized & deduplicated, excluding self)
-                conf_seen: List[str] = []
-                for m in members:
-                    for cn in m["confusable_with"]:
-                        cc = _canonical_name(cn, all_names)
-                        if cc != cname and cc not in conf_seen:
-                            conf_seen.append(cc)
-
-                # Distinct specs (skip pure typo/alias duplicates like 蕤仁rui / 虫草)
-                specs = []
-                spec_seen = set()
-                for m in members:
-                    if m["name_zh"] in _PURE_TYPO_ALIASES:
-                        continue
-                    key = (m["name_zh"], m["processing_method"])
-                    if key in spec_seen:
-                        continue
-                    spec_seen.add(key)
-                    specs.append({
-                        "herb_id": m["herb_id"],
-                        "name_zh": m["name_zh"],
-                        "processing_method": m["processing_method"] or "",
-                        "risk_level": m["risk_level"],
-                        "traits": m["traits"],
-                    })
-
-                alias_ids = [m["herb_id"] for m in members]
-                alias_names = [m["name_zh"] for m in members if m["name_zh"] != cname]
-                pm_summary = " / ".join(dict.fromkeys(s["processing_method"] for s in specs if s["processing_method"]))
-                items.append({
-                    "herb_id": primary["herb_id"],
-                    "alias_ids": alias_ids,
-                    "name_zh": cname,
-                    "aliases": alias_names,
-                    "part_code": primary["part_code"],
-                    "part_category": primary["part_category"],
-                    "processing_method": primary["processing_method"],
-                    "processing_summary": pm_summary,
-                    "risk_level": best_risk,
-                    "traits": primary["traits"],
-                    "specs": specs,
-                    "confusable_with": conf_seen,
-                    "atlas": best_atlas,
-                })
-            # Merge extra herbs from the 6-volume atlas (not in SQLite KB)
-            existing_names = {x["name_zh"] for x in items}
-            for ex in self._get_atlas_extras():
-                ename = ex.get("atlas_name", "")
-                if not ename or ename in existing_names:
-                    continue
-                existing_names.add(ename)
-                dec = ex.get("decoction_img")
-                plt = ex.get("plate_img")
-                items.append({
-                    "herb_id": ex["herb_id"],
-                    "alias_ids": [ex["herb_id"]],
-                    "name_zh": ename,
-                    "aliases": [],
-                    "part_code": ex.get("part_code", "03"),
-                    "part_category": ex.get("part_category", "全草类"),
-                    "processing_method": "药典图鉴收录",
-                    "processing_summary": ex.get("part_category", "药典图鉴收录"),
-                    "risk_level": "NORMAL",
-                    "traits": {},
-                    "specs": [{
-                        "herb_id": ex["herb_id"],
-                        "name_zh": ename,
-                        "processing_method": "药典图鉴收录",
-                        "risk_level": "NORMAL",
-                        "traits": {},
-                    }],
-                    "confusable_with": [],
-                    "atlas": {
-                        "atlas_name": ename,
-                        "match_mode": "atlas_only",
-                        "latin_name": ex.get("latin_name", ""),
-                        "vol": ex.get("vol"),
-                        "text_page": ex.get("text_page"),
-                        "plate_page": ex.get("plate_page"),
-                        "decoction_img": f"/atlas-img/{quote(dec)}?v={atlas_ver}" if dec else None,
-                        "decoction_label": ex.get("decoction_label") or "",
-                        "plate_img": f"/atlas-img/{quote(plt)}?v={atlas_ver}" if plt else None,
-                        "plate_label": ex.get("plate_label") or "",
-                        "sections": ex.get("sections") or {},
-                    },
-                })
-            items.sort(key=lambda x: (x["part_code"], x["herb_id"]))
-            kb.close()
-            return {
-                "total": len(items),
-                "raw_total": total,
-                "page": 1,
-                "page_size": len(items),
-                "total_pages": 1,
-                "count": len(items),
-                "items": items,
-            }
-
-        items = raw_items
-        kb.close()
-        return {
-            "total": total,
-            "raw_total": total,
-            "page": page,
-            "page_size": len(items) if show_all else page_size,
-            "total_pages": total_pages,
-            "count": len(items),
-            "items": items,
-        }
-
-    def identify(self, body: Dict[str, Any]) -> Dict[str, Any]:
-        b64 = str(body.get("image_b64", ""))
-        if "," in b64 and b64.startswith("data:"):
-            b64 = b64.split(",", 1)[1]
-        raw = base64.b64decode(b64)
-        suffix = Path(str(body.get("filename", "upload.jpg"))).suffix.lower()
-        if suffix not in {".jpg", ".jpeg", ".png", ".webp", ".bmp"}:
-            suffix = ".jpg"
-
-        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tf:
-            tf.write(raw)
-            tmp = Path(tf.name)
-
-        t0 = time.perf_counter()
-        try:
-            ds = str(body.get("dataset") or DEFAULT_DATASET_KEY)
-            ident = self._get_ident(ds)
-            vpred = ident.predict(tmp, run_qc=bool(body.get("run_qc", True)), top_k=5)
-            if vpred.decision_state == "RETAKE_IMAGE":
-                return {
-                    "dataset": ds, "route": "L0_QC_REJECT", "decision_state": "RETAKE_IMAGE",
-                    "reason": vpred.reason, "vlm_called": False, "vlm_fallback_reason": None,
-                    "extracted_traits": None, "candidates": [], "nearest_references": [],
-                    "vision_latency_ms": vpred.latency_ms,
-                    "total_latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-                }
-
-            kb = PharmacopoeiaKB(self.kb_path)
-            vcands = []
-            for c in vpred.candidates:
-                h = kb.get_herb_by_latin_or_name(c["name"])
-                vcands.append(VisionCandidate(
-                    herb_id=h.herb_id if h else c["name"],
-                    name_zh=h.name_zh if h else c["name"],
-                    vision_prob=float(c["classifier_prob"]),
-                    retrieval_sim=float(c["retrieval_prob"]),
-                    min_cosine_dist=float(vpred.min_cosine_dist),
-                    fused_vision_prob=float(c["fused_prob"]),
-                ))
-
-            use_vlm = bool(body.get("use_vlm", True))
-            vlm = OpenAICompatibleVLMClient(self.vlm_url, self.vlm_key, self.vlm_model) if (use_vlm and self.vlm_url) else None
-            engine = R0FusionEngine(
-                kb=kb, vlm_client=vlm, high_conf_min=0.80, margin_min=0.45,
-                fast_path_conf_min=ident.thresholds["l4_high_conf_min"],
-                fast_path_margin_min=ident.thresholds["l4_margin_min"],
-                ood_dist_max=ident.thresholds["l4_ood_distance_max"],
-            )
-            dec = engine.decide(vcands, image_path=tmp, force_vlm=bool(body.get("force_vlm", False)))
-
-            vc_map = {c.herb_id: c for c in vcands}
-            refs = []
-            if bool(body.get("include_refs", True)):
-                for ref in vpred.nearest_references[:3]:
-                    h_ref = kb.get_herb_by_latin_or_name(ref["label"])
-                    refs.append({
-                        "label": h_ref.name_zh if h_ref else ref["label"],
-                        "similarity": ref["similarity"],
-                        "thumbnail": _thumb_data_url(ident.dataset_root / ref["rel_path"]),
-                    })
-            kb.close()
-
-            return {
-                "dataset": ds, "route": dec.route, "decision_state": dec.decision_state.value,
-                "reason": dec.reason, "vlm_called": dec.vlm_called,
-                "vlm_fallback_reason": dec.vlm_fallback_reason,
-                "extracted_traits": dec.extracted_traits,
-                "min_cosine_dist": vpred.min_cosine_dist,
-                "candidates": [
-                    {
-                        "herb_id": r.herb_id, "name_zh": r.name_zh, "part_category": r.part_category,
-                        "fused_score": r.fused_score,
-                        "vision_prob": vc_map[r.herb_id].vision_prob if r.herb_id in vc_map else 0.0,
-                        "retrieval_prob": vc_map[r.herb_id].retrieval_sim if r.herb_id in vc_map else 0.0,
-                        "evidence_breakdown": r.evidence_breakdown,
-                        "conflicts": r.conflicts, "risk_level": r.risk_level,
-                    }
-                    for r in dec.candidates
-                ],
-                "nearest_references": refs,
-                "vision_latency_ms": vpred.latency_ms,
-                "total_latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-            }
-        finally:
-            tmp.unlink(missing_ok=True)
-
-    def identify_stream(self, body: Dict[str, Any], emit) -> None:
-        """Stream step-by-step NDJSON events so the frontend updates live at every layer."""
-        b64 = str(body.get("image_b64", ""))
-        if "," in b64 and b64.startswith("data:"):
-            b64 = b64.split(",", 1)[1]
-        raw = base64.b64decode(b64)
-        suffix = Path(str(body.get("filename", "upload.jpg"))).suffix.lower()
-        if suffix not in {".jpg", ".jpeg", ".png", ".webp", ".bmp"}:
-            suffix = ".jpg"
-
-        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tf:
-            tf.write(raw)
-            tmp = Path(tf.name)
-
-        t_all = time.perf_counter()
-        try:
-            ds = str(body.get("dataset") or DEFAULT_DATASET_KEY)
-            ident = self._get_ident(ds)
-            run_qc = bool(body.get("run_qc", True))
-
-            # Step 1: L0 QC
-            t0 = time.perf_counter()
-            from herbid.preprocess.qc import evaluate_image_qc
-            qc = evaluate_image_qc(tmp) if run_qc else None
-            qc_ms = round((time.perf_counter() - t0) * 1000.0, 1)
-            if qc is not None and not qc.passed:
-                reason = f"图像质控未通过：{', '.join(qc.flags)}"
-                emit({"event": "l0_qc", "passed": False, "blur_score": qc.blur_score, "reason": reason, "ms": qc_ms})
-                emit({
-                    "event": "final", "dataset": ds, "route": "L0_QC_REJECT",
-                    "decision_state": "RETAKE_IMAGE", "reason": reason,
-                    "vlm_called": False, "candidates": [], "nearest_references": [],
-                    "vision_latency_ms": 0.0, "total_latency_ms": round((time.perf_counter() - t_all) * 1000.0, 1),
-                })
-                return
-            emit({"event": "l0_qc", "passed": True, "blur_score": qc.blur_score if qc else 999.0, "ms": qc_ms})
-
-            # Step 2: L1/L2 Vision (DINOv2 dual-view + retrieval) -> emit Top-5 immediately!
-            vpred = ident.predict(tmp, run_qc=False, top_k=5)
-            kb = PharmacopoeiaKB(self.kb_path)
-            vis_cands_ui = []
-            vcands = []
-            for c in vpred.candidates:
-                h = kb.get_herb_by_latin_or_name(c["name"])
-                hid = h.herb_id if h else c["name"]
-                nzh = h.name_zh if h else c["name"]
-                vis_cands_ui.append({
-                    "herb_id": hid, "name_zh": nzh,
-                    "fused_prob": c["fused_prob"],
-                    "classifier_prob": c["classifier_prob"],
-                    "retrieval_prob": c["retrieval_prob"],
-                })
-                vcands.append(VisionCandidate(
-                    herb_id=hid, name_zh=nzh,
-                    vision_prob=float(c["classifier_prob"]),
-                    retrieval_sim=float(c["retrieval_prob"]),
-                    min_cosine_dist=float(vpred.min_cosine_dist),
-                    fused_vision_prob=float(c["fused_prob"]),
-                ))
-
-            refs = []
+            vcands.append(VisionCandidate(
+                herb_id=hid, name_zh=nzh,
+                vision_prob=float(c["classifier_prob"]),
+                retrieval_sim=float(c["retrieval_prob"]),
+                min_cosine_dist=float(vpred.min_cosine_dist),
+                fused_vision_prob=float(c["fused_prob"]),
+            ))
+        refs: List[Dict[str, Any]] = []
+        if include_refs:
             for ref in vpred.nearest_references[:3]:
                 h_ref = kb.get_herb_by_latin_or_name(ref["label"])
                 refs.append({
@@ -692,97 +187,206 @@ class HerbIDService:
                     "similarity": ref["similarity"],
                     "thumbnail": _thumb_data_url(ident.dataset_root / ref["rel_path"]),
                 })
+        return vis_cands_ui, vcands, refs
+
+    @staticmethod
+    def _format_final_candidates(dec: Any, vcands: List[VisionCandidate]) -> List[Dict[str, Any]]:
+        vc_map = {c.herb_id: c for c in vcands}
+        return [
+            {
+                "herb_id": r.herb_id, "name_zh": r.name_zh, "part_category": r.part_category,
+                "fused_score": r.fused_score,
+                "vision_prob": vc_map[r.herb_id].vision_prob if r.herb_id in vc_map else 0.0,
+                "retrieval_prob": vc_map[r.herb_id].retrieval_sim if r.herb_id in vc_map else 0.0,
+                "evidence_breakdown": r.evidence_breakdown,
+                "conflicts": r.conflicts, "risk_level": r.risk_level,
+            }
+            for r in dec.candidates
+        ]
+
+    def _resolve_candidate_ref_image(
+        self,
+        ident: SingleImageHerbIdentifier,
+        vc: VisionCandidate,
+        raw_label: str,
+        vpred: Any,
+        kb: PharmacopoeiaKB,
+    ) -> Optional[Path]:
+        # 1. Prefer official 6-volume pharmacopoeia decoction/plate image
+        atlas_ref = kb.get_atlas_ref_image(vc.herb_id, self.atlas_img_dir)
+        if atlas_ref is not None and atlas_ref.is_file():
+            return atlas_ref
+        # 2. Fallback: matching top nearest reference already retrieved
+        for ref in getattr(vpred, "nearest_references", []) or []:
+            if ref.get("label") == raw_label:
+                p = ident.dataset_root / ref["rel_path"]
+                if p.is_file():
+                    return p
+        # 3. Fallback: first valid training-bank image of this class
+        label_to_idx = {lbl: i for i, lbl in enumerate(ident.labels)}
+        cls_idx = label_to_idx.get(raw_label)
+        if cls_idx is None:
+            cls_idx = label_to_idx.get(vc.name_zh)
+        if cls_idx is not None:
+            hits = np.flatnonzero(ident.train_y == cls_idx)
+            for idx in hits[:10]:
+                p = ident.dataset_root / ident.train_paths[int(idx)]
+                if p.is_file():
+                    return p
+        return None
+
+    def _resolve_top2_ref_images(
+        self,
+        ident: SingleImageHerbIdentifier,
+        vcands: List[VisionCandidate],
+        vpred: Any,
+        kb: PharmacopoeiaKB,
+    ) -> Optional[Tuple[Path, Path]]:
+        if len(vcands) < 2:
+            return None
+        raw_a = vpred.candidates[0]["name"] if len(vpred.candidates) >= 1 else vcands[0].name_zh
+        raw_b = vpred.candidates[1]["name"] if len(vpred.candidates) >= 2 else vcands[1].name_zh
+        ref_a = self._resolve_candidate_ref_image(ident, vcands[0], raw_a, vpred, kb)
+        ref_b = self._resolve_candidate_ref_image(ident, vcands[1], raw_b, vpred, kb)
+        if ref_a is not None and ref_b is not None:
+            return (ref_a, ref_b)
+        return None
+
+    def identify(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        img = _decode_b64_image(body)
+        t0 = time.perf_counter()
+        ds = str(body.get("dataset") or DEFAULT_DATASET_KEY)
+        ident = self._get_ident(ds)
+        vpred = ident.predict(img, top_k=5)
+        kb = self._get_kb()
+        _, vcands, refs = self._build_candidates_and_refs(ident, vpred, kb, include_refs=bool(body.get("include_refs", True)))
+
+        use_vlm = bool(body.get("use_vlm", True))
+        vlm = OpenAICompatibleVLMClient(self.vlm_url, self.vlm_key, self.vlm_model) if (use_vlm and self.vlm_url) else None
+        top2_refs = self._resolve_top2_ref_images(ident, vcands, vpred, kb) if vlm is not None else None
+        engine = R0FusionEngine(
+            kb=kb, vlm_client=vlm, high_conf_min=0.80, margin_min=0.45,
+            fast_path_conf_min=ident.thresholds["l4_high_conf_min"],
+            fast_path_margin_min=ident.thresholds["l4_margin_min"],
+        )
+        dec = engine.decide(
+            vcands,
+            image_path=img,
+            force_vlm=bool(body.get("force_vlm", False)),
+            top2_ref_images=top2_refs,
+        )
+        return {
+            "dataset": ds, "route": dec.route, "decision_state": dec.decision_state.value,
+            "reason": dec.reason, "vlm_called": dec.vlm_called,
+            "vlm_fallback_reason": dec.vlm_fallback_reason,
+            "extracted_traits": dec.extracted_traits,
+            "min_cosine_dist": vpred.min_cosine_dist,
+            "candidates": self._format_final_candidates(dec, vcands),
+            "nearest_references": refs,
+            "vision_latency_ms": vpred.latency_ms,
+            "total_latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+        }
+
+    def identify_stream(self, body: Dict[str, Any], emit) -> None:
+        """Stream step-by-step NDJSON events so the frontend updates live at every layer."""
+        img = _decode_b64_image(body)
+        t_all = time.perf_counter()
+        ds = str(body.get("dataset") or DEFAULT_DATASET_KEY)
+        ident = self._get_ident(ds)
+
+        # Step 1: L1/L2 Vision (DINOv3 dual-view + retrieval) -> emit Top-5 immediately!
+        vpred = ident.predict(img, top_k=5)
+        kb = self._get_kb()
+        vis_cands_ui, vcands, refs = self._build_candidates_and_refs(ident, vpred, kb, include_refs=True)
+        emit({
+            "event": "l2_vision",
+            "candidates": vis_cands_ui,
+            "nearest_references": refs,
+            "min_cosine_dist": vpred.min_cosine_dist,
+            "ms": vpred.latency_ms,
+        })
+
+        # Step 2: Hospital-triage Fast Path vs Slow Path check
+        use_vlm = bool(body.get("use_vlm", True))
+        force_vlm = bool(body.get("force_vlm", False))
+        top1_v = vis_cands_ui[0]["fused_prob"] if vis_cands_ui else 0.0
+        top2_v = vis_cands_ui[1]["fused_prob"] if len(vis_cands_ui) > 1 else 0.0
+        margin = top1_v - top2_v
+        top1_info = kb.get_herb(vcands[0].herb_id) if vcands else None
+        is_conf = kb.has_confusable_pair([c.herb_id for c in vcands[:3]])
+        is_toxic = bool(top1_info and top1_info.risk_level == "TOXIC")
+
+        can_fast = (
+            not force_vlm and not is_toxic and not is_conf
+            and top1_v >= ident.thresholds["l4_high_conf_min"]
+            and margin >= ident.thresholds["l4_margin_min"]
+        )
+        need_vlm = (not can_fast) and (not is_toxic) and use_vlm and bool(self.vlm_url)
+        triage_reasons = []
+        if force_vlm: triage_reasons.append("已开启强制VLM演示")
+        if is_toxic: triage_reasons.append("毒性饮片强制拦截")
+        if is_conf: triage_reasons.append("命中药典易混对")
+        if top1_v < ident.thresholds["l4_high_conf_min"]: triage_reasons.append(f"视觉置信度({top1_v:.2f})低于快通道线({ident.thresholds['l4_high_conf_min']:.2f})")
+        if margin < ident.thresholds["l4_margin_min"]: triage_reasons.append(f"前两名分差({margin:.2f})小于快通道线({ident.thresholds['l4_margin_min']:.2f})")
+        emit({
+            "event": "triage",
+            "need_vlm": need_vlm,
+            "reason": "；".join(triage_reasons) if triage_reasons else "高置信且宽分差、非易混、非毒性",
+        })
+
+        # Step 3: On-demand VLM (Top-2 Differential Triptych when both refs exist, else pure-trait)
+        pre_traits = None
+        if need_vlm:
+            t_vlm = time.perf_counter()
+            vlm_cli = OpenAICompatibleVLMClient(self.vlm_url, self.vlm_key, self.vlm_model)
+            top2_refs = self._resolve_top2_ref_images(ident, vcands, vpred, kb)
+            if top2_refs is not None and len(vcands) >= 2:
+                diff_traits = kb.get_pair_diff_traits(vcands[0].herb_id, vcands[1].herb_id)
+                ta = {r.trait_key: r.expected_values for r in kb.get_traits(vcands[0].herb_id)}
+                tb = {r.trait_key: r.expected_values for r in kb.get_traits(vcands[1].herb_id)}
+                vres = vlm_cli.verify_differential(
+                    query_image=img,
+                    ref_a_image=top2_refs[0],
+                    ref_b_image=top2_refs[1],
+                    diff_traits=diff_traits,
+                    cand_a_traits=ta,
+                    cand_b_traits=tb,
+                    timeout_ms=45000,
+                )
+            else:
+                vres = vlm_cli.extract_traits(img, timeout_ms=45000)
+            vlm_ms = round((time.perf_counter() - t_vlm) * 1000.0, 1)
+            if vres.ok and vres.payload is not None:
+                pre_traits = vres.payload
             emit({
-                "event": "l2_vision",
-                "candidates": vis_cands_ui,
-                "nearest_references": refs,
-                "min_cosine_dist": vpred.min_cosine_dist,
-                "ms": vpred.latency_ms,
+                "event": "vlm_done",
+                "ok": vres.ok,
+                "mode": vres.mode,
+                "extracted_traits": vres.payload,
+                "fallback_reason": vres.fallback_reason,
+                "ms": vlm_ms,
             })
 
-            # Step 3: Hospital-triage Fast Path vs Slow Path check
-            use_vlm = bool(body.get("use_vlm", True))
-            force_vlm = bool(body.get("force_vlm", False))
-            top1_v = vis_cands_ui[0]["fused_prob"] if vis_cands_ui else 0.0
-            top2_v = vis_cands_ui[1]["fused_prob"] if len(vis_cands_ui) > 1 else 0.0
-            margin = top1_v - top2_v
-            top1_info = kb.get_herb(vcands[0].herb_id) if vcands else None
-            is_conf = kb.has_confusable_pair([c.herb_id for c in vcands[:3]])
-            is_ood = vpred.min_cosine_dist > ident.thresholds["l4_ood_distance_max"]
-            is_toxic = bool(top1_info and top1_info.risk_level == "TOXIC")
-
-            can_fast = (
-                not force_vlm and not is_ood and not is_toxic and not is_conf
-                and top1_v >= ident.thresholds["l4_high_conf_min"]
-                and margin >= ident.thresholds["l4_margin_min"]
-            )
-            need_vlm = (not can_fast) and (not is_ood) and (not is_toxic) and use_vlm and bool(self.vlm_url)
-            triage_reasons = []
-            if force_vlm: triage_reasons.append("已开启强制VLM演示")
-            if is_ood: triage_reasons.append(f"距离偏大({vpred.min_cosine_dist:.2f})触发OOD拒识")
-            if is_toxic: triage_reasons.append("毒性饮片强制拦截")
-            if is_conf: triage_reasons.append("命中药典易混对")
-            if top1_v < ident.thresholds["l4_high_conf_min"]: triage_reasons.append(f"视觉置信度({top1_v:.2f})低于快通道线({ident.thresholds['l4_high_conf_min']:.2f})")
-            if margin < ident.thresholds["l4_margin_min"]: triage_reasons.append(f"前两名分差({margin:.2f})小于快通道线({ident.thresholds['l4_margin_min']:.2f})")
-            emit({
-                "event": "triage",
-                "need_vlm": need_vlm,
-                "reason": "；".join(triage_reasons) if triage_reasons else "高置信且宽分差、非易混、非毒性",
-            })
-
-            # Step 4: On-demand Pure-Trait VLM (only when Slow Path triggers!)
-            pre_traits = None
-            if need_vlm:
-                t_vlm = time.perf_counter()
-                vlm_cli = OpenAICompatibleVLMClient(self.vlm_url, self.vlm_key, self.vlm_model)
-                vres = vlm_cli.extract_traits(tmp, timeout_ms=45000)
-                vlm_ms = round((time.perf_counter() - t_vlm) * 1000.0, 1)
-                if vres.ok and vres.payload is not None:
-                    pre_traits = vres.payload
-                emit({
-                    "event": "vlm_done",
-                    "ok": vres.ok,
-                    "extracted_traits": vres.payload,
-                    "fallback_reason": vres.fallback_reason,
-                    "ms": vlm_ms,
-                })
-
-            # Step 5: L3 641-herb KB + L4 Decision Fusion
-            engine = R0FusionEngine(
-                kb=kb, vlm_client=None, high_conf_min=0.80, margin_min=0.45,
-                fast_path_conf_min=ident.thresholds["l4_high_conf_min"],
-                fast_path_margin_min=ident.thresholds["l4_margin_min"],
-                ood_dist_max=ident.thresholds["l4_ood_distance_max"],
-            )
-            dec = engine.decide(vcands, image_path=tmp, force_vlm=force_vlm, pre_extracted_traits=pre_traits)
-            vc_map = {c.herb_id: c for c in vcands}
-            kb.close()
-
-            emit({
-                "event": "final",
-                "dataset": ds,
-                "route": dec.route,
-                "decision_state": dec.decision_state.value,
-                "reason": dec.reason,
-                "vlm_called": need_vlm,
-                "extracted_traits": pre_traits,
-                "candidates": [
-                    {
-                        "herb_id": r.herb_id, "name_zh": r.name_zh, "part_category": r.part_category,
-                        "fused_score": r.fused_score,
-                        "vision_prob": vc_map[r.herb_id].vision_prob if r.herb_id in vc_map else 0.0,
-                        "retrieval_prob": vc_map[r.herb_id].retrieval_sim if r.herb_id in vc_map else 0.0,
-                        "evidence_breakdown": r.evidence_breakdown,
-                        "conflicts": r.conflicts, "risk_level": r.risk_level,
-                    }
-                    for r in dec.candidates
-                ],
-                "nearest_references": refs,
-                "vision_latency_ms": vpred.latency_ms,
-                "total_latency_ms": round((time.perf_counter() - t_all) * 1000.0, 1),
-            })
-        finally:
-            tmp.unlink(missing_ok=True)
+        # Step 4: L3 KB + L4 Decision Fusion
+        engine = R0FusionEngine(
+            kb=kb, vlm_client=None, high_conf_min=0.80, margin_min=0.45,
+            fast_path_conf_min=ident.thresholds["l4_high_conf_min"],
+            fast_path_margin_min=ident.thresholds["l4_margin_min"],
+        )
+        dec = engine.decide(vcands, image_path=img, force_vlm=force_vlm, pre_extracted_traits=pre_traits)
+        emit({
+            "event": "final",
+            "dataset": ds,
+            "route": dec.route,
+            "decision_state": dec.decision_state.value,
+            "reason": dec.reason,
+            "vlm_called": need_vlm,
+            "extracted_traits": pre_traits,
+            "candidates": self._format_final_candidates(dec, vcands),
+            "nearest_references": refs,
+            "vision_latency_ms": vpred.latency_ms,
+            "total_latency_ms": round((time.perf_counter() - t_all) * 1000.0, 1),
+        })
 
     def feedback(self, body: Dict[str, Any]) -> Dict[str, Any]:
         entry = {"timestamp": datetime.datetime.now().isoformat(), **body}
@@ -794,14 +398,6 @@ class HerbIDService:
 
 def make_handler(svc: HerbIDService):
     class Handler(BaseHTTPRequestHandler):
-        def _vlm_enabled(self) -> bool:
-            # Caddy sets X-Forwarded-Host on relayed requests, including requests from the public site.
-            return (
-                bool(svc.vlm_url)
-                and self.client_address[0] in {"127.0.0.1", "::1"}
-                and "X-Forwarded-Host" not in self.headers
-            )
-
         def _json(self, code: int, obj: Dict[str, Any]) -> None:
             raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
@@ -860,7 +456,7 @@ def make_handler(svc: HerbIDService):
                 self.end_headers()
                 self.wfile.write(raw)
             elif p.path == "/v1/health":
-                self._json(200, {**svc.health(), "vlm_enabled": self._vlm_enabled()})
+                self._json(200, {**svc.health(), "vlm_enabled": bool(svc.vlm_url)})
             elif p.path == "/v1/kb/search":
                 qs = parse_qs(p.query)
                 show_all = qs.get("all", ["0"])[0] in {"1", "true", "yes"}
@@ -887,8 +483,6 @@ def make_handler(svc: HerbIDService):
             length = int(self.headers.get("Content-Length", "0"))
             body = json.loads(self.rfile.read(length).decode("utf-8")) if length > 0 else {}
             try:
-                if p.path in {"/v1/identify", "/v1/identify_stream"} and not self._vlm_enabled():
-                    body.update(use_vlm=False, force_vlm=False)
                 if p.path == "/v1/identify_stream":
                     # 先确认模型包可正常加载，再发送 200 流式响应头
                     svc._get_ident(str(body.get("dataset") or DEFAULT_DATASET_KEY))

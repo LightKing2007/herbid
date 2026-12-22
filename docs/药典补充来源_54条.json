@@ -1,0 +1,1480 @@
+{
+  "HB-01-0-062": {
+    "name": "毛冬青",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "冬青科毛冬青的根，样本为横切片。",
+      "appearance": "切片近圆形，外围保留浅棕色皮部，内部木质部较浅，可见放射状细纹和裂隙。"
+    },
+    "plate": "supp-HB-01-0-062.jpg",
+    "label": "毛冬青 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 毛冬青",
+        "https://www.dayi.org.cn/cmedical/1114784"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/毛冬青/0319毛冬青-_专业_.png",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "365b75ab7bace0f0094fb8e7e09628283a6ae48e7e72ad81ca2e139dc3485219",
+    "sha256": "365b75ab7bace0f0094fb8e7e09628283a6ae48e7e72ad81ca2e139dc3485219"
+  },
+  "HB-01-0-101": {
+    "name": "离根香",
+    "record_type": "supplement",
+    "status": "待核",
+    "sections": {
+      "source": "云南中医药大学所录别名有利根香、肉桂草，该校资料记载使用草海桐科离根香的全草。项目将此名归在根及根茎类，原样本的基原和入药部位待核。",
+      "appearance": "项目样本可见细长弯曲的褐色段和叶状碎片，仅据散碎外观难以确认植物种类。"
+    },
+    "plate": "supp-HB-01-0-101.jpg",
+    "label": "离根香 · 项目样本",
+    "kind": "样本照",
+    "note": "原名或基原待核。仅供图录展示。",
+    "sources": [
+      [
+        "云南中医药大学 · 名老中医临床教学案例库",
+        "https://mlzy.ynucm.edu.cn/article/92653563173936642"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/离根香/离根香_1-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "06d423969aa558972e83d79fcc169ba30426cd91418fd694a45baf2080e010af",
+    "sha256": "06d423969aa558972e83d79fcc169ba30426cd91418fd694a45baf2080e010af"
+  },
+  "HB-01-0-124": {
+    "name": "草薢",
+    "record_type": "supplement",
+    "status": "待核",
+    "sections": {
+      "source": "地方文献中“草薢”可指山萆薢等薯蓣属植物。现有名称不足以选定具体物种，暂保留原名。",
+      "appearance": "文献对照物为山萆薢，叶片基部呈心形，叶脉自基部向上展开。图示叶片，原条目切片的种源待核。"
+    },
+    "plate": "supp-HB-01-0-124.jpg",
+    "label": "山萆薢叶 · 同名文献对照，种源待核",
+    "kind": "基原照",
+    "note": "原名或基原待核。仅供图录展示。",
+    "sources": [
+      [
+        "郑州铁路职业技术大学 · 中药名称资料",
+        "https://www.zzrvtc.edu.cn/_upload/article/files/6a/5f/d766472341cba56214edfccf5580/97a8824c-5b2b-4d11-acf5-75f4254b86f6.pdf#page=321"
+      ]
+    ],
+    "credit": "Saryu Mae 前 朝琉 · GBIF 6452326861",
+    "photo_url": "https://www.gbif.org/occurrence/6452326861",
+    "original_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/675863077/original.jpg",
+    "local_path": "",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "original_sha256": "361fc23003bd08d0bb70ac52c29ec74a2b1fcdbcf971f02ae8b32682bc03fa36",
+    "sha256": "83bc8807793a5f6ff7d90619b36c9b40f46311100cfa967d210e6def2a4d1524"
+  },
+  "HB-01-0-127": {
+    "name": "薏苡根",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "禾本科植物薏苡的根。薏苡仁取自种子，二者是同一植物的不同部位。",
+      "appearance": "根条细长，多束交错，样本呈浅黄褐色，部分根条弯曲，有细小分支。"
+    },
+    "plate": "supp-HB-01-0-127.jpg",
+    "label": "薏苡根 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "广州中医药大学 · 薏苡",
+        "https://www.gzucm.edu.cn/yyzwswjxjd/info/1033/1840.htm"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/薏苡根/IMG20251010101549.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "c2c3e3f5dbc953f5a05ec8d93c4f3b9267a07a9a407b5e54e2e8147b68f7d3c7",
+    "sha256": "c2c3e3f5dbc953f5a05ec8d93c4f3b9267a07a9a407b5e54e2e8147b68f7d3c7"
+  },
+  "HB-01-0-144": {
+    "name": "雪上一枝蒿",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "以毛茛科短柄乌头为基原之一，药用部位为块根。所引湖南资料为制品标准资料，此处仅引用基原信息。",
+      "appearance": "图为带花的腊叶标本，可观察深裂叶和顶生花序。项目登记生品，图中植株仅作物种对照。"
+    },
+    "plate": "supp-HB-01-0-144.jpg",
+    "label": "短柄乌头腊叶标本 · 哈佛大学植物标本馆 00966199",
+    "kind": "标本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "湖南省药监局 · 制雪上一枝蒿资料（仅引基原）",
+        "https://mpa.hunan.gov.cn/mpa/hnyjy/yjyxxgk/yjytzgg/202208/27577645/files/8562cf62838149e8bdeb0eccc1817629.pdf#page=1"
+      ]
+    ],
+    "credit": "President and Fellows of Harvard College · GBIF 2575107421",
+    "photo_url": "https://www.gbif.org/occurrence/2575107421",
+    "original_url": "https://s3.amazonaws.com/huhspecimenimages/JPG/00966199.jpg",
+    "local_path": "",
+    "license": "哈佛大学馆藏使用说明",
+    "license_url": "https://huh.harvard.edu/access-digital-reproductions-works-public-domain",
+    "original_sha256": "92c3a46cae3c28f52040144219a5c4c8067fa635ead3dae375d6d1c73e3cc3ed",
+    "sha256": "28b2441780b10076dbaf8ef42974fe1880c06c11fb41b2b79c74681e22f0a18d"
+  },
+  "HB-01-0-145": {
+    "name": "雷公藤",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "香港卫生署按卫矛科雷公藤的根收载。",
+      "appearance": "根常扭曲，表皮黄棕色。饮片为斜切片或段块，木部色浅，皮部和木部之间可见环状界线。"
+    },
+    "plate": "supp-HB-01-0-145.png",
+    "label": "雷公藤药材标本",
+    "kind": "实物照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "香港卫生署 · 曾与香港不良事件有关的中药材参考资料",
+        "https://www.cmro.gov.hk/files/b5/useful_information/public_health/publication/AdverseEvents_tc_pp.pdf#page=55"
+      ]
+    ],
+    "credit": "香港卫生署 · PDF 第 55 页",
+    "photo_url": "https://www.cmro.gov.hk/files/b5/useful_information/public_health/publication/AdverseEvents_tc_pp.pdf#page=55",
+    "original_url": "",
+    "local_path": "",
+    "license": "原站保留权利 · 限本地查阅",
+    "license_url": "",
+    "original_sha256": "fda5a299ef3ec0f97d330324e27b17137d9ae01390f5a243662cee5a9c862287",
+    "sha256": "fda5a299ef3ec0f97d330324e27b17137d9ae01390f5a243662cee5a9c862287"
+  },
+  "HB-02-0-006": {
+    "name": "冬瓜子",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "葫芦科冬瓜的成熟种子。",
+      "appearance": "种子扁平，呈长卵形，一端略尖，外缘常有一圈隆起，种皮灰白至浅黄。"
+    },
+    "plate": "supp-HB-02-0-006.jpg",
+    "label": "冬瓜子 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/m/yaocai_info.asp?unid=810"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/冬瓜子/冬瓜子_4-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "24db40f4f3d40644949da96fb2c148ae1a9d0ffe199c5fff127ea57d0887830d",
+    "sha256": "24db40f4f3d40644949da96fb2c148ae1a9d0ffe199c5fff127ea57d0887830d"
+  },
+  "HB-02-0-040": {
+    "name": "橘络",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "芸香科橘及其栽培变种果皮内层和橘瓣表面的维管束。",
+      "appearance": "细丝在橘瓣表面分支成网，剥离后常交织成疏松的丝团。照片展示它在鲜果上的位置。"
+    },
+    "plate": "supp-HB-02-0-040.jpg",
+    "label": "橘果与橘瓣表面白色丝络",
+    "kind": "基原照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=862"
+      ]
+    ],
+    "credit": "Ivar Leidus · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Mandarins_-_whole_and_halved.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Mandarins_-_whole_and_halved.jpg",
+    "local_path": "",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "original_sha256": "b969b795c60cb00a7f095afc339f53835aa730dba0f302df6b49a7741cbe5349",
+    "sha256": "2313c0ad8a762800e443808fdac1ad78e7a8c76b9510af4d21a0f35ebb8b9336"
+  },
+  "HB-02-0-053": {
+    "name": "甜杏仁",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "取杏的甜味类型的成熟种仁。",
+      "appearance": "种仁扁心形，一端较尖，另一端宽圆，去皮后可见两片乳白色子叶。原植物照片无法判定甜、苦类型。"
+    },
+    "plate": "supp-HB-02-0-053.jpg",
+    "label": "杏树枝叶 · 甜苦类型未定",
+    "kind": "基原照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 甜杏仁",
+        "https://m.dayi.org.cn/cmedical/1115250"
+      ]
+    ],
+    "credit": "LnatureNZ · GBIF 6131657534",
+    "photo_url": "https://www.gbif.org/occurrence/6131657534",
+    "original_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/610940393/original.jpg",
+    "local_path": "",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "original_sha256": "8fa0b60228642539b1f1b45b2a0673ea547ef016ede4b7fe87d02069103f3618",
+    "sha256": "d58e535d99f5ac3a10859e5f2387cb48fafb7c79a03856917e21db0de6a44688"
+  },
+  "HB-02-0-060": {
+    "name": "白莲子",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "莲的成熟种子经去皮等处理所得的商品规格。",
+      "appearance": "外表乳白或浅黄，形近卵圆，可见两片肥厚子叶相接的缝线，去芯者中央留孔。"
+    },
+    "plate": "supp-HB-02-0-060.jpg",
+    "label": "白莲子 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 白莲子",
+        "https://m.dayi.org.cn/qa/232202"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/白莲子/白莲子_2-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "d7e57792f4fa4e26fa8ad8cf6ea08e0232c45dcea0cdfca7a3cd04ccb1707efb",
+    "sha256": "d7e57792f4fa4e26fa8ad8cf6ea08e0232c45dcea0cdfca7a3cd04ccb1707efb"
+  },
+  "HB-02-0-063": {
+    "name": "相思子",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "豆科相思子的成熟种子。",
+      "appearance": "种子椭圆而有光泽，大部分表面鲜红，种脐附近有明显黑斑。图中为同名数据集样本。"
+    },
+    "plate": "supp-HB-02-0-063.jpg",
+    "label": "相思子 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 相思子",
+        "https://s.dayi.org.cn/mip/s/cmedical/1115328.html"
+      ]
+    ],
+    "credit": "Guohua Zhu · toxic_chm",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.31136233.v2",
+    "original_url": "",
+    "local_path": "data/toxic_chm/extracted/dataset/train/xiangsizi/05e0036c8fe553e37270893f92c82859.jpeg",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "original_sha256": "331f791d8b46be0c8131f4e221af85b1c30b362dd3694cb15b0fa3d1e3474e23",
+    "sha256": "331f791d8b46be0c8131f4e221af85b1c30b362dd3694cb15b0fa3d1e3474e23"
+  },
+  "HB-03-0-007": {
+    "name": "凤仙透骨草",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "凤仙花科凤仙花的茎。透骨草一名在不同地区还指其他植物。",
+      "appearance": "茎段有明显的节，部分膨大，外表有纵向条纹，破裂处可见中空或疏松的内部。"
+    },
+    "plate": "supp-HB-03-0-007.jpg",
+    "label": "凤仙透骨草 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 凤仙透骨草",
+        "https://www.dayi.org.cn/cmedical/1115970"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/凤仙透骨草/凤仙透骨草_1-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "bda94485393fe2adaa453a0e428eb0dbe2dd560afeba11dcbd08a7e0abb77353",
+    "sha256": "bda94485393fe2adaa453a0e428eb0dbe2dd560afeba11dcbd08a7e0abb77353"
+  },
+  "HB-03-0-024": {
+    "name": "白花蛇舌草",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "茜草科白花蛇舌草的全草。",
+      "appearance": "茎细而多分枝，叶狭长、成对着生，花果常位于叶腋。干样常见细茎与小叶相互缠绕。"
+    },
+    "plate": "supp-HB-03-0-024.jpg",
+    "label": "白花蛇舌草 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 白花蛇舌草",
+        "https://www.dayi.org.cn/cmedical/300124"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/白花蛇舌草/白花蛇舌草_4-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "6ff5b875f6836575109af30820b1f67237a84dfab724ef65fb9425ddab1e5536",
+    "sha256": "6ff5b875f6836575109af30820b1f67237a84dfab724ef65fb9425ddab1e5536"
+  },
+  "HB-03-0-031": {
+    "name": "绞股蓝",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "葫芦科绞股蓝的全草。",
+      "appearance": "细茎有卷须，复叶呈掌状。切段后可见弯曲的细茎和边缘有锯齿的皱缩小叶。"
+    },
+    "plate": "supp-HB-03-0-031.jpg",
+    "label": "绞股蓝 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=612"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/绞股蓝/绞股蓝_1-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "d20374f9d4cdb26b9b891ff43cd498aec6af9bc46a6de7d5f440bb53d9fdc2e0",
+    "sha256": "d20374f9d4cdb26b9b891ff43cd498aec6af9bc46a6de7d5f440bb53d9fdc2e0"
+  },
+  "HB-03-0-042": {
+    "name": "败酱草",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "常见来源包括黄花败酱和白花败酱的全草。",
+      "appearance": "干样中可见带节的茎段、皱缩叶片和根部。切碎后仅凭颜色难以区分两种来源。"
+    },
+    "plate": "supp-HB-03-0-042.jpg",
+    "label": "败酱草 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 败酱草",
+        "https://www.dayi.org.cn/cmedical/300138"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/败酱草/败酱草__1_-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "9c1aa651cf221dc93446f2157a74523fbcb0741e4f150be306af4186cfdcfd67",
+    "sha256": "9c1aa651cf221dc93446f2157a74523fbcb0741e4f150be306af4186cfdcfd67"
+  },
+  "HB-04-0-007": {
+    "name": "扁豆花",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "豆科扁豆的花，常用白花品种。",
+      "appearance": "花瓣呈蝶形，干燥后多皱缩折叠，颜色从乳白到淡黄，花基部可见短小的萼。"
+    },
+    "plate": "supp-HB-04-0-007.jpg",
+    "label": "扁豆花 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "江西中医药大学 · 扁豆花",
+        "https://qhsy.jxutcm.edu.cn/info/1022/1037.htm"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/扁豆花/扁豆花_1-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "135716fa995d0076ccbe32bae5af564b86b3772d5561b5e5b4aef3e3e5fc313a",
+    "sha256": "135716fa995d0076ccbe32bae5af564b86b3772d5561b5e5b4aef3e3e5fc313a"
+  },
+  "HB-04-0-015": {
+    "name": "玉米须",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "禾本科玉米雌花的花柱和柱头。",
+      "appearance": "细长柔曲的丝状物常聚成束，浅黄至红棕色，靠近顶端处可见细小分叉。"
+    },
+    "plate": "supp-HB-04-0-015.jpg",
+    "label": "玉米须 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/m/yaocai_info.asp?unid=414"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/玉米须/0957玉米须-_专业_.png",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "5ac59150e1d1fdcd81a3ec16cc61695132d2e7a6a6cd80b5f935c055a31295d1",
+    "sha256": "5ac59150e1d1fdcd81a3ec16cc61695132d2e7a6a6cd80b5f935c055a31295d1"
+  },
+  "HB-04-0-020": {
+    "name": "葛花",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "豆科葛或粉葛的花。",
+      "appearance": "花序上排列多朵蝶形小花，鲜花紫色，干燥后花瓣多收缩。图示开花状态。"
+    },
+    "plate": "supp-HB-04-0-020.jpg",
+    "label": "葛的鲜花序",
+    "kind": "基原照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=431"
+      ]
+    ],
+    "credit": "Peggy Greb / USDA · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Flowering_kudzu.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Flowering_kudzu.jpg",
+    "local_path": "",
+    "license": "公有领域",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Flowering_kudzu.jpg",
+    "original_sha256": "c0b654cccc039a005494bdad231ca8647235e381f9dc769a65c5875a9701acd2",
+    "sha256": "c0b654cccc039a005494bdad231ca8647235e381f9dc769a65c5875a9701acd2"
+  },
+  "HB-04-0-022": {
+    "name": "薰衣草",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "以唇形科薰衣草为植物对照。项目花样的栽培品种待核。",
+      "appearance": "枝顶小花轮生，聚成穗状花序，花冠多呈紫色。干样可见大量细小筒状花萼。"
+    },
+    "plate": "supp-HB-04-0-022.jpg",
+    "label": "薰衣草 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中科院武汉植物园 · 薰衣草",
+        "https://www.wbg.cas.cn/KPPJ/kpdt/202004/t20200428_5565030.html"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/薰衣草/薰衣草-_专业_.png",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "d5088173b1d365df2e1afc7acf019f81c83eb46d3661f5b1c51c72cb18cfa3c1",
+    "sha256": "d5088173b1d365df2e1afc7acf019f81c83eb46d3661f5b1c51c72cb18cfa3c1"
+  },
+  "HB-04-0-024": {
+    "name": "谷精珠",
+    "record_type": "supplement",
+    "status": "待核",
+    "sections": {
+      "source": "部分地区把谷精草类植物的头状花序称作谷精珠，具体物种随地方用名而异。",
+      "appearance": "项目样本为小型近球形花头，表面有密集鳞片状结构，部分基部保留花葶残端。"
+    },
+    "plate": "supp-HB-04-0-024.jpg",
+    "label": "谷精珠 · 项目样本",
+    "kind": "样本照",
+    "note": "原名或基原待核。仅供图录展示。",
+    "sources": [
+      [
+        "郑州铁路职业技术大学 · 中药名称资料",
+        "https://www.zzrvtc.edu.cn/_upload/article/files/6a/5f/d766472341cba56214edfccf5580/97a8824c-5b2b-4d11-acf5-75f4254b86f6.pdf#page=200"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/谷精珠/谷精珠_1-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "c067259884815ce81072fe901dc989b850350da1bd6db23b389bdbecb8ae1f29",
+    "sha256": "c067259884815ce81072fe901dc989b850350da1bd6db23b389bdbecb8ae1f29"
+  },
+  "HB-06-0-012": {
+    "name": "海桐皮",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "常见基原为豆科刺桐等植物的树皮。",
+      "appearance": "树皮多呈弯曲片块，外表较粗糙，有时可见刺基，内面有纵向纤维纹。"
+    },
+    "plate": "supp-HB-06-0-012.jpg",
+    "label": "海桐皮 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 海桐皮",
+        "https://www.dayi.org.cn/cmedical/1114182"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/海桐皮/海桐皮_1-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "5b77b2c2b2396e990d9802ecc43849075f5da3278c907857c973f1f32842b315",
+    "sha256": "5b77b2c2b2396e990d9802ecc43849075f5da3278c907857c973f1f32842b315"
+  },
+  "HB-07-0-005": {
+    "name": "寻骨风",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "此处按马兜铃科绵毛马兜铃的全草收录。香港卫生署将其与白毛藤并列对照。",
+      "appearance": "茎和叶密被白色绵毛，叶片宽而呈心形。图中同时列出叶片和根茎切面。"
+    },
+    "plate": "supp-HB-07-0-005.png",
+    "label": "寻骨风药材标本",
+    "kind": "实物照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "香港卫生署 · 曾与香港不良事件有关的中药材参考资料",
+        "https://www.cmro.gov.hk/files/b5/useful_information/public_health/publication/AdverseEvents_tc_pp.pdf#page=32"
+      ]
+    ],
+    "credit": "香港卫生署 · PDF 第 32 页",
+    "photo_url": "https://www.cmro.gov.hk/files/b5/useful_information/public_health/publication/AdverseEvents_tc_pp.pdf#page=32",
+    "original_url": "",
+    "local_path": "",
+    "license": "原站保留权利 · 限本地查阅",
+    "license_url": "",
+    "original_sha256": "a1c61579be25085bf09007693349b2eb37ab3127b0a6809dfc9c13f19da42286",
+    "sha256": "a1c61579be25085bf09007693349b2eb37ab3127b0a6809dfc9c13f19da42286"
+  },
+  "HB-07-0-019": {
+    "name": "石南藤",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "南京中医药大学标本库所载基原为胡椒科巴岩香。",
+      "appearance": "茎细长而有节，节处略膨大。干样中常见灰褐色枝段与卷折的叶片。"
+    },
+    "plate": "supp-HB-07-0-019.jpg",
+    "label": "石南藤 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=582"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/石南藤/石楠藤_1-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "1413cba67e9940655dda49ea489b79d2fa77a2efd5d66c232174eb562dd2841a",
+    "sha256": "1413cba67e9940655dda49ea489b79d2fa77a2efd5d66c232174eb562dd2841a"
+  },
+  "HB-07-0-029": {
+    "name": "鬼箭羽",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "卫矛科卫矛的带翅枝条或其木栓翅。",
+      "appearance": "枝条两侧可见纵向伸出的薄翅，切段后翅呈片状或条状，边缘较薄，易折断。"
+    },
+    "plate": "supp-HB-07-0-029.jpg",
+    "label": "鬼箭羽 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=337"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/鬼箭羽/鬼箭羽_9-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "c499ece90182c57a05cb6c6475359b25ebaa96cdc87cba6b27a03ef58acf60d2",
+    "sha256": "c499ece90182c57a05cb6c6475359b25ebaa96cdc87cba6b27a03ef58acf60d2"
+  },
+  "HB-07-0-030": {
+    "name": "鸡矢藤",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "茜草科鸡矢藤的藤茎和叶等部位。",
+      "appearance": "茎呈长圆柱形，节部明显，对生叶干后常卷曲，样本中可见带节短段及破碎叶片。"
+    },
+    "plate": "supp-HB-07-0-030.jpg",
+    "label": "鸡矢藤 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=516"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/鸡矢藤/鸡矢藤_1-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "3e2e413e6a40e5014ec4ceffa62bbde6ac037ad4f39e757a4d5b99b55e3f8077",
+    "sha256": "3e2e413e6a40e5014ec4ceffa62bbde6ac037ad4f39e757a4d5b99b55e3f8077"
+  },
+  "HB-08-0-009": {
+    "name": "桃胶",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "桃或山桃等树干分泌的胶质凝结物。",
+      "appearance": "块形不规则，黄褐至红棕色，半透明，断面有光泽，内部常有裂纹。"
+    },
+    "plate": "supp-HB-08-0-009.jpg",
+    "label": "桃胶 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 桃胶",
+        "https://www.dayi.org.cn/cmedical/303952"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/桃胶/桃胶_1-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "d00f5665cd6f1c79ce650729d7a79b67b2a0330abf455b90db66a5f1752d9e89",
+    "sha256": "d00f5665cd6f1c79ce650729d7a79b67b2a0330abf455b90db66a5f1752d9e89"
+  },
+  "HB-08-0-015": {
+    "name": "生藤黄",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "藤黄树分泌的胶树脂，按项目原名记录为生品。",
+      "appearance": "常见黄色至橙黄色块状物，破碎后呈黄色粉末。照片为藤黄胶树脂材料，药用品级待核。"
+    },
+    "plate": "supp-HB-08-0-015.jpg",
+    "label": "藤黄胶树脂粉末",
+    "kind": "材料照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "郑州铁路职业技术大学 · 中药名称资料",
+        "https://www.zzrvtc.edu.cn/_upload/article/files/6a/5f/d766472341cba56214edfccf5580/97a8824c-5b2b-4d11-acf5-75f4254b86f6.pdf#page=422"
+      ]
+    ],
+    "credit": "Maša Sinreih、Valentina Vivod · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Gummi_gutti1.JPG",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Gummi_gutti1.JPG",
+    "local_path": "",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original_sha256": "c544d16dab2931c9ec9dfed54c5ee5565ea367766443af8b61682d084fac7d1f",
+    "sha256": "0d1138d553079b7b15452aa278cae40e152d10b37313456b903f003d9c7aa7e0"
+  },
+  "HB-08-0-017": {
+    "name": "茯神",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "茯苓菌核中包裹松根的部分。",
+      "appearance": "切面浅色，中央或一侧可见穿过菌核的木质松根。配图展示菌核外观，未展示抱根切面。"
+    },
+    "plate": "supp-HB-08-0-017.jpg",
+    "label": "茯苓菌核 · 非茯神切面",
+    "kind": "基原照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 茯神",
+        "https://www.dayi.org.cn/cmedical/1114153"
+      ]
+    ],
+    "credit": "Drew Chaney · GBIF 5237824145",
+    "photo_url": "https://www.gbif.org/occurrence/5237824145",
+    "original_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/542304855/original.jpg",
+    "local_path": "",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "original_sha256": "c2fd8395d2ef6cf504be3fe96dfa1b2f758c72e9e5a90f53931ff63eac03f6bb",
+    "sha256": "c2fd8395d2ef6cf504be3fe96dfa1b2f758c72e9e5a90f53931ff63eac03f6bb"
+  },
+  "HB-08-1-001": {
+    "name": "炒六神曲",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "六神曲经清炒形成的炮制规格。",
+      "appearance": "样本呈黄褐色小块，表面较粗糙，断面可见颗粒及细孔，外层颜色比焦六神曲浅。"
+    },
+    "plate": "supp-HB-08-1-001.jpg",
+    "label": "炒六神曲 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 炒六神曲",
+        "https://m.dayi.org.cn/qa/232258"
+      ],
+      [
+        "北京中医药大学博物馆 · 六神曲及其炮制",
+        "https://bowuguan.bucm.edu.cn/kpzl/zyyzs/71558.htm"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/炒六神曲/炒六神曲__1_-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "49ca0bc756980a59aa99989ae277cb3ce692adb33b7e803c5736c474bbbf0de1",
+    "sha256": "49ca0bc756980a59aa99989ae277cb3ce692adb33b7e803c5736c474bbbf0de1"
+  },
+  "HB-08-1-002": {
+    "name": "焦六神曲",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "六神曲炒焦后的规格，和清炒品分别记录。",
+      "appearance": "项目样本表面呈深褐至近黑色，保留块状轮廓。观察炮制程度还需对照内部断面。"
+    },
+    "plate": "supp-HB-08-1-002.jpg",
+    "label": "焦六神曲 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 焦六神曲",
+        "https://www.dayi.org.cn/cmedical/1156139"
+      ],
+      [
+        "北京中医药大学博物馆 · 六神曲及其炮制",
+        "https://bowuguan.bucm.edu.cn/kpzl/zyyzs/71558.htm"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/焦六神曲/焦六神曲_2-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "a63de95075bdd0083b9537c3bfc1afc1a0431153791e081836cbcce47e2db18a",
+    "sha256": "a63de95075bdd0083b9537c3bfc1afc1a0431153791e081836cbcce47e2db18a"
+  },
+  "HB-08-3-001": {
+    "name": "六神曲",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "以麦粉、麸皮和多种植物原料混合发酵制成的曲剂，文献又称神曲。",
+      "appearance": "常呈方块或碎块，表面粗糙，断面有疏松孔隙，可见原料碎屑。不同地区的制曲配方有差别。"
+    },
+    "plate": "supp-HB-08-3-001.jpg",
+    "label": "神麹实物 · 日本馆藏，配方可能不同",
+    "kind": "馆藏对照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "北京中医药大学博物馆",
+        "https://bowuguan.bucm.edu.cn/kpzl/zyyzs/71558.htm"
+      ]
+    ],
+    "credit": "北多摩药剂师会 · 药品博物馆第 122 期",
+    "photo_url": "https://www.tpa-kitatama.jp/museum/museum_122.html",
+    "original_url": "https://www.tpa-kitatama.jp/museum/122/01.jpg",
+    "local_path": "",
+    "license": "原站保留权利 · 限本地查阅",
+    "license_url": "",
+    "original_sha256": "9f316e6670091f34bb0c3e78fa2a21f0a73cb026291017bde04ae594d35f9a6a",
+    "sha256": "9f316e6670091f34bb0c3e78fa2a21f0a73cb026291017bde04ae594d35f9a6a"
+  },
+  "HB-08-3-003": {
+    "name": "红曲",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "以米为基质，经红曲霉发酵形成的制品。",
+      "appearance": "常保留米粒形或碎米样轮廓，外面红褐至紫红，断面可呈粉红色。"
+    },
+    "plate": "supp-HB-08-3-003.jpg",
+    "label": "红曲 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 红曲",
+        "https://www.dayi.org.cn/cmedical/301230"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/红曲/0492红曲-_专业_.png",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "4921bb5e508841d348ab0f04f36db7c7932b7ecaddf3d797e554fb65363e29ac",
+    "sha256": "4921bb5e508841d348ab0f04f36db7c7932b7ecaddf3d797e554fb65363e29ac"
+  },
+  "HB-09-0-005": {
+    "name": "夜明砂",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "多种蝙蝠的干燥粪便，普通伏翼为来源之一。",
+      "appearance": "药材多为短柱形小粒，两端略钝，可见有光泽的昆虫残片。照片展示来源动物。"
+    },
+    "plate": "supp-HB-09-0-005.jpg",
+    "label": "普通伏翼活体",
+    "kind": "基原照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 夜明砂",
+        "https://m.dayi.org.cn/cmedical/305380"
+      ]
+    ],
+    "credit": "OAS / 日文维基百科 · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Pipistrellus_abramus.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Pipistrellus_abramus.jpg",
+    "local_path": "",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original_sha256": "5d5eb43329fdeaa47960e03ef817db87e31ee9eb3b0b9316d95d5d9e43fbf326",
+    "sha256": "5d5eb43329fdeaa47960e03ef817db87e31ee9eb3b0b9316d95d5d9e43fbf326"
+  },
+  "HB-09-0-008": {
+    "name": "海蛤壳",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "以文蛤或青蛤等的贝壳为药材。图源引用已有六卷图鉴的蛤壳条目。",
+      "appearance": "完整壳体有同心生长纹，内面浅色。碎片多呈弧形或不规则片状，断缘可见层纹。"
+    },
+    "plate": "蛤壳饮片.jpg",
+    "label": "蛤壳饮片 · 相关条目实物对照",
+    "kind": "实物照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 海蛤壳",
+        "https://www.dayi.org.cn/cmedical/1118073"
+      ],
+      [
+        "《中国药典中药材及饮片彩色图鉴》第六卷 · 蛤壳，正文 PDF 第 70 页",
+        ""
+      ]
+    ],
+    "credit": "六卷彩色图鉴 · 第六卷《蛤壳》",
+    "photo_url": "",
+    "original_url": "",
+    "local_path": "data/atlas/images/蛤壳饮片.jpg",
+    "license": "原书版权保留",
+    "license_url": "",
+    "original_sha256": "34e7d4afc2bb588eb32179466fd222608b01dded5214a257ed51de203941c027",
+    "sha256": "34e7d4afc2bb588eb32179466fd222608b01dded5214a257ed51de203941c027"
+  },
+  "HB-09-0-015": {
+    "name": "红娘虫",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "红娘子的一种用名，来源包括蝉科黑翅红娘子等成虫。",
+      "appearance": "头胸部偏黑，胸背有醒目的红色斑块，腹部红色。图中保留完整翅和足。"
+    },
+    "plate": "supp-HB-09-0-015.jpg",
+    "label": "黑翅红娘子活体",
+    "kind": "基原照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 红娘子",
+        "https://www.dayi.org.cn/cmedical/1117918.html"
+      ]
+    ],
+    "credit": "孫鋒 林 · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Huechys_sanguinea_%2827294051007%29.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Huechys_sanguinea_%2827294051007%29.jpg",
+    "local_path": "",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "original_sha256": "15d3fb4127d4db39e7f314d54e3b4acdbe8314739181d6dcc41208841aa3c97b",
+    "sha256": "15d3fb4127d4db39e7f314d54e3b4acdbe8314739181d6dcc41208841aa3c97b"
+  },
+  "HB-09-0-018": {
+    "name": "虻虫",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "虻科华虻等昆虫的雌性成虫。",
+      "appearance": "头部宽，复眼大，腹部分节，可见横纹。配图供观察华虻形态，个体性别及药用规格未鉴定。"
+    },
+    "plate": "supp-HB-09-0-018.jpg",
+    "label": "华虻成虫",
+    "kind": "基原照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 虻虫",
+        "https://m.dayi.org.cn/cmedical/1118022.html"
+      ]
+    ],
+    "credit": "신승엽 · GBIF 6451861665",
+    "photo_url": "https://www.gbif.org/occurrence/6451861665",
+    "original_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/688362425/original.jpg",
+    "local_path": "",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "original_sha256": "21a924c6bb4677edcc86a6262f97df7f595899339b8c18d15ad6ccc1711305ea",
+    "sha256": "21a924c6bb4677edcc86a6262f97df7f595899339b8c18d15ad6ccc1711305ea"
+  },
+  "HB-09-0-019": {
+    "name": "蚕沙",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "家蚕幼虫的干燥粪便。",
+      "appearance": "小粒短柱状，深绿褐至黑色，外侧常见纵棱和浅沟，两端较平。"
+    },
+    "plate": "supp-HB-09-0-019.jpg",
+    "label": "蚕沙 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=724"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/蚕沙/蚕沙_3-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "dccd67e04ebf3eceda97a55d81ad4b4c25ae4abe9543863631aef4ed8d65ae95",
+    "sha256": "dccd67e04ebf3eceda97a55d81ad4b4c25ae4abe9543863631aef4ed8d65ae95"
+  },
+  "HB-09-0-028": {
+    "name": "青娘虫",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "天津市市场监管部门公开的标准征求意见资料列为芫青科绿芫青的干燥成虫。",
+      "appearance": "虫体狭长，鞘翅具绿色金属光泽。可与红娘虫的黑翅、红色斑块相对照。"
+    },
+    "plate": "supp-HB-09-0-028.jpg",
+    "label": "绿芫青成虫",
+    "kind": "基原照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "天津市市场监管委 · 公开征求意见资料",
+        "https://scjg.tj.gov.cn/tjsscjdglwyh_52651/tjyj/HDPT149660/DCZJ149697/202512/W020251231381149747438.pdf#page=53"
+      ]
+    ],
+    "credit": "王晨宇 · GBIF 6236397593",
+    "photo_url": "https://www.gbif.org/occurrence/6236397593",
+    "original_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/638515320/original.jpg",
+    "local_path": "",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "original_sha256": "07b97802561c534706efe726471a58e84bfe9a6e11416699e87a7abad457f7e5",
+    "sha256": "428cf28cdac298dab8363f03b2fac678b9060a161ac8d859c533795424576d1a"
+  },
+  "HB-09-2-001": {
+    "name": "五灵脂",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "来源包括复齿鼯鼠等动物的干燥粪便，散粒和凝块形态分别俗称灵脂米、灵脂块。",
+      "appearance": "散粒多呈长椭圆形，褐色，表面有细纹。图中为来源动物，未展示醋炙规格。"
+    },
+    "plate": "supp-HB-09-2-001.jpg",
+    "label": "复齿鼯鼠活体",
+    "kind": "基原照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=262"
+      ]
+    ],
+    "credit": "一只普通的川 · GBIF 6413046329",
+    "photo_url": "https://www.gbif.org/occurrence/6413046329",
+    "original_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/681353048/original.jpg",
+    "local_path": "",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "original_sha256": "e56d2771bec10adfa9b0cd417381c6fa3b84abb7aae9594600391498d15baf63",
+    "sha256": "3e3f7b4286f69340445140dac17f80792cd33568e018aa54d2962fafaff7fb54"
+  },
+  "HB-10-0-002": {
+    "name": "寒水石",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "南京中医药大学记录有方解石和石膏两种矿物来源。",
+      "appearance": "方解石有明显解理，碎块可见相交的平面。配图仅展示方解石这一来源。"
+    },
+    "plate": "supp-HB-10-0-002.jpg",
+    "label": "方解石标本 · 爱沙尼亚自然历史博物馆",
+    "kind": "矿物照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/m/yaocai_info.asp?unid=674"
+      ]
+    ],
+    "credit": "Mai Seppel · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Estonian_Museum_of_Natural_History_Specimen_No_182279_photo_%28g28_g28-218_1_jpg%29.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Estonian_Museum_of_Natural_History_Specimen_No_182279_photo_%28g28_g28-218_1_jpg%29.jpg",
+    "local_path": "",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "original_sha256": "959c24721c84a6080c9fd7171982462fd1ed49e59c05a7872ab6df8e7523b0d5",
+    "sha256": "7950cee952fb4060bdc267bdb97c7f1fd2e165d3fbe70f5d32e9eea4a857180a"
+  },
+  "HB-10-0-004": {
+    "name": "水银",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "自然元素类的汞，常温下呈液态。",
+      "appearance": "银白色，不透明，表面呈镜面般的金属光泽，图中可见大小不同的珠状液滴。"
+    },
+    "plate": "supp-HB-10-0-004.png",
+    "label": "水银液滴",
+    "kind": "实物照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "香港卫生署 · 曾与香港不良事件有关的中药材参考资料",
+        "https://www.cmro.gov.hk/files/b5/useful_information/public_health/publication/AdverseEvents_tc_pp.pdf#page=70"
+      ]
+    ],
+    "credit": "香港卫生署 · PDF 第 70 页",
+    "photo_url": "https://www.cmro.gov.hk/files/b5/useful_information/public_health/publication/AdverseEvents_tc_pp.pdf#page=70",
+    "original_url": "",
+    "local_path": "",
+    "license": "原站保留权利 · 限本地查阅",
+    "license_url": "",
+    "original_sha256": "b271a7e7f4063f1b31ad723459a983157e36a69df4fa19ccfb40c5ffb1329d6f",
+    "sha256": "b271a7e7f4063f1b31ad723459a983157e36a69df4fa19ccfb40c5ffb1329d6f"
+  },
+  "HB-10-0-005": {
+    "name": "浮海石",
+    "record_type": "supplement",
+    "status": "待核",
+    "sections": {
+      "source": "此处以海产多孔骨骼类浮海石为资料对照。相同俗名还可能指火山浮石，样本材质待核。",
+      "appearance": "项目样本呈灰白色不规则块，表面分布大小不等的孔洞，孔间有薄壁相隔。"
+    },
+    "plate": "supp-HB-10-0-005.jpg",
+    "label": "浮海石 · 项目样本",
+    "kind": "样本照",
+    "note": "原名或基原待核。仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 浮海石",
+        "https://s.dayi.org.cn/mip/s/cmedical/1115584.html"
+      ]
+    ],
+    "credit": "Fuxian Zou · CHM-315",
+    "photo_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_url": "",
+    "local_path": "data/chm315/dataset/浮海石/浮海石_1-_专业_.jpg",
+    "license": "CC BY 4.0 附加学术限制 · 禁商用及未经授权再分发",
+    "license_url": "https://doi.org/10.6084/m9.figshare.32745123",
+    "original_sha256": "96f47b8855f3c965497e902b336b25acc362a5de3af7531e300adceb81084c0b",
+    "sha256": "96f47b8855f3c965497e902b336b25acc362a5de3af7531e300adceb81084c0b"
+  },
+  "HB-10-0-008": {
+    "name": "白降丹",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "含汞的传统矿物加工品，文献所述主要成分为氯化汞。",
+      "appearance": "常见白色结晶状物或粉末。配图只展示氯化汞，不能据此判定药材成分或加工规格。"
+    },
+    "plate": "supp-HB-10-0-008.jpg",
+    "label": "氯化汞 · 非白降丹成品",
+    "kind": "成分照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "天津中医药 · 红白二丹成分",
+        "https://tjzhongyiyao.tjutcm.edu.cn/html/tjzyy/2023/9/20230908.htm"
+      ]
+    ],
+    "credit": "Leiem · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:L%C3%BChuagong%28II%29.JPG",
+    "original_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/L%C3%BChuagong%28II%29.JPG/960px-L%C3%BChuagong%28II%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20141016112654",
+    "local_path": "",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "original_sha256": "8a1df820f22cdcc1fe0735ebd829190678cb2856a649a73540a4e128b49ec7ff",
+    "sha256": "8a1df820f22cdcc1fe0735ebd829190678cb2856a649a73540a4e128b49ec7ff"
+  },
+  "HB-10-0-010": {
+    "name": "砒石",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "含砷的矿物药，白砒与红砒是传统商品名称。",
+      "appearance": "白色或带红色的块状物，表面和断面色泽可有差别。图中为砷华矿物标本。"
+    },
+    "plate": "supp-HB-10-0-010.jpg",
+    "label": "砷华矿标 · 共生矿物可见",
+    "kind": "矿物照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "北京科技大学《金属世界》· 砷及其化合物",
+        "https://metalworld.ustb.edu.cn/cn/article/pdf/preview/10.3969/j.issn.1000-6826.2023.03.0182.pdf#page=3"
+      ]
+    ],
+    "credit": "Robert M. Lavinsky / iRocks.com · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Arsenolite-333170.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Arsenolite-333170.jpg",
+    "local_path": "",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original_sha256": "4aefde6df5bb30eeaa19d2721187689354178889667d22b6ec248d8548790104",
+    "sha256": "4aefde6df5bb30eeaa19d2721187689354178889667d22b6ec248d8548790104"
+  },
+  "HB-10-0-011": {
+    "name": "砒霜",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "由砒石加工所得的含砷制品，主要成分为三氧化二砷。",
+      "appearance": "常呈白色粉末或结晶状。图示三氧化二砷材料，外观不能证明样品身份。"
+    },
+    "plate": "supp-HB-10-0-011.jpg",
+    "label": "三氧化二砷 · 非药用成品",
+    "kind": "成分照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "北京中医药大学博物馆",
+        "https://bowuguan.bucm.edu.cn/bwgxw/65430.htm"
+      ],
+      [
+        "北京科技大学《金属世界》· 砷及其化合物",
+        "https://metalworld.ustb.edu.cn/cn/article/pdf/preview/10.3969/j.issn.1000-6826.2023.03.0182.pdf#page=3"
+      ]
+    ],
+    "credit": "Walkerma · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Arsenic_trioxide.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Arsenic_trioxide.jpg",
+    "local_path": "",
+    "license": "公有领域",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Arsenic_trioxide.jpg",
+    "original_sha256": "e165b13b01ff3a10c3d5908773f30f857544137b00e49d8266ada4e3b4408002",
+    "sha256": "e165b13b01ff3a10c3d5908773f30f857544137b00e49d8266ada4e3b4408002"
+  },
+  "HB-10-0-013": {
+    "name": "硼砂",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "硼酸盐类矿物硼砂的结晶。",
+      "appearance": "晶体可呈无色透明至乳白色，常集合成块，表面风化后可出现白色粉层。"
+    },
+    "plate": "supp-HB-10-0-013.jpg",
+    "label": "硼砂晶簇",
+    "kind": "矿物照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=679"
+      ]
+    ],
+    "credit": "Aram Dulyan · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Borax_crystals.jpg",
+    "original_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Borax_crystals.jpg/960px-Borax_crystals.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20051226003642",
+    "local_path": "",
+    "license": "公有领域",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Borax_crystals.jpg",
+    "original_sha256": "20a61ff171f6d041c544a8675e556e6e4edd38f06783a983e670eb3b2471bca0",
+    "sha256": "20a61ff171f6d041c544a8675e556e6e4edd38f06783a983e670eb3b2471bca0"
+  },
+  "HB-10-0-017": {
+    "name": "红升丹",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "传统含汞加工品，主要成分为氧化汞。",
+      "appearance": "常见橙红或红色粉末。配图展示氧化汞材料，颜色不能作为成品鉴别结论。"
+    },
+    "plate": "supp-HB-10-0-017.jpg",
+    "label": "氧化汞 · 非红升丹成品",
+    "kind": "成分照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "北京中医药大学博物馆",
+        "https://bowuguan.bucm.edu.cn/kpzl/zyyzs/70448.htm"
+      ]
+    ],
+    "credit": "Materialscientist · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:HgOpowder.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/HgOpowder.jpg",
+    "local_path": "",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original_sha256": "f2899190cab8ca3410dd528ad56f130173ff30e978337476a8d9257c7cc77517",
+    "sha256": "f2899190cab8ca3410dd528ad56f130173ff30e978337476a8d9257c7cc77517"
+  },
+  "HB-10-0-023": {
+    "name": "阳起石",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "硅酸盐类角闪石族矿物阳起石。",
+      "appearance": "晶体多呈长柱状或针状，常成束、放射状排列，可见淡绿至灰绿色调和丝状光泽。"
+    },
+    "plate": "supp-HB-10-0-023.jpg",
+    "label": "葡萄牙阳起石矿标",
+    "kind": "矿物照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=699"
+      ]
+    ],
+    "credit": "Didier Descouens · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Actinolite_Portugal.jpg",
+    "original_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Actinolite_Portugal.jpg/960px-Actinolite_Portugal.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20091025183040",
+    "local_path": "",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "original_sha256": "5534fbce3017b2d43fdf3de4c86bbe359b153ea8f0b199278c163dd3522b1a2f",
+    "sha256": "5534fbce3017b2d43fdf3de4c86bbe359b153ea8f0b199278c163dd3522b1a2f"
+  },
+  "HB-10-0-025": {
+    "name": "龙骨",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "古代哺乳动物骨骼等形成的化石类药材。",
+      "appearance": "块状，形态不规则，表面常有裂隙，断面部分区域可见骨组织形成的细孔。"
+    },
+    "plate": "supp-HB-10-0-025.jpg",
+    "label": "龙骨原药材",
+    "kind": "实物照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/m/yaocai_info.asp?unid=277"
+      ]
+    ],
+    "credit": "Hanabishi · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Ryuukotu.jpg",
+    "original_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Ryuukotu.jpg/960px-Ryuukotu.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20130827145100",
+    "local_path": "",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original_sha256": "5683937247d9354ef43be2b6e792f453e69ff1d3dd6f3f901bc4751c03adbe1e",
+    "sha256": "5683937247d9354ef43be2b6e792f453e69ff1d3dd6f3f901bc4751c03adbe1e"
+  },
+  "HB-10-0-026": {
+    "name": "龙齿",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "古代哺乳动物牙齿形成的化石，按牙齿结构单列。",
+      "appearance": "臼齿较宽厚，可见齿冠和齿板纹理，犬齿则较尖长。配图为东方剑齿象臼齿化石。"
+    },
+    "plate": "supp-HB-10-0-026.jpg",
+    "label": "东方剑齿象臼齿化石",
+    "kind": "化石照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 中药标本馆",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=320"
+      ]
+    ],
+    "credit": "Ghedoghedo · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Stegodon_orientalis_molar.JPG",
+    "original_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Stegodon_orientalis_molar.JPG/330px-Stegodon_orientalis_molar.JPG?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20130623114918",
+    "local_path": "",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original_sha256": "38d1a0e4b748c84c092c24fe4fe6ca51e197bd747a8dbe1c99b9147dfe5f091a",
+    "sha256": "38d1a0e4b748c84c092c24fe4fe6ca51e197bd747a8dbe1c99b9147dfe5f091a"
+  },
+  "HB-10-3-004": {
+    "name": "煅龙骨",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "龙骨经煅制后的炮制规格。",
+      "appearance": "常为不规则碎块，灰白至黄白色，质地较松，有细孔和粉性断面。配图与龙骨共用同一原料照片，仅供了解煅制前的来源。"
+    },
+    "plate": "supp-HB-10-0-025.jpg",
+    "label": "煅制前的龙骨原料 · 非煅制成品",
+    "kind": "原料照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 煅龙骨",
+        "https://m.dayi.org.cn/cmedical/1156010"
+      ]
+    ],
+    "credit": "Hanabishi · Wikimedia Commons",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Ryuukotu.jpg",
+    "original_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Ryuukotu.jpg/960px-Ryuukotu.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20130827145100",
+    "local_path": "",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original_sha256": "5683937247d9354ef43be2b6e792f453e69ff1d3dd6f3f901bc4751c03adbe1e",
+    "sha256": "5683937247d9354ef43be2b6e792f453e69ff1d3dd6f3f901bc4751c03adbe1e"
+  },
+  "HB-03-0-055": {
+    "name": "排风藤",
+    "record_type": "supplement",
+    "status": "待核",
+    "sections": {
+      "source": "南京中医药大学白英条目列有排风藤这一别名，其他地方资料也用于青风藤等。项目样本的植物种源待核。",
+      "appearance": "样本为浅棕色茎段，表面可见纵向棱纹。仅凭短段照片无法确定原植物。"
+    },
+    "plate": "supp-HB-03-0-055.jpg",
+    "label": "排风藤 · 项目样本",
+    "kind": "样本照",
+    "note": "原名或基原待核。仅供图录展示。",
+    "sources": [
+      [
+        "南京中医药大学 · 白英别名",
+        "https://zwy.njucm.edu.cn/2025/0605/c4723a156551/pagem.htm"
+      ],
+      [
+        "地方用名对照 · 青风藤等",
+        "https://www.zzrvtc.edu.cn/_upload/article/files/6a/5f/d766472341cba56214edfccf5580/97a8824c-5b2b-4d11-acf5-75f4254b86f6.pdf#page=211"
+      ]
+    ],
+    "credit": "Herb62 · 项目原始采集",
+    "photo_url": "",
+    "original_url": "",
+    "local_path": "data/herb62/train/排风藤/photo_20261215-191201-dd20b59c9eb1.jpg",
+    "license": "项目内部样本",
+    "license_url": "",
+    "original_sha256": "6cf136fc12dd711e4c16eaaf0a0983f28cc75a7688425f5796b522af0e5135c2",
+    "sha256": "6cf136fc12dd711e4c16eaaf0a0983f28cc75a7688425f5796b522af0e5135c2"
+  },
+  "HB-03-0-056": {
+    "name": "龙葵",
+    "record_type": "supplement",
+    "status": "补充资料",
+    "sections": {
+      "source": "茄科植物龙葵的全草。",
+      "appearance": "原植物叶片卵形，花白色，成熟浆果多呈黑色。项目照片只展示切制的茎段。"
+    },
+    "plate": "supp-HB-03-0-056.png",
+    "label": "龙葵 · 项目样本",
+    "kind": "样本照",
+    "note": "仅供图录展示。",
+    "sources": [
+      [
+        "中国医药信息查询平台 · 龙葵",
+        "https://www.dayi.org.cn/cmedical/1114669"
+      ]
+    ],
+    "credit": "Herb62 · 项目原始采集",
+    "photo_url": "",
+    "original_url": "",
+    "local_path": "data/herb62/train/龙葵/photo_20261215-200610-66d84daf.png",
+    "license": "项目内部样本",
+    "license_url": "",
+    "original_sha256": "39a8cbe2f4ca97021f1260af244e2b5af42a5a08886fd8e91d16634d97562006",
+    "sha256": "39a8cbe2f4ca97021f1260af244e2b5af42a5a08886fd8e91d16634d97562006"
+  },
+  "HB-02-0-113": {
+    "name": "粉莓",
+    "record_type": "supplement",
+    "status": "待核",
+    "sections": {
+      "source": "Herb62 采集清单的原始类别名，类别号 36。暂未查到足以确认这一样本药典正名和基原的资料。",
+      "appearance": "原始样本为浅米白色不规则块，表面粗糙，边缘有细碎纤维。下方刻度是采集标尺，仅记录样本外观。"
+    },
+    "plate": "supp-HB-02-0-113.png",
+    "label": "粉莓 · 项目样本",
+    "kind": "样本照",
+    "note": "原名或基原待核。仅供图录展示。",
+    "sources": [
+      [
+        "Herb62 原始标注 · data/herb62/classes.csv 第 36 类",
+        ""
+      ]
+    ],
+    "credit": "Herb62 · 项目原始采集",
+    "photo_url": "",
+    "original_url": "",
+    "local_path": "data/herb62/train/粉莓/photo_20261212-194317-01b744a5.png",
+    "license": "项目内部样本",
+    "license_url": "",
+    "original_sha256": "68086f27e6f9b1643f5ce7550b330fa7ceaf0532ea24f114daa6ab51b2f1acf3",
+    "sha256": "68086f27e6f9b1643f5ce7550b330fa7ceaf0532ea24f114daa6ab51b2f1acf3"
+  }
+}

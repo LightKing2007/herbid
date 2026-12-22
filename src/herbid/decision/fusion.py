@@ -13,7 +13,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+
+from PIL import Image
 
 from herbid.knowledge.kb import PharmacopoeiaKB
 from herbid.schemas.contracts import DecisionState
@@ -48,7 +50,7 @@ class FusionDecision:
     candidates: List[RankedCandidate]
     reason: str
     vlm_called: bool
-    route: str = "SLOW_PATH_VLM_DECISION"  # FAST_PATH_VISION | SLOW_PATH_VLM_DECISION | OOD_REJECT
+    route: str = "SLOW_PATH_VLM_DECISION"  # FAST_PATH_VISION | SLOW_PATH_VLM_DECISION
     vlm_fallback_reason: Optional[str] = None
     extracted_traits: Optional[Dict[str, Any]] = None
     advisory_notice: str = "仅供辅助鉴别，不可替代显微鉴别、理化检测及执业药师人工签认。"
@@ -65,7 +67,6 @@ class R0FusionEngine:
         margin_min: float = 0.30,
         fast_path_conf_min: Optional[float] = None,
         fast_path_margin_min: Optional[float] = None,
-        ood_dist_max: float = 0.22,
         weights: Optional[Dict[str, float]] = None,
     ) -> None:
         self.kb = kb
@@ -74,7 +75,6 @@ class R0FusionEngine:
         self.margin_min = margin_min
         self.fast_path_conf_min = fast_path_conf_min if fast_path_conf_min is not None else high_conf_min
         self.fast_path_margin_min = fast_path_margin_min if fast_path_margin_min is not None else margin_min
-        self.ood_dist_max = ood_dist_max
         self.weights = weights or {
             "vision": 0.45,
             "retrieval": 0.35,
@@ -92,9 +92,10 @@ class R0FusionEngine:
     def decide(
         self,
         vision_candidates: Sequence[VisionCandidate],
-        image_path: Optional[Path] = None,
+        image_path: Optional[Union[Path, Image.Image]] = None,
         force_vlm: bool = False,
         pre_extracted_traits: Optional[Dict[str, Any]] = None,
+        top2_ref_images: Optional[Tuple[Optional[Union[Path, Image.Image]], Optional[Union[Path, Image.Image]]]] = None,
     ) -> FusionDecision:
         if not vision_candidates:
             return FusionDecision(
@@ -102,7 +103,7 @@ class R0FusionEngine:
                 candidates=[],
                 reason="NO_VISION_CANDIDATES",
                 vlm_called=False,
-                route="OOD_REJECT",
+                route="FAST_PATH_VISION",
             )
 
         sorted_vc = sorted(vision_candidates, key=self._blend_vision, reverse=True)
@@ -113,17 +114,7 @@ class R0FusionEngine:
         cand_ids = [c.herb_id for c in sorted_vc[:5]]
         top1_info = self.kb.get_herb(top1.herb_id)
 
-        # 1. OOD distance check
-        if top1.min_cosine_dist > self.ood_dist_max:
-            return FusionDecision(
-                decision_state=DecisionState.REJECT_TO_PHARMACIST,
-                candidates=[],
-                reason=f"OOD_DISTANCE_EXCEEDED ({top1.min_cosine_dist:.3f} > {self.ood_dist_max:.3f})",
-                vlm_called=False,
-                route="OOD_REJECT",
-            )
-
-        # 2. Toxic hard block even before fast path
+        # 1. Toxic hard block even before fast path
         if top1_info and top1_info.risk_level == "TOXIC":
             ranked_fast = [
                 RankedCandidate(
@@ -146,14 +137,13 @@ class R0FusionEngine:
                 route="FAST_PATH_VISION",
             )
 
-        # 3. Hospital-triage Fast Path: confident, wide-margin, non-confusable -> accept without VLM
+        # 2. Hospital-triage Fast Path: confident, wide-margin, non-confusable -> accept without VLM
         is_confusable = self.kb.has_confusable_pair(cand_ids[:3])
         can_fast_accept = (
             not force_vlm
             and not is_confusable
             and top1_v >= self.fast_path_conf_min
             and margin >= self.fast_path_margin_min
-            and top1.min_cosine_dist <= self.ood_dist_max
         )
         if can_fast_accept:
             ranked_fast = [
@@ -177,27 +167,45 @@ class R0FusionEngine:
                 route="FAST_PATH_VISION",
             )
 
-        # 4. Slow Path: On-demand Pure-Trait VLM observer (NEVER guesses herb name)
+        # 4. Slow Path: On-demand VLM (Top-2 Differential Triptych when both refs exist, else pure-trait)
         vlm_called = False
         vlm_fallback_reason: Optional[str] = None
         visual_traits: Dict[str, Any] = {}
         conditional_traits: Dict[str, Any] = {}
+        differential_comparison: Optional[Dict[str, Any]] = None
 
         if pre_extracted_traits is not None:
             vlm_called = True
             visual_traits = dict(pre_extracted_traits.get("visual_traits") or {})
             conditional_traits = dict(pre_extracted_traits.get("conditional_traits") or {})
+            if isinstance(pre_extracted_traits.get("differential_comparison"), dict):
+                differential_comparison = dict(pre_extracted_traits["differential_comparison"])
         elif self.vlm_client is not None:
             vlm_called = True
-            vlm_res = self.vlm_client.extract_traits(image_path=image_path)
+            ref_a, ref_b = (top2_ref_images or (None, None))
+            if image_path is not None and ref_a is not None and ref_b is not None and len(sorted_vc) >= 2:
+                diff_traits = self.kb.get_pair_diff_traits(sorted_vc[0].herb_id, sorted_vc[1].herb_id)
+                ta = {r.trait_key: r.expected_values for r in self.kb.get_traits(sorted_vc[0].herb_id)}
+                tb = {r.trait_key: r.expected_values for r in self.kb.get_traits(sorted_vc[1].herb_id)}
+                vlm_res = self.vlm_client.verify_differential(
+                    query_image=image_path,
+                    ref_a_image=ref_a,
+                    ref_b_image=ref_b,
+                    diff_traits=diff_traits,
+                    cand_a_traits=ta,
+                    cand_b_traits=tb,
+                )
+            else:
+                vlm_res = self.vlm_client.extract_traits(image_path=image_path)
             if vlm_res.ok and vlm_res.payload is not None:
                 visual_traits = dict(vlm_res.payload.get("visual_traits") or {})
                 conditional_traits = dict(vlm_res.payload.get("conditional_traits") or {})
+                if isinstance(vlm_res.payload.get("differential_comparison"), dict):
+                    differential_comparison = dict(vlm_res.payload["differential_comparison"])
             else:
                 vlm_fallback_reason = vlm_res.fallback_reason
 
-        # 5. Fuse multi-source evidence: Uncertainty-Adaptive Vision + VLM Traits (F_i) + KB Consistency (K_i)
-        # Protects confident vision Top-1 from noisy VLM soft-trait flips while allowing trait rescue on ties.
+        # 5. Fuse multi-source evidence: Uncertainty-Adaptive Vision + VLM Traits (F_i) + KB Consistency (K_i) + Differential Bonus
         ranked: List[RankedCandidate] = []
         ev_map: Dict[str, Any] = {}
 
@@ -213,8 +221,17 @@ class R0FusionEngine:
             w_f = base_w_f + 0.65 * shift
             w_k = base_w_k + 0.35 * shift
         else:
-            w_vis, w_f, w_k = base_w_vis, base_w_f, base_w_k
+            # No VLM traits observed: keep calibrated visual probability intact instead of diluting with 0.5 placeholders
+            w_vis, w_f, w_k = 1.0, 0.0, 0.0
         w_sum = max(1e-9, w_vis + w_f + w_k)
+
+        diff_preferred_id: Optional[str] = None
+        if differential_comparison and len(sorted_vc) >= 2:
+            closer = differential_comparison.get("closer_reference")
+            if closer == "A":
+                diff_preferred_id = sorted_vc[0].herb_id
+            elif closer == "B":
+                diff_preferred_id = sorted_vc[1].herb_id
 
         for vc in sorted_vc[:5]:
             info = self.kb.get_herb(vc.herb_id)
@@ -227,9 +244,22 @@ class R0FusionEngine:
             v_score = self._blend_vision(vc)
 
             fused = (w_vis * v_score + w_f * ev.visual_match_score + w_k * ev.knowledge_match_score) / w_sum
+            diff_bonus = 0.0
+            if diff_preferred_id is not None and vc.herb_id == diff_preferred_id:
+                diff_bonus = round(0.08 * (0.25 + 0.75 * uncertainty), 4)
+                fused = min(1.0, fused + diff_bonus)
             soft_cnt = max(0, len(ev.conflicts) - len(ev.fatal_conflicts))
             soft_penalty = min(0.08, 0.03 * soft_cnt * (0.25 + 0.75 * uncertainty))
             fused = max(0.0, fused - soft_penalty - 0.35 * len(ev.fatal_conflicts))
+
+            eb = {
+                "vision": round(v_score, 4),
+                "traits": ev.visual_match_score,
+                "knowledge": ev.knowledge_match_score,
+                "uncertainty": round(uncertainty, 3),
+            }
+            if diff_bonus > 0.0:
+                eb["differential_bonus"] = diff_bonus
 
             ranked.append(
                 RankedCandidate(
@@ -237,17 +267,16 @@ class R0FusionEngine:
                     name_zh=info.name_zh if info else vc.name_zh,
                     part_category=info.part_category if info else "unknown",
                     fused_score=round(fused, 4),
-                    evidence_breakdown={
-                        "vision": round(v_score, 4),
-                        "traits": ev.visual_match_score,
-                        "knowledge": ev.knowledge_match_score,
-                        "uncertainty": round(uncertainty, 3),
-                    },
+                    evidence_breakdown=eb,
                     supporting_traits=ev.supporting_traits,
                     conflicts=ev.conflicts,
                     risk_level=info.risk_level if info else "NORMAL",
                 )
             )
+
+        extracted_pack: Dict[str, Any] = {"visual_traits": visual_traits, "conditional_traits": conditional_traits}
+        if differential_comparison is not None:
+            extracted_pack["differential_comparison"] = differential_comparison
 
         ranked.sort(key=lambda r: r.fused_score, reverse=True)
         best = ranked[0]
@@ -264,7 +293,7 @@ class R0FusionEngine:
                 vlm_called=vlm_called,
                 route="SLOW_PATH_VLM_DECISION",
                 vlm_fallback_reason=vlm_fallback_reason,
-                extracted_traits={"visual_traits": visual_traits, "conditional_traits": conditional_traits},
+                extracted_traits=extracted_pack,
             )
 
         if len(best_ev.fatal_conflicts) > 0:
@@ -275,7 +304,7 @@ class R0FusionEngine:
                 vlm_called=vlm_called,
                 route="SLOW_PATH_VLM_DECISION",
                 vlm_fallback_reason=vlm_fallback_reason,
-                extracted_traits={"visual_traits": visual_traits, "conditional_traits": conditional_traits},
+                extracted_traits=extracted_pack,
             )
 
         # 7. Slow-path accept vs reject gating
@@ -287,7 +316,7 @@ class R0FusionEngine:
                 vlm_called=vlm_called,
                 route="SLOW_PATH_VLM_DECISION",
                 vlm_fallback_reason=vlm_fallback_reason,
-                extracted_traits={"visual_traits": visual_traits, "conditional_traits": conditional_traits},
+                extracted_traits=extracted_pack,
             )
 
         return FusionDecision(
@@ -297,5 +326,5 @@ class R0FusionEngine:
             vlm_called=vlm_called,
             route="SLOW_PATH_VLM_DECISION",
             vlm_fallback_reason=vlm_fallback_reason,
-            extracted_traits={"visual_traits": visual_traits, "conditional_traits": conditional_traits},
+            extracted_traits=extracted_pack,
         )

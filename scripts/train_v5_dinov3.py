@@ -16,7 +16,6 @@ import argparse
 import datetime
 import json
 import math
-import pickle
 import time
 from collections import Counter
 from pathlib import Path
@@ -45,6 +44,8 @@ from herbid.eval.metrics import (
     risk_coverage_aurc,
     topk_accuracy,
 )
+from herbid.vision.bundle_io import save_safe_bundle
+from herbid.vision.color import RandomKelvinColorTemp, ShadesOfGrayTransform, apply_shades_of_gray
 from herbid.vision.lora import (
     apply_backbone_patch,
     inject_lora_top_blocks,
@@ -85,21 +86,37 @@ class HerbImageDataset(Dataset):
             return self.tf(im.convert("RGB")), self.ys[idx]
 
 
-def _v5_robust_train_transform(img_size: int = 224) -> transforms.Compose:
-    """Real-world phone robustness augmentation: rotation, lighting/color shift, mild blur, occlusion."""
-    return transforms.Compose(
+def _v5_robust_train_transform(
+    img_size: int = 224,
+    use_color_constancy: bool = False,
+    use_temp_jitter: bool = False,
+) -> transforms.Compose:
+    """Real-world phone robustness augmentation: rotation, Kelvin temp / lighting shift, blur, occlusion."""
+    ops: List[Any] = [
+        transforms.RandomResizedCrop(img_size, scale=(0.62, 1.0), ratio=(0.82, 1.22)),
+        transforms.RandomHorizontalFlip(p=0.5),
+        transforms.RandomVerticalFlip(p=0.5),
+        transforms.RandomRotation(degrees=180),
+    ]
+    if use_temp_jitter:
+        ops.append(RandomKelvinColorTemp(min_kelvin=2800.0, max_kelvin=7200.0, p=0.60, strength=0.85))
+    if use_color_constancy:
+        ops.append(ShadesOfGrayTransform(power=6, blend=0.70, max_gain=1.65))
+    ops.extend(
         [
-            transforms.RandomResizedCrop(img_size, scale=(0.62, 1.0), ratio=(0.82, 1.22)),
-            transforms.RandomHorizontalFlip(p=0.5),
-            transforms.RandomVerticalFlip(p=0.5),
-            transforms.RandomRotation(degrees=180),
-            transforms.ColorJitter(brightness=0.28, contrast=0.28, saturation=0.22, hue=0.04),
+            transforms.ColorJitter(
+                brightness=0.28,
+                contrast=0.28,
+                saturation=0.22,
+                hue=0.02 if use_temp_jitter else 0.04,
+            ),
             transforms.RandomApply([transforms.GaussianBlur(kernel_size=3, sigma=(0.1, 1.2))], p=0.20),
             transforms.ToTensor(),
             transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
             transforms.RandomErasing(p=0.15, scale=(0.02, 0.12), ratio=(0.3, 3.3), value="random"),
         ]
     )
+    return transforms.Compose(ops)
 
 
 def _build_domain_class_sampler(
@@ -173,6 +190,8 @@ def finetune_v5_lora(
     num_workers: int,
     device: torch.device,
     patch_save_path: Path,
+    use_color_constancy: bool = False,
+    use_temp_jitter: bool = False,
 ) -> Tuple[Dict[str, torch.Tensor], Dict[str, torch.Tensor]]:
     model = VisionFeatureBackbone(backbone_name=backbone_name, pretrained=True, local_weights_path=local_weights).to(device)
     base_orig_sd = {k: v.detach().cpu().float().clone() for k, v in model.state_dict().items()}
@@ -184,12 +203,22 @@ def finetune_v5_lora(
 
     n_lora = sum(p.numel() for p in lora_params)
     print(
-        f"[V5/LoRA] backbone={backbone_name} (local={model.loaded_local_weights}) | injected={len(injected)} | LoRA={n_lora/1e6:.2f}M | device={device}",
+        f"[V5/LoRA] backbone={backbone_name} (local={model.loaded_local_weights}) | injected={len(injected)} | LoRA={n_lora/1e6:.2f}M | color_const={use_color_constancy} | temp_jitter={use_temp_jitter} | device={device}",
         flush=True,
     )
 
-    train_ds = HerbImageDataset(train_recs, root_dir, label_to_idx, _v5_robust_train_transform(img_size))
-    val_ds = HerbImageDataset(val_recs, root_dir, label_to_idx, _eval_transform(img_size))
+    val_tf = (
+        transforms.Compose([ShadesOfGrayTransform(power=6, blend=0.70, max_gain=1.65), _eval_transform(img_size)])
+        if use_color_constancy
+        else _eval_transform(img_size)
+    )
+    train_ds = HerbImageDataset(
+        train_recs,
+        root_dir,
+        label_to_idx,
+        _v5_robust_train_transform(img_size, use_color_constancy=use_color_constancy, use_temp_jitter=use_temp_jitter),
+    )
+    val_ds = HerbImageDataset(val_recs, root_dir, label_to_idx, val_tf)
     sampler = _build_domain_class_sampler(train_recs, real_domain_boost=real_domain_boost, class_balance_power=class_balance_power)
 
     train_loader = DataLoader(
@@ -293,6 +322,7 @@ def _encode_split_dual_view(
     batch_size: int,
     device: torch.device,
     tag: str,
+    use_color_constancy: bool = False,
 ) -> Tuple[np.ndarray, np.ndarray, float]:
     """Encode split with aligned dual-view (0.65 full + 0.35 center 65% crop)."""
     tf = _eval_transform(img_size)
@@ -317,7 +347,8 @@ def _encode_split_dual_view(
     flush_limit = batch_size * 2
     for idx, rec in enumerate(recs, start=1):
         with Image.open(root_dir / rec.path) as im:
-            full_im, zoom_im = _make_dual_views(im, img_size)
+            src_im = apply_shades_of_gray(im) if use_color_constancy else im
+            full_im, zoom_im = _make_dual_views(src_im, img_size)
             buf.append(tf(full_im))
             buf.append(tf(zoom_im))
         ys.append(label_to_idx[rec.label])
@@ -396,9 +427,12 @@ def main() -> None:
     ap.add_argument("--class-balance-power", type=float, default=0.80, help="Inverse-frequency class balance exponent (0.80 prevents large-class dominance)")
     ap.add_argument("--logit-adj-tau", type=float, default=0.35, help="Stage 3 Logit Adjustment strength for long-tail confusable pairs")
     ap.add_argument("--wise-lambda", type=float, default=0.70, help="WiSE-FT interpolation weight (1.0 = pure LoRA)")
+    ap.add_argument("--num-sub-centers", type=int, default=3, help="Sub-centers per class K in Stage-3 cosine head (K=3 handles multi-view / processing variants)")
+    ap.add_argument("--color-constancy", action="store_true", help="Enable Shades-of-Gray illuminant normalization across Stage 1/2/inference")
+    ap.add_argument("--temp-jitter", action="store_true", help="Enable physical Kelvin (2800K-7200K) color-temperature jitter during Stage-1 LoRA training")
     ap.add_argument("--target-val-far-upper", type=float, default=0.0035, help="Wilson 95%% upper bound target on val (targets test <= 0.5%% without fallback)")
     ap.add_argument("--num-workers", type=int, default=4)
-    ap.add_argument("--tag", default="v5_1_dinov3_base")
+    ap.add_argument("--tag", default="herbid_v5.1_dinov3b")
     ap.add_argument("--eval-selfie", default="data/benchmarks/selfie_6cls")
     args = ap.parse_args()
 
@@ -426,9 +460,9 @@ def main() -> None:
     device = select_device()
     local_weights = Path(args.local_weights) if args.local_weights else None
 
-    mode_tag = f"{args.tag}_probe" if args.probe_only else f"{args.tag}_lora_wise{int(round(args.wise_lambda*100))}"
-    patch_path = DEFAULT_BUNDLE_DIR / f"{mode_tag}_patch.pt"
-    out_bundle = DEFAULT_BUNDLE_DIR / f"{mode_tag}_dinov2_single_image.pkl"
+    mode_tag = f"{args.tag}_{args.img_size}_{n_cls}cls"
+    patch_path = DEFAULT_BUNDLE_DIR / f"{args.tag}_{args.img_size}_patch.pt"
+    out_bundle = DEFAULT_BUNDLE_DIR / mode_tag
 
     # Stage 1: Fine-tune LoRA (or skip for frozen probe)
     final_patch_sd: Optional[Dict[str, torch.Tensor]] = None
@@ -453,6 +487,8 @@ def main() -> None:
             num_workers=args.num_workers,
             device=device,
             patch_save_path=patch_path,
+            use_color_constancy=args.color_constancy,
+            use_temp_jitter=args.temp_jitter,
         )
         if args.wise_lambda < 0.999:
             final_patch_sd = interpolate_backbone_patch(base_orig_sd, raw_patch_sd, lam=args.wise_lambda)
@@ -467,9 +503,9 @@ def main() -> None:
     model = model.to(device)
     model.eval()
 
-    train_emb16, train_y, _ = _encode_split_dual_view(train_recs, root_dir, label_to_idx, model, args.img_size, 48, device, "train")
-    val_emb16, val_y, _ = _encode_split_dual_view(val_recs, root_dir, label_to_idx, model, args.img_size, 48, device, "val")
-    test_emb16, test_y, test_ms = _encode_split_dual_view(test_recs, root_dir, label_to_idx, model, args.img_size, 48, device, "test")
+    train_emb16, train_y, _ = _encode_split_dual_view(train_recs, root_dir, label_to_idx, model, args.img_size, 48, device, "train", use_color_constancy=args.color_constancy)
+    val_emb16, val_y, _ = _encode_split_dual_view(val_recs, root_dir, label_to_idx, model, args.img_size, 48, device, "val", use_color_constancy=args.color_constancy)
+    test_emb16, test_y, test_ms = _encode_split_dual_view(test_recs, root_dir, label_to_idx, model, args.img_size, 48, device, "test", use_color_constancy=args.color_constancy)
 
     train_emb = train_emb16.astype(np.float32)
     val_emb = val_emb16.astype(np.float32)
@@ -483,11 +519,12 @@ def main() -> None:
 
     candidates = [
         (
-            f"v5_res_mlp{hd}_cosine",
+            f"v5_res_mlp{hd}_sub{args.num_sub_centers}_cosine",
             _fit_torch_residual_mlp_cosine_head(
                 train_emb, train_y, val_emb, val_y, num_classes=n_cls, device=device,
                 hidden_dim=hd, epochs=30, lr=1.5e-3, weight_decay=3e-4, dropout=0.30,
                 label_smoothing=0.03, logit_adj_tau=args.logit_adj_tau,
+                num_sub_centers=args.num_sub_centers,
             ),
         )
         for hd in (1024, 1536)
@@ -534,9 +571,8 @@ def main() -> None:
     test_metrics["mode"] = mode_tag
     test_metrics["bundle_path"] = str(out_bundle)
 
-    out_bundle.parent.mkdir(parents=True, exist_ok=True)
     bundle_obj = {
-        "schema_version": "2.0",
+        "schema_version": "3.0-safetensors",
         "created_at": datetime.datetime.now().isoformat(),
         "dataset": mode_tag,
         "dataset_root_rel": meta["root_dir"],
@@ -553,10 +589,10 @@ def main() -> None:
         "post_fusion_temp": best_pack["post_temp"],
         "knn_k": best_pack["knn_k"],
         "knn_tau": best_pack["knn_tau"],
+        "use_color_constancy": bool(args.color_constancy),
         "thresholds": op_th,
     }
-    with out_bundle.open("wb") as f:
-        pickle.dump(bundle_obj, f)
+    save_safe_bundle(out_bundle, bundle_obj)
 
     day = datetime.datetime.now().strftime("%Y%m%d")
     exp_dir = PROJECT_ROOT / "experiments" / f"{day}_{mode_tag}"

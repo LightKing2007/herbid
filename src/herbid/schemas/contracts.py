@@ -10,10 +10,7 @@ from herbid.config import load_traits_vocab
 
 
 class DecisionState(str, Enum):
-    RETAKE_IMAGE = "RETAKE_IMAGE"
     AUTO_SUGGEST = "AUTO_SUGGEST"
-    NEED_SUPPLEMENT = "NEED_SUPPLEMENT"
-    HIERARCHICAL_DEGRADE = "HIERARCHICAL_DEGRADE"
     REJECT_TO_PHARMACIST = "REJECT_TO_PHARMACIST"
 
 
@@ -128,6 +125,26 @@ def validate_vlm_output(
             for sec in ("cross_section_color", "cross_section_pattern"):
                 if cond.get(sec) not in (None, "unknown"):
                     errors.append(f"conditional_traits.{sec} set when cross_section_visible=False")
+
+    # Validate optional Top-2 differential visual comparison block
+    diff_cmp = payload.get("differential_comparison")
+    if diff_cmp is not None:
+        if not isinstance(diff_cmp, dict):
+            errors.append("differential_comparison must be a dict")
+        else:
+            closer = diff_cmp.get("closer_reference")
+            if closer not in {"A", "B", "UNCERTAIN"}:
+                errors.append(f"differential_comparison.closer_reference={closer!r} must be 'A', 'B', or 'UNCERTAIN'")
+            rationale = diff_cmp.get("visual_rationale")
+            if rationale is not None:
+                if not isinstance(rationale, str):
+                    errors.append("differential_comparison.visual_rationale must be a string")
+                else:
+                    forbidden_phrases = ("气味", "气香", "气微", "味苦", "味甘", "味辛", "味酸", "味咸", "嚼之", "手感", "摸起来")
+                    for ph in forbidden_phrases:
+                        if ph in rationale:
+                            non_visual_violation = True
+                            errors.append(f"differential_comparison.visual_rationale mentions non-visual cue {ph!r}")
 
     return ContractValidationResult(
         valid=len(errors) == 0,

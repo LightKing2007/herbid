@@ -131,7 +131,7 @@ def main() -> None:
 
     assert len(train_rows) == len(train_y) and len(val_rows) == len(val_y) and len(test_rows) == len(test_y)
 
-    with (PROJECT_ROOT / "models" / "unified_all_base_lora_dinov2_single_image.pkl").open("rb") as f:
+    with (PROJECT_ROOT / "models" / "herbid_v4.0_dinov2b_224_379cls.pkl").open("rb") as f:
         bundle = _BundleUnpickler(f).load()
     labels: List[str] = list(bundle["labels"])
     clf = bundle["clf"]

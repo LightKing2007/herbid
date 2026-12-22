@@ -22,7 +22,6 @@ import numpy as np
 
 from herbid.decision.fusion import R0FusionEngine, VisionCandidate
 from herbid.knowledge.kb import PharmacopoeiaKB
-from herbid.preprocess.qc import evaluate_image_qc
 from herbid.vision.single_image import DEFAULT_BUNDLE_DIR, SingleImageHerbIdentifier
 
 
@@ -57,7 +56,6 @@ def evaluate_folder(bundle_path: Path, folder: Path, out_dir: Path) -> Dict[str,
         margin_min=0.45,
         fast_path_conf_min=ident.thresholds["l4_high_conf_min"],
         fast_path_margin_min=ident.thresholds["l4_margin_min"],
-        ood_dist_max=ident.thresholds["l4_ood_distance_max"],
     )
 
     exts = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
@@ -88,13 +86,11 @@ def evaluate_folder(bundle_path: Path, folder: Path, out_dir: Path) -> Dict[str,
             "in_bundle": class_meta[cname]["in_bundle"],
             "mapped_class": class_meta[cname]["mapped_bundle_class"],
             "n": 0,
-            "qc_pass": 0,
             "top1_correct": 0,
             "top5_correct": 0,
             "auto_suggest": 0,
             "auto_correct": 0,
             "auto_error": 0,
-            "ood_reject": 0,
             "slow_path": 0,
             "min_dists": [],
             "top1_probs": [],
@@ -107,8 +103,7 @@ def evaluate_folder(bundle_path: Path, folder: Path, out_dir: Path) -> Dict[str,
         in_bundle = meta["in_bundle"]
         gt_label = meta["mapped_bundle_class"] or cname
 
-        qc = evaluate_image_qc(p)
-        vpred = ident.predict(p, run_qc=False, top_k=5)
+        vpred = ident.predict(p, top_k=5)
         latencies.append(vpred.latency_ms)
 
         cands = vpred.candidates
@@ -136,14 +131,12 @@ def evaluate_folder(bundle_path: Path, folder: Path, out_dir: Path) -> Dict[str,
                 )
             )
         dec = engine.decide(vcands, image_path=p)
-        final_state = "RETAKE_IMAGE" if not qc.passed else dec.decision_state.value
-        final_route = "L0_QC_REJECT" if not qc.passed else dec.route
-        final_reason = f"L0_QC: {','.join(qc.flags)}" if not qc.passed else dec.reason
+        final_state = dec.decision_state.value
+        final_route = dec.route
+        final_reason = dec.reason
 
         st = per_class_stats[cname]
         st["n"] += 1
-        if qc.passed:
-            st["qc_pass"] += 1
         if top1_ok:
             st["top1_correct"] += 1
         if top5_ok:
@@ -154,8 +147,6 @@ def evaluate_folder(bundle_path: Path, folder: Path, out_dir: Path) -> Dict[str,
                 st["auto_correct"] += 1
             else:
                 st["auto_error"] += 1
-        if final_route == "OOD_REJECT":
-            st["ood_reject"] += 1
         if final_route == "SLOW_PATH_VLM_DECISION":
             st["slow_path"] += 1
         st["min_dists"].append(float(vpred.min_cosine_dist))
@@ -166,9 +157,6 @@ def evaluate_folder(bundle_path: Path, folder: Path, out_dir: Path) -> Dict[str,
             "true_class": cname,
             "in_bundle": int(in_bundle),
             "filename": p.name,
-            "qc_passed": int(qc.passed),
-            "qc_blur": round(qc.blur_score, 2),
-            "qc_flags": ",".join(qc.flags),
             "top1_pred": top1_name,
             "top1_correct": int(top1_ok),
             "top5_correct": int(top5_ok),
@@ -197,18 +185,15 @@ def evaluate_folder(bundle_path: Path, folder: Path, out_dir: Path) -> Dict[str,
         n = sum(per_class_stats[c]["n"] for c in cnames)
         if n == 0:
             return {"n": 0}
-        qc_pass = sum(per_class_stats[c]["qc_pass"] for c in cnames)
         t1 = sum(per_class_stats[c]["top1_correct"] for c in cnames)
         t5 = sum(per_class_stats[c]["top5_correct"] for c in cnames)
         auto = sum(per_class_stats[c]["auto_suggest"] for c in cnames)
         auto_ok = sum(per_class_stats[c]["auto_correct"] for c in cnames)
         auto_err = sum(per_class_stats[c]["auto_error"] for c in cnames)
-        ood_rej = sum(per_class_stats[c]["ood_reject"] for c in cnames)
         slow = sum(per_class_stats[c]["slow_path"] for c in cnames)
         dists = [d for c in cnames for d in per_class_stats[c]["min_dists"]]
         return {
             "n": n,
-            "qc_pass_rate": round(qc_pass / n, 4),
             "top1_acc": round(t1 / n, 4),
             "top5_acc": round(t5 / n, 4),
             "auto_coverage": round(auto / n, 4),
@@ -217,7 +202,6 @@ def evaluate_folder(bundle_path: Path, folder: Path, out_dir: Path) -> Dict[str,
             "auto_errors": auto_err,
             "far_on_auto": round(auto_err / auto, 4) if auto > 0 else 0.0,
             "far_over_all": round(auto_err / n, 4),
-            "ood_reject_rate": round(ood_rej / n, 4),
             "slow_path_rate": round(slow / n, 4),
             "mean_min_cosine_dist": round(float(np.mean(dists)), 4),
             "median_min_cosine_dist": round(float(np.median(dists)), 4),
@@ -230,12 +214,10 @@ def evaluate_folder(bundle_path: Path, folder: Path, out_dir: Path) -> Dict[str,
             "in_bundle": st["in_bundle"],
             "mapped_class": st["mapped_class"],
             "n": n,
-            "qc_pass_rate": round(st["qc_pass"] / n, 4) if n else 0.0,
             "top1_acc": round(st["top1_correct"] / n, 4) if n else 0.0,
             "top5_acc": round(st["top5_correct"] / n, 4) if n else 0.0,
             "auto_suggest": st["auto_suggest"],
             "auto_errors": st["auto_error"],
-            "ood_reject": st["ood_reject"],
             "slow_path": st["slow_path"],
             "mean_min_cosine_dist": round(float(np.mean(st["min_dists"])), 4) if st["min_dists"] else 0.0,
             "mean_top1_prob": round(float(np.mean(st["top1_probs"])), 4) if st["top1_probs"] else 0.0,
@@ -275,7 +257,7 @@ def evaluate_folder(bundle_path: Path, folder: Path, out_dir: Path) -> Dict[str,
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Evaluate HerbID bundle on a labeled blind-test folder")
-    ap.add_argument("--bundle", default=str(DEFAULT_BUNDLE_DIR / "v5_1_dinov3_320_r16_lora_wise70_dinov2_single_image.pkl"))
+    ap.add_argument("--bundle", default=str(DEFAULT_BUNDLE_DIR / "herbid_v5.2_dinov3b_320_439cls"))
     ap.add_argument("--folder", default="data/benchmarks/selfie_6cls")
     ap.add_argument("--out-dir", default="experiments/20261203_blind_selfie_v4")
     args = ap.parse_args()

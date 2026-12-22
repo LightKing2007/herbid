@@ -1,0 +1,136 @@
+{
+  "HB-01-0-022": {
+    "name": "南板蓝根",
+    "plate": "南板蓝根-基原-20261222.jpg",
+    "label": "马蓝开花植株",
+    "taxon": "Strobilanthes cusia",
+    "credit": "7weaves（照片元数据署名 RITURAJ）",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Assam_Indigo_,Strobilanthes_cusia.jpg",
+    "sha256": "8f01a8a1148e791faacea5a8cadbb93cdd496be6ca48b767a938d03cfe381be7",
+    "sources": [
+      [
+        "南京中医药大学中药标本中心",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=454"
+      ],
+      [
+        "英国皇家植物园邱园 · 马蓝异名",
+        "https://powo.science.kew.org/taxon/55627-1"
+      ]
+    ],
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Assam_Indigo_%2CStrobilanthes_cusia.jpg",
+    "note": "基原照片仅供图录展示，不能作为饮片鉴别依据。"
+  },
+  "HB-08-0-024": {
+    "name": "马勃",
+    "plate": "马勃-基原-20261222.jpg",
+    "label": "大马勃子实体剖面（鲜品）",
+    "taxon": "Calvatia gigantea",
+    "credit": "Łukasz Emski",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Calvatia_gigantea_(Czasznica_olbrzymia_).jpg",
+    "sha256": "c833fbd434fc8893ab4a7d0bb174c4295a21a388566ffbbaa63081e490c43993",
+    "sources": [
+      [
+        "南京中医药大学中药标本中心",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=218"
+      ]
+    ],
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Calvatia_gigantea_%28Czasznica_olbrzymia_%29.jpg",
+    "note": "大马勃是本条收录的三种基原之一。照片为鲜子实体剖面，药用材料为干燥子实体。",
+    "latin": "LASIOSPHAERA SEU CALVATIA"
+  },
+  "HB-02-0-128": {
+    "name": "南五味子",
+    "plate": "南五味子-基原-20261222.jpg",
+    "label": "华中五味子枝叶（AK300841）",
+    "taxon": "Schisandra sphenanthera",
+    "credit": "Auckland Museum",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Schisandra_sphenanthera_Rehder_and_E.H.Wilson_(AM_AK300841-1).jpg",
+    "sha256": "a736340b78363829723bccdff664fca9b92d7a2ff48ed76ebbc36f1ae74f6f09",
+    "sources": [
+      [
+        "南京中医药大学中药标本中心",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=773"
+      ],
+      [
+        "奥克兰博物馆 · AK300841",
+        "https://www.aucklandmuseum.com/collection/object/am_naturalsciences-object-667281"
+      ]
+    ],
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Schisandra_sphenanthera_Rehder_and_E.H.Wilson_%28AM_AK300841-1%29.jpg",
+    "note": "基原照片仅供图录展示，不能作为饮片鉴别依据。"
+  },
+  "HB-09-0-017": {
+    "name": "蕲蛇",
+    "plate": "蕲蛇-基原-20261222.jpg",
+    "label": "五步蛇活体",
+    "taxon": "Deinagkistrodon acutus",
+    "credit": "Cheng Te Hsu",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "photo_url": "https://commons.wikimedia.org/wiki/File:Deinagkistrodon_acutus_295892035.jpg",
+    "sha256": "719cc1d28a53365c659a3542be650bb66b361824ea39e1e9cbbcd28a20020184",
+    "sources": [
+      [
+        "南京中医药大学中药标本中心",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=237"
+      ],
+      [
+        "爬行动物数据库 · 五步蛇异名",
+        "https://reptile-database.reptarium.cz/Deinagkistrodon/acutus"
+      ]
+    ],
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Deinagkistrodon_acutus_295892035.jpg",
+    "note": "基原照片仅供图录展示，不能作为饮片鉴别依据。",
+    "latin": "AGKISTRODON"
+  },
+  "HB-01-0-055": {
+    "name": "徐长卿",
+    "sources": [
+      [
+        "南京中医药大学中药标本中心",
+        "https://zybb.njucm.edu.cn/yaocai_info.asp?unid=465"
+      ],
+      [
+        "Flora of China 第 16 卷，第 38 种",
+        "https://www.iplant.cn/foc/pdf/Cynanchum.pdf#page=13"
+      ]
+    ],
+    "sections": {
+      "plant_morphology": "草本，须根密集。茎细而直立，高可达 1 米，上部有时分枝。叶对生，叶片呈披针形至条形，长 5～13 厘米、宽 0.5～1.5 厘米。蓇葖果轮廓呈披针形。花期 5～7 月，果期 8～12 月。",
+      "harvest": "秋季采挖，去除杂质后阴干。炮制时迅速洗净，切段后阴干。"
+    },
+    "note": "原扫描件未找到正文页。基原、性状经南中医标本中心核对，采收和植物形态据所列资料补写。原图见第五卷 PDF 第 77 页。"
+  },
+  "HB-09-0-037": {
+    "name": "体外培育牛黄",
+    "sources": [
+      [
+        "南京中医药大学 · 体外培育牛黄标本（第一张）",
+        "https://zybb.njucm.edu.cn/yaocai_pic_list.asp?leibie=2&ycid=241"
+      ],
+      [
+        "北京中医药大学博物馆 · 馆藏记录",
+        "https://bowuguan.bucm.edu.cn/bwgxw/10527.htm"
+      ],
+      [
+        "北京中医药大学博物馆 · 三种牛黄鉴别",
+        "https://bowuguan.bucm.edu.cn/kpzl/zyyzs/10665.htm"
+      ]
+    ],
+    "sections": {
+      "comparison": "馆藏标本近球形，大小较一致，表面较光滑，颜色从黄红至棕黄，切面可见同心层纹。天然牛黄的形状和大小变化较多，人工牛黄通常呈粉末状。仅凭外观不能鉴定真伪。"
+    },
+    "diagram": "bovis-calculus-sativus.svg",
+    "kind": "示意图",
+    "label": "体外培育牛黄性状示意图",
+    "credit": "HerbID 性状示意图",
+    "note": "根据北京中医药大学博物馆的性状说明绘制，仅供图录展示。实物照片见下方南京中医药大学馆藏链接。",
+    "sha256": "a1c3403cc84fe7c18c43837e525a50f2d64bd26c224dc35e361dbd3372ed3768"
+  }
+}

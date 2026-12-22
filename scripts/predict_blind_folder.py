@@ -1,7 +1,7 @@
 """Batch hierarchical inference on an unlabeled blind-test folder (e.g. data/图片/公开测试).
 
 Runs the full HerbID pipeline:
-  L0 QC -> L1/L2 DINOv2+Retrieval -> Fast-Path Triage -> On-demand Pure-Trait VLM -> L3 KB -> L4 R0 Decision
+  L1/L2 DINOv3+Retrieval -> Fast-Path Triage -> On-demand Differential/Trait VLM -> L3 KB -> L4 R0 Decision
 Exports a clean UTF-8-BOM CSV table directly readable in Excel/Numbers.
 """
 
@@ -20,13 +20,12 @@ from herbid.vlm.client import OpenAICompatibleVLMClient
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run HerbID hierarchical inference on a blind image folder")
-    ap.add_argument("--bundle", default=str(DEFAULT_BUNDLE_DIR / "v5_1_dinov3_320_r16_lora_wise70_dinov2_single_image.pkl"))
+    ap.add_argument("--bundle", default=str(DEFAULT_BUNDLE_DIR / "herbid_v5.2_dinov3b_320_439cls"))
     ap.add_argument("--folder", default="data/图片/公开测试")
     ap.add_argument("--out-csv", default="experiments/custom10_blind_predictions.csv")
     ap.add_argument("--base-url", default=os.environ.get("HERBID_VLM_BASE_URL", ""))
     ap.add_argument("--model", default=os.environ.get("HERBID_VLM_MODEL", "qwen3.8:27b"))
     ap.add_argument("--api-key", default=os.environ.get("HERBID_VLM_API_KEY", "ollama"))
-    ap.add_argument("--no-qc", action="store_true", help="Skip L0 QC blur/exposure reject")
     args = ap.parse_args()
 
     ident = SingleImageHerbIdentifier(Path(args.bundle))
@@ -40,7 +39,6 @@ def main() -> None:
         margin_min=0.45,
         fast_path_conf_min=ident.thresholds["l4_high_conf_min"],
         fast_path_margin_min=ident.thresholds["l4_margin_min"],
-        ood_dist_max=ident.thresholds["l4_ood_distance_max"],
     )
 
     folder = Path(args.folder)
@@ -50,14 +48,7 @@ def main() -> None:
     rows = []
     fast_cnt, slow_cnt, auto_cnt = 0, 0, 0
     for idx, p in enumerate(img_paths, start=1):
-        vpred = ident.predict(p, run_qc=not args.no_qc, top_k=5)
-        if vpred.decision_state == "RETAKE_IMAGE":
-            rows.append({
-                "文件名": p.name, "路由通道": "L0_QC_REJECT", "最终状态": "RETAKE_IMAGE",
-                "首选饮片": "", "内部编码": "", "综合得分": 0.0, "Top3候选": "",
-                "触发VLM": 0, "性状冲突": "", "裁决原因": vpred.reason,
-            })
-            continue
+        vpred = ident.predict(p, top_k=5)
 
         vcands = []
         for c in vpred.candidates:

@@ -1,9 +1,9 @@
-"""L1/E fast dual-head classifier and L2/C fine-grained feature extractor (DINOv2 & DINOv3 via timm)."""
+"""L2/C fine-grained feature extractor (DINOv2 & DINOv3 via timm)."""
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import Optional
 
 import torch
 import torch.nn as nn
@@ -46,7 +46,6 @@ def resolve_local_pretrained_weights(
     for p in candidates:
         if p.is_file():
             return p
-    # Also check any single .safetensors/.pth inside a matching subdirectory
     for sub_name in (backbone_name, base_key):
         sub = pretrained_dir / sub_name
         if sub.is_dir():
@@ -68,34 +67,6 @@ def _load_state_dict_file(weight_path: Path) -> dict:
             if key in obj and isinstance(obj[key], dict):
                 return obj[key]
     return obj
-
-
-class DualHeadEdgeNet(nn.Module):
-    """L1/E MobileNetV3-Large / RepViT with fine herb head + optional coarse part head (ADR-01)."""
-
-    def __init__(
-        self,
-        num_classes: int,
-        num_parts: int = 0,
-        backbone_name: str = "mobilenetv3_large_100",
-        pretrained: bool = True,
-        dropout: float = 0.2,
-    ) -> None:
-        super().__init__()
-        import timm
-
-        self.backbone = timm.create_model(backbone_name, pretrained=pretrained, num_classes=0)
-        feat_dim = getattr(self.backbone, "head_hidden_size", None) or self.backbone.num_features
-        self.drop = nn.Dropout(dropout)
-        self.fine_head = nn.Linear(feat_dim, num_classes)
-        self.part_head = nn.Linear(feat_dim, num_parts) if num_parts > 0 else None
-
-    def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, Optional[torch.Tensor], torch.Tensor]:
-        feats = self.backbone(x)
-        dropped = self.drop(feats)
-        fine_logits = self.fine_head(dropped)
-        part_logits = self.part_head(dropped) if self.part_head is not None else None
-        return fine_logits, part_logits, feats
 
 
 class DINOv2FeatureBackbone(nn.Module):

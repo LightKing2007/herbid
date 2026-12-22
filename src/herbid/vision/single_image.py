@@ -14,13 +14,13 @@ import datetime
 import json
 import pickle
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 from sklearn.linear_model import LogisticRegression
 from torchvision import transforms
 
@@ -40,9 +40,9 @@ from herbid.eval.metrics import (
     risk_coverage_aurc,
     topk_accuracy,
 )
-from herbid.preprocess.qc import QCResult, evaluate_image_qc
+from herbid.vision.bundle_io import load_bundle, resolve_bundle_path, save_safe_bundle
+from herbid.vision.color import apply_shades_of_gray
 from herbid.vision.models import DINOv2FeatureBackbone, select_device
-from herbid.vision.retrieval import TrainOnlyVectorIndex
 
 DEFAULT_BUNDLE_DIR = PROJECT_ROOT / "models"
 
@@ -98,6 +98,7 @@ class ResidualMLPCosineHead:
         cls_weight: np.ndarray,
         scale: float = 16.0,
         res_alpha: float = 0.5,
+        num_sub_centers: int = 1,
     ) -> None:
         self.w1 = np.asarray(w1, dtype=np.float32)
         self.b1 = np.asarray(b1, dtype=np.float32)
@@ -108,6 +109,7 @@ class ResidualMLPCosineHead:
         self.cls_weight = _l2_normalize(np.asarray(cls_weight, dtype=np.float32))
         self.scale = float(scale)
         self.res_alpha = float(res_alpha)
+        self.num_sub_centers = int(max(1, num_sub_centers))
 
     def decision_function(self, x: np.ndarray) -> np.ndarray:
         x_norm = _l2_normalize(np.asarray(x, dtype=np.float32))
@@ -118,7 +120,12 @@ class ResidualMLPCosineHead:
         h = _gelu_np(h @ self.w1.T + self.b1)
         delta = h @ self.w2.T + self.b2
         adapted = _l2_normalize(x_norm + self.res_alpha * delta)
-        return self.scale * (adapted @ self.cls_weight.T)
+        k_sub = int(getattr(self, "num_sub_centers", 1))
+        sims = adapted @ self.cls_weight.T
+        if k_sub > 1:
+            num_classes = self.cls_weight.shape[0] // k_sub
+            sims = np.max(sims.reshape(sims.shape[0], num_classes, k_sub), axis=-1)
+        return self.scale * sims
 
 
 def _fit_torch_residual_mlp_cosine_head(
@@ -137,16 +144,42 @@ def _fit_torch_residual_mlp_cosine_head(
     label_smoothing: float = 0.03,
     logit_adj_tau: float = 0.15,
     res_alpha: float = 0.5,
+    num_sub_centers: int = 1,
     verbose: bool = True,
 ) -> ResidualMLPCosineHead:
-    """Train residual MLP feature adapter + Cosine classifier with Logit Adjustment & val best-checkpointing."""
+    """Train residual MLP feature adapter + (Sub-Center) Cosine classifier with Logit Adjustment."""
     dim = train_emb.shape[1]
-    init_w = np.zeros((num_classes, dim), dtype=np.float32)
+    k_sub = max(1, int(num_sub_centers))
+    init_w = np.zeros((num_classes * k_sub, dim), dtype=np.float32)
     counts = np.bincount(train_y, minlength=num_classes).astype(np.float32)
+    rng = np.random.default_rng(42)
     for c in range(num_classes):
         mask = train_y == c
-        if np.any(mask):
-            init_w[c] = _l2_normalize(np.mean(train_emb[mask], axis=0))
+        if not np.any(mask):
+            continue
+        pts = _l2_normalize(train_emb[mask])
+        mean_vec = _l2_normalize(np.mean(pts, axis=0))
+        if k_sub == 1:
+            init_w[c] = mean_vec
+        else:
+            if len(pts) >= k_sub:
+                chosen = [int(rng.integers(0, len(pts)))]
+                for _ in range(1, k_sub):
+                    sims = pts @ pts[chosen].T
+                    min_sim = np.max(sims, axis=1)
+                    chosen.append(int(np.argmin(min_sim)))
+                centers = pts[chosen].copy()
+                for _ in range(5):
+                    assign = np.argmax(pts @ centers.T, axis=1)
+                    for j in range(k_sub):
+                        sub_m = assign == j
+                        if np.any(sub_m):
+                            centers[j] = _l2_normalize(np.mean(pts[sub_m], axis=0))
+                init_w[c * k_sub : (c + 1) * k_sub] = centers
+            else:
+                for j in range(k_sub):
+                    noise = rng.normal(0.0, 0.02, size=dim).astype(np.float32) if j > 0 else 0.0
+                    init_w[c * k_sub + j] = _l2_normalize(mean_vec + noise)
 
     ln = torch.nn.LayerNorm(dim).to(device)
     fc1 = torch.nn.Linear(dim, hidden_dim).to(device)
@@ -182,7 +215,10 @@ def _fit_torch_residual_mlp_cosine_head(
         adapted = torch.nn.functional.normalize(xb + res_alpha * delta, dim=1)
         w_norm = torch.nn.functional.normalize(cls_weight, dim=1)
         scale = torch.clamp(log_scale.exp(), 4.0, 40.0)
-        return scale * (adapted @ w_norm.T)
+        sims = adapted @ w_norm.T
+        if k_sub > 1:
+            sims = sims.view(sims.shape[0], num_classes, k_sub).max(dim=-1).values
+        return scale * sims
 
     for ep in range(1, epochs + 1):
         ln.train(); fc1.train(); fc2.train()
@@ -233,6 +269,7 @@ def _fit_torch_residual_mlp_cosine_head(
         cls_weight=best_snapshot["cls_weight"],
         scale=best_snapshot["scale"],
         res_alpha=res_alpha,
+        num_sub_centers=k_sub,
     )
 
 
@@ -344,8 +381,8 @@ def _knn_class_probs(
 
 
 def _make_dual_views(img: Image.Image, img_size: int = 224) -> Tuple[Image.Image, Image.Image]:
-    """Create full view + automatic center-zoom view (65% crop) for texture inspection."""
-    rgb = img.convert("RGB")
+    """Create EXIF-corrected full view + automatic center-zoom view (65% crop) for texture inspection."""
+    rgb = ImageOps.exif_transpose(img).convert("RGB")
     w, h = rgb.size
     crop_w, crop_h = max(1, int(w * 0.65)), max(1, int(h * 0.65))
     left = (w - crop_w) // 2
@@ -367,9 +404,8 @@ def _eval_transform(img_size: int = 224) -> transforms.Compose:
 
 @dataclass
 class SingleImagePrediction:
-    decision_state: str  # RETAKE_IMAGE | AUTO_SUGGEST | REJECT_TO_PHARMACIST
+    decision_state: str  # AUTO_SUGGEST | REJECT_TO_PHARMACIST
     reason: str
-    qc: Dict[str, Any]
     candidates: List[Dict[str, Any]]
     nearest_references: List[Dict[str, Any]]
     min_cosine_dist: float
@@ -394,9 +430,8 @@ class SingleImageHerbIdentifier:
     """Runnable single-image identifier backed by a saved DINOv2 + retrieval bundle."""
 
     def __init__(self, bundle_path: Path, device: Optional[str] = None) -> None:
-        self.bundle_path = Path(bundle_path)
-        with self.bundle_path.open("rb") as f:
-            self.bundle: Dict[str, Any] = _BundleUnpickler(f).load()
+        self.bundle_path = resolve_bundle_path(Path(bundle_path))
+        self.bundle: Dict[str, Any] = load_bundle(self.bundle_path)
         self.device = select_device(device)
         self.img_size: int = int(self.bundle["img_size"])
         self.tf = _eval_transform(self.img_size)
@@ -411,6 +446,7 @@ class SingleImageHerbIdentifier:
         self.post_fusion_temp: float = float(self.bundle.get("post_fusion_temp", 1.0))
         self.knn_k: int = int(self.bundle.get("knn_k", 15))
         self.knn_tau: float = float(self.bundle.get("knn_tau", 0.07))
+        self.use_color_constancy: bool = bool(self.bundle.get("use_color_constancy", False))
         self.thresholds: Dict[str, float] = dict(self.bundle["thresholds"])
         self.backbone_name: str = str(self.bundle["backbone_name"])
         self._model: Optional[DINOv2FeatureBackbone] = None
@@ -429,32 +465,28 @@ class SingleImageHerbIdentifier:
         return self._model
 
     @torch.no_grad()
-    def _encode_dual_view(self, image_path: Path) -> np.ndarray:
-        with Image.open(image_path) as im:
-            full_im, zoom_im = _make_dual_views(im, self.img_size)
+    def _encode_dual_view(self, image_input: Union[Path, Image.Image]) -> np.ndarray:
+        if isinstance(image_input, Image.Image):
+            src_im = apply_shades_of_gray(image_input) if self.use_color_constancy else image_input
+            full_im, zoom_im = _make_dual_views(src_im, self.img_size)
+        else:
+            with Image.open(image_input) as im:
+                src_im = apply_shades_of_gray(im) if self.use_color_constancy else im
+                full_im, zoom_im = _make_dual_views(src_im, self.img_size)
         batch = torch.stack([self.tf(full_im), self.tf(zoom_im)], dim=0).to(self.device)
-        feats = self._get_model()(batch).cpu().numpy()
+        use_amp = self.device.type in {"mps", "cuda"}
+        with torch.amp.autocast(device_type=self.device.type, dtype=torch.float16, enabled=use_amp):
+            feats = self._get_model()(batch).float().cpu().numpy()
         # Weighted fusion of full-frame (0.65) + automatic center zoom (0.35)
         fused = 0.65 * _l2_normalize(feats[0]) + 0.35 * _l2_normalize(feats[1])
         return _l2_normalize(fused)[None, :]
 
-    def predict(self, image_path: Path, run_qc: bool = True, top_k: int = 5) -> SingleImagePrediction:
+    def predict(self, image_input: Union[Path, Image.Image], top_k: int = 5) -> SingleImagePrediction:
         t0 = time.perf_counter()
-        image_path = Path(image_path)
+        if not isinstance(image_input, Image.Image):
+            image_input = Path(image_input)
 
-        qc_res: QCResult = evaluate_image_qc(image_path) if run_qc else QCResult(True, 999.0, 0.0, 0.0, 50.0, [])
-        if run_qc and not qc_res.passed:
-            return SingleImagePrediction(
-                decision_state="RETAKE_IMAGE",
-                reason=f"图像质控未通过：{', '.join(qc_res.flags)}",
-                qc=asdict(qc_res),
-                candidates=[],
-                nearest_references=[],
-                min_cosine_dist=1.0,
-                latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),
-            )
-
-        q_emb = self._encode_dual_view(image_path)
+        q_emb = self._encode_dual_view(image_input)
         logits = self.clf.decision_function(q_emb)
         clf_probs = self.scaler.predict_proba(logits)
         ret_probs, min_dists, nn_idxs = _knn_class_probs(
@@ -504,10 +536,9 @@ class SingleImageHerbIdentifier:
         if (
             top1_p >= self.thresholds["l4_high_conf_min"]
             and margin >= self.thresholds["l4_margin_min"]
-            and min_dist <= self.thresholds["l4_ood_distance_max"]
         ):
             state = "AUTO_SUGGEST"
-            reason = "高置信且与标准图库高度一致，可辅助放行"
+            reason = "高置信且前两名分差明确，可建议放行"
         else:
             state = "REJECT_TO_PHARMACIST"
             reasons = []
@@ -515,14 +546,11 @@ class SingleImageHerbIdentifier:
                 reasons.append(f"综合置信度偏低({top1_p:.2f} < {self.thresholds['l4_high_conf_min']:.2f})")
             if margin < self.thresholds["l4_margin_min"]:
                 reasons.append(f"前两名分差过小({margin:.2f} < {self.thresholds['l4_margin_min']:.2f})")
-            if min_dist > self.thresholds["l4_ood_distance_max"]:
-                reasons.append(f"与标准图库距离偏大({min_dist:.2f} > {self.thresholds['l4_ood_distance_max']:.2f})")
             reason = "；".join(reasons) or "未达自动放行门槛，请药师人工复核"
 
         return SingleImagePrediction(
             decision_state=state,
             reason=reason,
-            qc=asdict(qc_res),
             candidates=candidates,
             nearest_references=nearest_refs,
             min_cosine_dist=round(min_dist, 4),
@@ -652,10 +680,9 @@ def build_and_eval_single_image_bundle(
         and float(test_min_dists[i]) <= op_th["l4_ood_distance_max"]
     ]
 
-    bundle_path = out_bundle or (DEFAULT_BUNDLE_DIR / f"{dataset_name}_dinov2_single_image.pkl")
-    bundle_path.parent.mkdir(parents=True, exist_ok=True)
+    bundle_path = out_bundle or (DEFAULT_BUNDLE_DIR / dataset_name)
     bundle_obj = {
-        "schema_version": "1.1",
+        "schema_version": "3.0-safetensors",
         "created_at": datetime.datetime.now().isoformat(),
         "dataset": dataset_name,
         "dataset_root_rel": meta["root_dir"],
@@ -671,8 +698,7 @@ def build_and_eval_single_image_bundle(
         "post_fusion_temp": post_temp,
         "thresholds": op_th,
     }
-    with bundle_path.open("wb") as f:
-        pickle.dump(bundle_obj, f)
+    bundle_path = save_safe_bundle(bundle_path, bundle_obj)
 
     per_source: Dict[str, Dict[str, Any]] = {}
     if any(r.domain for r in test_recs):

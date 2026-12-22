@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" width="800" height="540" role="img" aria-labelledby="t d">
+  <title id="t">体外培育牛黄 · 性状示意图</title>
+  <desc id="d">左侧为近球形外观，右侧为断面的同心层纹。非实物照片，不作鉴定依据。</desc>
+  <defs>
+    <radialGradient id="body" cx=".32" cy=".26" r=".75">
+      <stop stop-color="#f0bd68"/><stop offset=".35" stop-color="#d99339"/>
+      <stop offset=".8" stop-color="#b85a22"/><stop offset="1" stop-color="#813e21"/>
+    </radialGradient>
+    <radialGradient id="cut" cx=".43" cy=".42" r=".64">
+      <stop stop-color="#a74c21"/><stop offset=".53" stop-color="#e1a145"/><stop offset="1" stop-color="#c16c2a"/>
+    </radialGradient>
+    <radialGradient id="shadow"><stop stop-color="#593d20" stop-opacity=".18"/><stop offset="1" stop-color="#593d20" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="540" fill="#faf7ee"/>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" text-anchor="middle" fill="#24473d">
+    <rect x="276" y="26" width="248" height="50" rx="25" fill="#863e22"/>
+    <text x="400" y="61" font-size="30" font-weight="600" fill="#fffaf1">性状示意图</text>
+    <text x="400" y="120" font-size="32" font-weight="600" letter-spacing="5">体外培育牛黄</text>
+    <ellipse cx="225" cy="384" rx="135" ry="18" fill="url(#shadow)"/>
+    <ellipse cx="575" cy="384" rx="135" ry="18" fill="url(#shadow)"/>
+    <path d="M222 153 C296 149 344 202 342 266 C341 337 290 384 225 384 C158 384 106 336 107 267 C108 206 151 156 222 153Z" fill="url(#body)" stroke="#854823" stroke-width="2"/>
+    <path d="M137 239 Q156 183 213 178" stroke="#fff4c8" opacity=".45" fill="none" stroke-width="5" stroke-linecap="round"/>
+    <g transform="translate(575 268) rotate(-12) scale(1 .98)">
+      <circle r="117" fill="url(#cut)" stroke="#8b4321" stroke-width="6"/>
+      <g fill="none" stroke="#8d441e" opacity=".78">
+        <ellipse rx="107" ry="109" stroke-width="2"/><ellipse rx="96" ry="99" stroke-width="5"/>
+        <ellipse rx="87" ry="89" stroke-width="2"/><ellipse rx="74" ry="77" stroke-width="4"/>
+        <ellipse rx="65" ry="66" stroke-width="2"/><ellipse rx="51" ry="54" stroke-width="4"/>
+        <ellipse rx="41" ry="43" stroke-width="2"/><circle r="29" stroke-width="4"/><circle r="15" stroke-width="3"/>
+      </g>
+      <g fill="none" stroke="#ffe1a0" stroke-width="2.5" opacity=".8">
+        <circle r="103"/><circle r="84"/><circle r="61"/><circle r="37"/><circle r="20"/>
+      </g>
+    </g>
+    <g font-size="25"><text x="224" y="434">外观 · 近球形，表面光滑</text><text x="576" y="434">断面 · 同心层纹</text></g>
+    <path d="M94 465H706" stroke="#d7cdb6"/>
+    <text x="400" y="505" font-size="22" fill="#75432b">非实物照片 · 不按比例 · 仅供图录展示</text>
+  </g>
+</svg>
