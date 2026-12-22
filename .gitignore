@@ -63,6 +63,7 @@ coverage.xml
 !/data/roboflow_tcm99/
 !/data/unified_all/
 !/data/unified_clean_v5/
+!/data/herb62/
 /data/*/*
 !/data/*/*.md
 !/data/*/README*.txt
@@ -70,6 +71,15 @@ coverage.xml
 !/data/*/*.csv
 !/data/*/*.json
 !/data/chm100/CHM-100_Data_Description.xlsx
+
+# Herb62 评测协议和结果；原图、脱敏副本、权重与特征缓存仍留本地。
+!/data/herb62/*.py
+!/data/herb62/*.txt
+!/data/herb62/runs/
+/data/herb62/runs/**/*
+!/data/herb62/runs/**/
+!/data/herb62/runs/**/*.csv
+!/data/herb62/runs/**/*.json
 
 # 运行日志、人工反馈和 VLM 缓存；保留实验指标及报告
 *.log
@@ -86,4 +96,4 @@ temp/
 *.sqlite3-journal
 
 # 原始参考 PDF 图书（体积大且受版权约束，仅留本地）
-/中国药典中药材及饮片彩色图鉴共6卷/
+/中国药典中药材及饮片彩色图鉴共6卷
