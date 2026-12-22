@@ -1,0 +1,103 @@
+{
+  "model_bundle": "/Users/lightking/Projects/AI_Research/2026_中药饮片_HerbID/models/v5_2_dinov3_320_r16_lora_wise70_herb62_dinov2_single_image.pkl",
+  "backbone": "vit_base_patch16_dinov3.lvd1689m",
+  "img_size": 320,
+  "total_classes": 439,
+  "original_v5_1_classes": 423,
+  "herb62_classes": 62,
+  "herb62_overlapping_classes": 46,
+  "herb62_new_classes": [
+    "制黄精",
+    "北柴胡",
+    "干鱼腥草",
+    "排风藤",
+    "木通",
+    "法半夏",
+    "灸甘草",
+    "熟地黄",
+    "生川芎",
+    "生石膏",
+    "生黄芩",
+    "粉莓",
+    "续断片",
+    "蜜百部",
+    "酒黄岑",
+    "龙葵"
+  ],
+  "train_bank_size": 61178,
+  "stage3_training": {
+    "epochs": 30,
+    "best_epoch": 22,
+    "upsample_herb62": 4,
+    "num_sub_centers": 3,
+    "train_elapsed_s": 32.21,
+    "best_val_snapshot": {
+      "epoch": 22,
+      "lr": 0.00030916,
+      "train_loss": 0.3249,
+      "train_top1": 0.9998,
+      "v5_val_loss": 0.46658,
+      "v5_val_top1": 0.9734,
+      "herb62_val_loss": 0.40866,
+      "herb62_val_top1_439": 0.98706,
+      "herb62_val_f1_439": 0.99074,
+      "herb62_val_top1_62": 0.99029,
+      "herb62_val_f1_62": 0.99022,
+      "logit_scale": 19.3462
+    }
+  },
+  "calibration": {
+    "temperature": 0.7599,
+    "alpha_retrieval": 0.25,
+    "post_fusion_temp": 0.9722,
+    "knn_k": 7,
+    "knn_tau": 0.04,
+    "thresholds": {
+      "l4_high_conf_min": 0.995,
+      "l4_mid_conf_min": 0.597,
+      "l4_margin_min": 0.98,
+      "l4_ood_distance_max": 0.2953
+    }
+  },
+  "baseline_v5_1_before_merge_on_herb62_test": {
+    "n": 155,
+    "all_62cls_top1_acc": 0.4,
+    "all_62cls_top5_acc": 0.5613,
+    "overlap_46cls_n": 115,
+    "overlap_46cls_top1_acc": 0.5391,
+    "overlap_46cls_top5_acc": 0.7565
+  },
+  "herb62_test_439cls": {
+    "n": 155,
+    "correct": 154,
+    "top1_acc": 0.9935,
+    "top5_acc": 0.9935,
+    "macro_f1": 0.9935,
+    "overlap_46cls_top1_acc": 0.9913,
+    "new_16cls_n": 40,
+    "new_16cls_top1_acc": 1.0,
+    "ece": 0.011,
+    "brier": 0.0023,
+    "aurc": 0.0,
+    "auto_coverage": 0.8323,
+    "n_auto": 129,
+    "errors": 0,
+    "far": 0.0,
+    "far_upper_95ci": 0.02892
+  },
+  "herb62_test_62cls": {
+    "n": 155,
+    "correct": 154,
+    "top1_acc": 0.9935,
+    "top5_acc": 0.9935,
+    "macro_f1": 0.9935,
+    "overlap_46cls_top1_acc": 0.9913,
+    "new_16cls_top1_acc": 1.0
+  },
+  "v5_retention_val": {
+    "n": 3008,
+    "v5_1_head_top1": 0.9997,
+    "v5_2_head_top1": 0.9731,
+    "v5_2_top1": 0.9731
+  }
+}

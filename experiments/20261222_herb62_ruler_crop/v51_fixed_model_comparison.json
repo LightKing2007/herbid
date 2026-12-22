@@ -1,0 +1,45 @@
+{
+  "n": 155,
+  "device": "mps",
+  "model": "herbid_v5.1_dinov3b_320_423cls",
+  "covered_n": 115,
+  "covered_classes": 46,
+  "uncovered_classes": [
+    "制黄精",
+    "北柴胡",
+    "干鱼腥草",
+    "排风藤",
+    "木通",
+    "法半夏",
+    "灸甘草",
+    "熟地黄",
+    "生川芎",
+    "生石膏",
+    "生黄芩",
+    "粉莓",
+    "续断片",
+    "蜜百部",
+    "酒黄岑",
+    "龙葵"
+  ],
+  "original": {
+    "correct": 62,
+    "top1": 0.4,
+    "top5": 0.5612903225806452,
+    "covered_correct": 62,
+    "covered_top1": 0.5391304347826087,
+    "covered_top5": 0.7565217391304347,
+    "macro_f1_covered": 0.5682552954292085
+  },
+  "cropped": {
+    "correct": 62,
+    "top1": 0.4,
+    "top5": 0.5290322580645161,
+    "covered_correct": 62,
+    "covered_top1": 0.5391304347826087,
+    "covered_top5": 0.7130434782608696,
+    "macro_f1_covered": 0.5588509316770186
+  },
+  "correct_to_wrong": 3,
+  "wrong_to_correct": 3
+}

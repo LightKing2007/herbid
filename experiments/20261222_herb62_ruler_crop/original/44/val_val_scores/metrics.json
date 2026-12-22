@@ -1,0 +1,10 @@
+{
+  "split": "val",
+  "n": 309,
+  "correct": 303,
+  "invalid": 0,
+  "accuracy": 0.9805825242718447,
+  "macro_precision": 0.9853232788716659,
+  "macro_recall": 0.9835125448028674,
+  "macro_f1": 0.9825449192384677
+}

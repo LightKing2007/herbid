@@ -1,0 +1,41 @@
+{
+  "model_id": "herbid_v5_1_dinov3_base_lora_wise70",
+  "weights": "HerbID V5.1 merged DINOv3-Base Top-6 LoRA(r=16) + WiSE-FT(0.70)",
+  "route": "A",
+  "pool_method": "avg",
+  "feat_dim": 768,
+  "input_size": 224,
+  "epochs": 20,
+  "batch_size": 32,
+  "optimizer": "AdamW(lr=1e-3, weight_decay=0.01)",
+  "scheduler": "CosineAnnealingLR(T_max=20, eta_min=0.0)",
+  "device": "cpu",
+  "precision": "fp32",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "python": "3.14.10",
+  "torch": "2.15.0",
+  "latency_median_ms": 47.53,
+  "latency_p95_ms": 55.41,
+  "summary": {
+    "accuracy": {
+      "mean": 0.978494623655914,
+      "sample_std": 0.0037248404463846277
+    },
+    "macro_precision": {
+      "mean": 0.9734062980030722,
+      "sample_std": 0.0008314375996394785
+    },
+    "macro_recall": {
+      "mean": 0.9767025089605735,
+      "sample_std": 0.003104033705320566
+    },
+    "macro_f1": {
+      "mean": 0.9733112765370829,
+      "sample_std": 0.0024593497819078614
+    },
+    "invalid": {
+      "mean": 0,
+      "sample_std": 0.0
+    }
+  }
+}
