@@ -44,9 +44,9 @@
 
 | 方法与路径 | 输入 | 返回及注意事项 |
 | --- | --- | --- |
-| GET `/v1/health` | 无 | 状态、知识库统计（以 `book_monographs` 592 味为准）、模型包列表、配置的 VLM 名称；不验证 VLM 或推理。 |
-| GET `/v1/kb/search` | `q`、`part_code`、`risk_level`、`page`、`page_size`、`all`、`dedup` | 当 `all=1&dedup=1` 时返回 `book_monographs` 全部 592 味统一编号条目（含 `YD-01-001`～`YD-06-051`、`alias_ids`、书中精简性状、炮制及 `atlas` 多图与条文）；常规分页 `page_size` 范围 1–1000。 |
-| GET `/atlas-img/<文件名>` | URL 编码后的中文文件名（如 `人参饮片.jpg`） | 返回 `data/atlas/images/` 中按 `【...】` 命名的 1,077 张来源图或饮片图，支持 UTF-8 路径解码与 `no-cache` 实时刷新。 |
+| GET `/v1/health` | 无 | 状态、知识库统计（646 个主条目、790 个规格、592 篇专论）、模型包列表、配置的 VLM 名称；不验证 VLM 或推理。 |
+| GET `/v1/kb/search` | `q`、`part_code`、`risk_level`、`page`、`page_size`、`all`、`dedup` | 默认按规格返回，`dedup=1` 按主条目聚合，`all=1` 取消分页。含 `herb_id`、`primary_id`、`specs`、`alias_ids`、`legacy_ids` 和 `has_monograph`，六卷专论以外的补录条目使用 `has_monograph=false`、`atlas.match_mode=supplement`，出处在 `atlas.provenance`，缺少图文时 `atlas` 为空。常规分页 `page_size` 范围 1–1000。 |
+| GET `/atlas-img/<文件名>` | URL 编码后的中文文件名（如 `人参饮片.jpg`） | 返回 `data/atlas/images/` 中按文件名查找的图录图片，支持 UTF-8 路径解码与 `no-cache` 实时刷新。 |
 | GET `/assets/<文件名>` | 静态资源名（`app.css`、`app.js`、`ginseng-plate.png`） | 返回前端样式、脚本与工笔本草插画资源。 |
 | POST `/v1/identify` | JSON 单图请求 | 同步 JSON；通常返回候选、状态、原因、耗时及 VLM 相关字段。 |
 | POST `/v1/identify_stream` | 同上 | `application/x-ndjson`；每行一个 JSON 事件，流内可能有错误事件。 |
